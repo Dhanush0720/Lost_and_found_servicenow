@@ -13,7 +13,7 @@ api.controller = function ($scope, spUtil, $window) {
         canManageMatches: false,
         canManageClaims: false,
         canViewCustodyLogs: false,
-        canLogFound: false,
+        canLogFound: true,
         canViewAllLost: false
     };
 
@@ -218,9 +218,6 @@ api.controller = function ($scope, spUtil, $window) {
         if (!c.newReport.item_title) {
             spUtil.addErrorMessage('Item title is required');
             return;
-        }
-        if (c.reportMode === 'found' && !c.role.canLogFound) {
-            c.reportMode = 'lost';
         }
         c.loading = true;
         var actionName = c.reportMode === 'lost' ? 'report_lost' : 'log_found';

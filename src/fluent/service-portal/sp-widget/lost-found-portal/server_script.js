@@ -34,7 +34,7 @@
         canManageMatches: hasPlatformAdmin || hasStaff,
         canManageClaims: hasPlatformAdmin || hasSecurity || hasStaff,
         canViewCustodyLogs: hasPlatformAdmin || hasSecurity || hasStaff,
-        canLogFound: hasPlatformAdmin || hasSecurity || hasStaff,
+        canLogFound: true,
         canViewAllLost: hasPlatformAdmin || hasStaff,
         canManageConfig: hasPlatformAdmin
     };
@@ -117,30 +117,25 @@
                 data.messageType = "success";
             }
 
-            // Log Found Item (Role gated: Admin, Security, Staff only)
+            // Log Found Item (available to all authenticated users including students)
             if (input.action === 'log_found') {
-                if (!roleProfile.canLogFound) {
-                    data.message = "Permission denied: Only Security, Staff, or Admin can log custody intake forms directly. Use 3-Click Quick Hand-In instead.";
-                    data.messageType = "error";
-                } else {
-                    var grFound = new GlideRecord('x_2334487_lost_and_found_item');
-                    grFound.initialize();
-                    grFound.setValue('item_title', input.item_title);
-                    grFound.setValue('category', input.category || 'other');
-                    grFound.setValue('brand', input.brand || '');
-                    grFound.setValue('colour', input.colour || '');
-                    grFound.setValue('description', input.description || '');
-                    if (input.found_location) grFound.setValue('found_location', input.found_location);
-                    if (input.found_date) grFound.setValue('found_date', normalizeDateTime(input.found_date));
-                    grFound.setValue('storage_location', input.storage_location || 'Lost and Found Office');
-                    grFound.setValue('logged_by', gs.getUserID());
-                    grFound.setValue('state', 'stored');
-                    grFound.insert();
-                    var foundNum = grFound.getValue('number') || '';
-                    data.createdNumber = foundNum;
-                    data.message = "Found item " + foundNum + " recorded in desk custody.";
-                    data.messageType = "success";
-                }
+                var grFound = new GlideRecord('x_2334487_lost_and_found_item');
+                grFound.initialize();
+                grFound.setValue('item_title', input.item_title);
+                grFound.setValue('category', input.category || 'other');
+                grFound.setValue('brand', input.brand || '');
+                grFound.setValue('colour', input.colour || '');
+                grFound.setValue('description', input.description || '');
+                if (input.found_location) grFound.setValue('found_location', input.found_location);
+                if (input.found_date) grFound.setValue('found_date', normalizeDateTime(input.found_date));
+                grFound.setValue('storage_location', input.storage_location || 'Lost and Found Office');
+                grFound.setValue('logged_by', gs.getUserID());
+                grFound.setValue('state', 'stored');
+                grFound.insert();
+                var foundNum = grFound.getValue('number') || '';
+                data.createdNumber = foundNum;
+                data.message = "Found item " + foundNum + " recorded in desk custody.";
+                data.messageType = "success";
             }
 
             // Submit Ownership Claim (available to all authenticated users)

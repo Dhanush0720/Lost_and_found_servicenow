@@ -100,7 +100,7 @@
         <i class="fa fa-bolt"></i> 3-Click Hand-In
       </button>
       <button class="nav-tab-btn" ng-class="{'is-active': c.activeTab == 'report'}" ng-click="c.setTab('report')">
-        {{c.role.canLogFound ? 'Detailed Form' : 'Report Lost'}}
+        Report Lost / Found
       </button>
     </div>
   </nav>
@@ -529,24 +529,24 @@
     </div>
   </section>
 
-  <!-- TAB 4: DETAILED FORM (Mode toggle only for Security/Staff/Admin) -->
+  <!-- TAB 4: DETAILED FORM (Lost & Found available to all roles) -->
   <section class="tab-panel" ng-if="c.activeTab == 'report'">
     <div class="form-container">
-      <div class="form-mode-switch" ng-if="c.role.canLogFound">
+      <div class="form-mode-switch">
         <button class="mode-tab" ng-class="{'is-active': c.reportMode == 'lost'}" ng-click="c.reportMode = 'lost'">
           Report lost property
         </button>
         <button class="mode-tab" ng-class="{'is-active': c.reportMode == 'found'}" ng-click="c.reportMode = 'found'">
-          Log found property into custody
+          Report / Log found item
         </button>
       </div>
 
       <header class="form-header">
         <h2 class="form-title">
-          {{(c.reportMode == 'lost' || !c.role.canLogFound) ? 'Lost item report' : 'Custody intake form'}}
+          {{c.reportMode == 'lost' ? 'Lost item report' : 'Found item intake form'}}
         </h2>
         <p class="form-subtitle">
-          {{(c.reportMode == 'lost' || !c.role.canLogFound) ? 'Provide item details to cross-reference against campus custody records.' : 'Record recovered property and assign an initial storage locker.'}}
+          {{c.reportMode == 'lost' ? 'Provide item details to cross-reference against campus custody records.' : 'Log details of an item you found on campus and select where it was handed in.'}}
         </p>
       </header>
 
@@ -595,12 +595,12 @@
 
         <div class="form-row">
           <div class="form-field col-half">
-            <label class="field-label">{{(c.reportMode == 'lost' || !c.role.canLogFound) ? 'Last seen timestamp' : 'Found timestamp'}}</label>
+            <label class="field-label">{{c.reportMode == 'lost' ? 'Last seen timestamp' : 'Found timestamp'}}</label>
             <input type="datetime-local" class="field-input" ng-model="c.newReport.date">
           </div>
-          <div class="form-field col-half" ng-if="c.reportMode == 'found' && c.role.canLogFound">
-            <label class="field-label">Storage location</label>
-            <input type="text" class="field-input" placeholder="e.g., Desk Locker A-1" ng-model="c.newReport.storage_location">
+          <div class="form-field col-half" ng-if="c.reportMode == 'found'">
+            <label class="field-label">Drop desk / Storage location</label>
+            <input type="text" class="field-input" placeholder="e.g., Library Helpdesk, Main Gate Security, Locker A-1" ng-model="c.newReport.storage_location">
           </div>
         </div>
 
@@ -611,7 +611,7 @@
 
         <div class="form-submit-row">
           <button type="submit" class="btn btn-primary" ng-disabled="c.loading">
-            <span ng-if="!c.loading">Submit {{(c.reportMode == 'lost' || !c.role.canLogFound) ? 'lost report' : 'custody entry'}}</span>
+            <span ng-if="!c.loading">Submit {{c.reportMode == 'lost' ? 'lost report' : 'found item'}}</span>
             <span ng-if="c.loading">Submitting...</span>
           </button>
         </div>
