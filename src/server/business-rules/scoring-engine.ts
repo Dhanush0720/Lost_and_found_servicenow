@@ -140,7 +140,7 @@ export function upsertMatchSuggestion(
     breakdown: Record<string, number>
 ): void {
     // Check for existing suggestion
-    var existing = new GlideRecord('x_1526023_lost_and_match')
+    var existing = new GlideRecord('x_2334487_lost_and_match')
     existing.addQuery('lost_item', lostSysId)
     existing.addQuery('found_item', foundSysId)
     existing.query()
@@ -156,7 +156,7 @@ export function upsertMatchSuggestion(
         existing.setValue('status', 'suggested')
         existing.update()
     } else {
-        var match = new GlideRecord('x_1526023_lost_and_match')
+        var match = new GlideRecord('x_2334487_lost_and_match')
         match.initialize()
         match.setValue('lost_item', lostSysId)
         match.setValue('found_item', foundSysId)
@@ -169,7 +169,7 @@ export function upsertMatchSuggestion(
         // Send automated WhatsApp alert for High match
         if (band === 'high') {
             try {
-                var lostItem = new GlideRecord('x_1526023_lost_and_lost_item')
+                var lostItem = new GlideRecord('x_2334487_lost_and_lost_item')
                 if (lostItem.get(lostSysId)) {
                     var reporterId = lostItem.getValue('reporter')
                     if (reporterId) {

@@ -6,7 +6,7 @@ import { UiPolicy } from '@servicenow/sdk/core'
  */
 export const FoundItemReturnedReadOnly = UiPolicy({
     $id: Now.ID['uip_found_returned_storage'],
-    table: 'x_1526023_lost_and_found_item',
+    table: 'x_2334487_lost_and_found_item',
     shortDescription: 'Make Storage location read-only when Found Item is Returned',
     conditions: 'state=returned',
     onLoad: true,

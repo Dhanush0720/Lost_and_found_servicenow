@@ -5,7 +5,7 @@ import { onClaimStateChange } from '../../server/business-rules/claim-state-chan
 export const ClaimStateChange = BusinessRule({
     $id: Now.ID['br_claim_state_change'],
     name: 'Claim Verification State Change',
-    table: 'x_1526023_lost_and_claim',
+    table: 'x_2334487_lost_and_claim',
     when: 'after',
     action: ['update'],
     order: 200,

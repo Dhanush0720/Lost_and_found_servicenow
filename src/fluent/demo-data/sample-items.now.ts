@@ -20,7 +20,7 @@ import {
 Record({
     $id: Now.ID['demo_lost_laptop'],
     $meta: { installMethod: 'demo' },
-    table: 'x_1526023_lost_and_lost_item',
+    table: 'x_2334487_lost_and_lost_item',
     data: {
         number: 'LOST0001001',
         item_title: 'Black HP Laptop',
@@ -37,7 +37,7 @@ Record({
 Record({
     $id: Now.ID['demo_found_laptop'],
     $meta: { installMethod: 'demo' },
-    table: 'x_1526023_lost_and_found_item',
+    table: 'x_2334487_lost_and_found_item',
     data: {
         number: 'FOUND0001001',
         item_title: 'HP Laptop',
@@ -56,7 +56,7 @@ Record({
 Record({
     $id: Now.ID['demo_lost_id_card'],
     $meta: { installMethod: 'demo' },
-    table: 'x_1526023_lost_and_lost_item',
+    table: 'x_2334487_lost_and_lost_item',
     data: {
         number: 'LOST0001002',
         item_title: 'Student ID Card with Blue Lanyard',
@@ -72,7 +72,7 @@ Record({
 Record({
     $id: Now.ID['demo_found_id_card'],
     $meta: { installMethod: 'demo' },
-    table: 'x_1526023_lost_and_found_item',
+    table: 'x_2334487_lost_and_found_item',
     data: {
         number: 'FOUND0001002',
         item_title: 'ID Card with Blue Lanyard',
@@ -90,7 +90,7 @@ Record({
 Record({
     $id: Now.ID['demo_lost_wallet'],
     $meta: { installMethod: 'demo' },
-    table: 'x_1526023_lost_and_lost_item',
+    table: 'x_2334487_lost_and_lost_item',
     data: {
         number: 'LOST0001003',
         item_title: 'Brown Leather Wallet',
@@ -106,7 +106,7 @@ Record({
 Record({
     $id: Now.ID['demo_found_wallet'],
     $meta: { installMethod: 'demo' },
-    table: 'x_1526023_lost_and_found_item',
+    table: 'x_2334487_lost_and_found_item',
     data: {
         number: 'FOUND0001003',
         item_title: 'Brown Leather Wallet',
@@ -127,7 +127,7 @@ Record({
 Record({
     $id: Now.ID['demo_lost_phone'],
     $meta: { installMethod: 'demo' },
-    table: 'x_1526023_lost_and_lost_item',
+    table: 'x_2334487_lost_and_lost_item',
     data: {
         number: 'LOST0001004',
         item_title: 'Samsung Galaxy Phone',
@@ -144,7 +144,7 @@ Record({
 Record({
     $id: Now.ID['demo_lost_keys'],
     $meta: { installMethod: 'demo' },
-    table: 'x_1526023_lost_and_lost_item',
+    table: 'x_2334487_lost_and_lost_item',
     data: {
         number: 'LOST0001005',
         item_title: 'Hostel Room Keys',
@@ -159,7 +159,7 @@ Record({
 Record({
     $id: Now.ID['demo_lost_bag'],
     $meta: { installMethod: 'demo' },
-    table: 'x_1526023_lost_and_lost_item',
+    table: 'x_2334487_lost_and_lost_item',
     data: {
         number: 'LOST0001006',
         item_title: 'Grey Backpack',
@@ -179,7 +179,7 @@ Record({
 Record({
     $id: Now.ID['demo_found_book'],
     $meta: { installMethod: 'demo' },
-    table: 'x_1526023_lost_and_found_item',
+    table: 'x_2334487_lost_and_found_item',
     data: {
         number: 'FOUND0001004',
         item_title: 'Engineering Mathematics Textbook',
@@ -195,7 +195,7 @@ Record({
 Record({
     $id: Now.ID['demo_found_accessory'],
     $meta: { installMethod: 'demo' },
-    table: 'x_1526023_lost_and_found_item',
+    table: 'x_2334487_lost_and_found_item',
     data: {
         number: 'FOUND0001005',
         item_title: 'Wireless Earbuds',
@@ -213,7 +213,7 @@ Record({
 Record({
     $id: Now.ID['demo_found_keys'],
     $meta: { installMethod: 'demo' },
-    table: 'x_1526023_lost_and_found_item',
+    table: 'x_2334487_lost_and_found_item',
     data: {
         number: 'FOUND0001006',
         item_title: 'Bike Key',

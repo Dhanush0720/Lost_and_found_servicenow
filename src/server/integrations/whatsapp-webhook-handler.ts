@@ -6,14 +6,14 @@ import { RESTMessageV2 } from '@servicenow/glide/sn_ws'
  */
 function sendWhatsAppReply(toPhone: string, messageBody: string): boolean {
     try {
-        var provider = gs.getProperty('x_1526023_lost_and.whatsapp.provider', 'openwa').toLowerCase()
+        var provider = gs.getProperty('x_2334487_lost_and.whatsapp.provider', 'openwa').toLowerCase()
         if (provider === 'twilio') {
-            var enabled = gs.getProperty('x_1526023_lost_and.twilio.enabled', 'false') === 'true'
+            var enabled = gs.getProperty('x_2334487_lost_and.twilio.enabled', 'false') === 'true'
             if (!enabled) return false
 
-            var accountSid = gs.getProperty('x_1526023_lost_and.twilio.account_sid', '')
-            var authToken = gs.getProperty('x_1526023_lost_and.twilio.auth_token', '')
-            var fromNumber = gs.getProperty('x_1526023_lost_and.twilio.from_number', 'whatsapp:+19362260219')
+            var accountSid = gs.getProperty('x_2334487_lost_and.twilio.account_sid', '')
+            var authToken = gs.getProperty('x_2334487_lost_and.twilio.auth_token', '')
+            var fromNumber = gs.getProperty('x_2334487_lost_and.twilio.from_number', 'whatsapp:+19362260219')
             if (!accountSid || !authToken) return false
 
             var formattedTo = toPhone.trim()
@@ -33,14 +33,14 @@ function sendWhatsAppReply(toPhone: string, messageBody: string): boolean {
             request.execute()
             return true
         } else {
-            var openWaEnabled = gs.getProperty('x_1526023_lost_and.openwa.enabled', 'true') === 'true'
+            var openWaEnabled = gs.getProperty('x_2334487_lost_and.openwa.enabled', 'true') === 'true'
             if (!openWaEnabled) return false
 
-            var apiUrl = gs.getProperty('x_1526023_lost_and.openwa.api_url', 'http://localhost:8080').trim()
+            var apiUrl = gs.getProperty('x_2334487_lost_and.openwa.api_url', 'http://localhost:8080').trim()
             if (apiUrl.endsWith('/')) apiUrl = apiUrl.slice(0, -1)
             if (!apiUrl || apiUrl.indexOf('localhost') !== -1) return false
 
-            var apiKey = gs.getProperty('x_1526023_lost_and.openwa.api_key', '')
+            var apiKey = gs.getProperty('x_2334487_lost_and.openwa.api_key', '')
             var cleanNumber = toPhone.replace(/[^0-9]/g, '')
             if (!cleanNumber) return false
 
@@ -73,8 +73,8 @@ function sendWhatsAppReply(toPhone: string, messageBody: string): boolean {
  */
 function findDuplicateRecord(msgId: string, senderPhone: string, messageText: string): { isDuplicate: boolean; recordNumber: string; type: string } {
     var tables = [
-        { name: 'x_1526023_lost_and_found_item', type: 'found' },
-        { name: 'x_1526023_lost_and_lost_item', type: 'lost' },
+        { name: 'x_2334487_lost_and_found_item', type: 'found' },
+        { name: 'x_2334487_lost_and_lost_item', type: 'lost' },
     ]
 
     for (var t = 0; t < tables.length; t++) {
@@ -126,7 +126,7 @@ function findDuplicateRecord(msgId: string, senderPhone: string, messageText: st
  */
 function findLocationFromText(text: string): string {
     var lower = text.toLowerCase()
-    var grLoc = new GlideRecord('x_1526023_lost_and_location')
+    var grLoc = new GlideRecord('x_2334487_lost_and_location')
     grLoc.query()
     while (grLoc.next()) {
         var locName = (grLoc.getValue('name') || '').toLowerCase()
@@ -322,7 +322,7 @@ export function handleWhatsAppInbound(request: any, response: any): void {
         var createdNumber = ''
 
         if (isLost) {
-            var grLost = new GlideRecord('x_1526023_lost_and_lost_item')
+            var grLost = new GlideRecord('x_2334487_lost_and_lost_item')
             grLost.initialize()
             grLost.setValue('item_title', itemTitle)
             grLost.setValue('category', category)
@@ -340,7 +340,7 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             }
         } else {
             // Note: ProcessFoundItemOnInsert BR automatically logs custody & runs scoring
-            var grFound = new GlideRecord('x_1526023_lost_and_found_item')
+            var grFound = new GlideRecord('x_2334487_lost_and_found_item')
             grFound.initialize()
             grFound.setValue('item_title', itemTitle)
             grFound.setValue('category', category)

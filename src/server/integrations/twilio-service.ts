@@ -3,14 +3,14 @@ import { RESTMessageV2 } from '@servicenow/glide/sn_ws'
 
 /**
  * Sends an automated WhatsApp message via Open-WA (free open-source) or Twilio API.
- * Provider is controlled via System Property 'x_1526023_lost_and.whatsapp.provider' ('openwa' | 'twilio').
+ * Provider is controlled via System Property 'x_2334487_lost_and.whatsapp.provider' ('openwa' | 'twilio').
  * 
  * @param toPhone Recipient phone number (e.g. "+919493698980" or "whatsapp:+919493698980")
  * @param messageBody Text content of the WhatsApp message
  * @returns boolean indicating success
  */
 export function sendWhatsAppMessage(toPhone: string, messageBody: string): boolean {
-    var provider = gs.getProperty('x_1526023_lost_and.whatsapp.provider', 'openwa').toLowerCase()
+    var provider = gs.getProperty('x_2334487_lost_and.whatsapp.provider', 'openwa').toLowerCase()
     if (provider === 'twilio') {
         return sendViaTwilio(toPhone, messageBody)
     } else {
@@ -23,17 +23,17 @@ export function sendWhatsAppMessage(toPhone: string, messageBody: string): boole
  */
 function sendViaOpenWa(toPhone: string, messageBody: string): boolean {
     try {
-        var isEnabled = gs.getProperty('x_1526023_lost_and.openwa.enabled', 'true') === 'true'
+        var isEnabled = gs.getProperty('x_2334487_lost_and.openwa.enabled', 'true') === 'true'
         if (!isEnabled) {
             gs.info('Open-WA WhatsApp notifications are currently disabled.')
             return false
         }
 
-        var apiUrl = gs.getProperty('x_1526023_lost_and.openwa.api_url', 'http://localhost:8080').trim()
+        var apiUrl = gs.getProperty('x_2334487_lost_and.openwa.api_url', 'http://localhost:8080').trim()
         if (apiUrl.endsWith('/')) {
             apiUrl = apiUrl.slice(0, -1)
         }
-        var apiKey = gs.getProperty('x_1526023_lost_and.openwa.api_key', '')
+        var apiKey = gs.getProperty('x_2334487_lost_and.openwa.api_key', '')
 
         // Format phone number for Open-WA: digits only + @c.us (e.g. 919493698980@c.us)
         var cleanNumber = toPhone.replace(/[^0-9]/g, '')
@@ -95,15 +95,15 @@ function sendViaOpenWa(toPhone: string, messageBody: string): boolean {
  */
 function sendViaTwilio(toPhone: string, messageBody: string): boolean {
     try {
-        var isEnabled = gs.getProperty('x_1526023_lost_and.twilio.enabled', 'false') === 'true'
+        var isEnabled = gs.getProperty('x_2334487_lost_and.twilio.enabled', 'false') === 'true'
         if (!isEnabled) {
             gs.info('Twilio WhatsApp notifications are currently disabled.')
             return false
         }
 
-        var accountSid = gs.getProperty('x_1526023_lost_and.twilio.account_sid', '')
-        var authToken = gs.getProperty('x_1526023_lost_and.twilio.auth_token', '')
-        var fromNumber = gs.getProperty('x_1526023_lost_and.twilio.from_number', 'whatsapp:+19362260219')
+        var accountSid = gs.getProperty('x_2334487_lost_and.twilio.account_sid', '')
+        var authToken = gs.getProperty('x_2334487_lost_and.twilio.auth_token', '')
+        var fromNumber = gs.getProperty('x_2334487_lost_and.twilio.from_number', 'whatsapp:+19362260219')
 
         if (!accountSid || !authToken || !fromNumber) {
             gs.error('Twilio WhatsApp configuration is incomplete. Check System Properties.')

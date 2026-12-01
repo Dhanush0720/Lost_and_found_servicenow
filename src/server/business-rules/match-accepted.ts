@@ -15,21 +15,21 @@ export function onMatchAccepted(current: any, previous: any): void {
     var foundId = current.getValue('found_item')
 
     // Set Lost Item to Matched
-    var lostItem = new GlideRecord('x_1526023_lost_and_lost_item')
+    var lostItem = new GlideRecord('x_2334487_lost_and_lost_item')
     if (lostItem.get(lostId)) {
         lostItem.setValue('state', 'matched')
         lostItem.update()
     }
 
     // Set Found Item to Matched
-    var foundItem = new GlideRecord('x_1526023_lost_and_found_item')
+    var foundItem = new GlideRecord('x_2334487_lost_and_found_item')
     if (foundItem.get(foundId)) {
         foundItem.setValue('state', 'matched')
         foundItem.update()
     }
 
     // Reject other open suggestions for either item
-    var otherSuggestions = new GlideRecord('x_1526023_lost_and_match')
+    var otherSuggestions = new GlideRecord('x_2334487_lost_and_match')
     var qc = otherSuggestions.addQuery('lost_item', lostId)
     qc.addOrCondition('found_item', foundId)
     otherSuggestions.addQuery('status', 'suggested')

@@ -1,15 +1,15 @@
 import '@servicenow/sdk/global'
 import { Table, ReferenceColumn, ChoiceColumn, DateTimeColumn, StringColumn } from '@servicenow/sdk/core'
 
-export const x_1526023_lost_and_custody_log = Table({
-    name: 'x_1526023_lost_and_custody_log',
+export const x_2334487_lost_and_custody_log = Table({
+    name: 'x_2334487_lost_and_custody_log',
     label: 'Custody Log',
     isExtensible: false,
     allowWebServiceAccess: true,
     schema: {
         found_item: ReferenceColumn({
             label: 'Found item',
-            referenceTable: 'x_1526023_lost_and_found_item',
+            referenceTable: 'x_2334487_lost_and_found_item',
             mandatory: true,
         }),
         event: ChoiceColumn({

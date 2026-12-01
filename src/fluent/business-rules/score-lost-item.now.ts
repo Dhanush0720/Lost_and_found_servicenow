@@ -5,7 +5,7 @@ import { scoreLostItemOnInsert } from '../../server/business-rules/score-lost-it
 export const ScoreLostItemOnInsert = BusinessRule({
     $id: Now.ID['br_score_lost_item'],
     name: 'Score Lost Item Against Found Items',
-    table: 'x_1526023_lost_and_lost_item',
+    table: 'x_2334487_lost_and_lost_item',
     when: 'after',
     action: ['insert'],
     order: 200,

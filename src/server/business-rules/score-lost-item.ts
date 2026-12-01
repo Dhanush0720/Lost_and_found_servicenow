@@ -8,7 +8,7 @@ export function scoreLostItemOnInsert(current: any, previous: any): void {
     var lostCategory = current.getValue('category')
     if (!lostCategory) return
 
-    var found = new GlideRecord('x_1526023_lost_and_found_item')
+    var found = new GlideRecord('x_2334487_lost_and_found_item')
     found.addQuery('category', lostCategory)
     found.addQuery('state', 'stored')
     found.query()

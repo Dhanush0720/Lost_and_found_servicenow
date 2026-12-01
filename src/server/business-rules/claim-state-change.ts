@@ -20,14 +20,14 @@ export function onClaimStateChange(current: any, previous: any): void {
     if (newState === 'approved') {
         // Set Found Item to Handover pending
         if (foundId) {
-            var foundItem = new GlideRecord('x_1526023_lost_and_found_item')
+            var foundItem = new GlideRecord('x_2334487_lost_and_found_item')
             if (foundItem.get(foundId)) {
                 foundItem.setValue('state', 'handover_pending')
                 foundItem.update()
             }
 
             // Add Custody Log entry (Released)
-            var logReleased = new GlideRecord('x_1526023_lost_and_custody_log')
+            var logReleased = new GlideRecord('x_2334487_lost_and_custody_log')
             logReleased.initialize()
             logReleased.setValue('found_item', foundId)
             logReleased.setValue('event', 'released')
@@ -75,7 +75,7 @@ export function onClaimStateChange(current: any, previous: any): void {
     if (newState === 'completed') {
         // Set both items to Returned
         if (lostId) {
-            var lostItem = new GlideRecord('x_1526023_lost_and_lost_item')
+            var lostItem = new GlideRecord('x_2334487_lost_and_lost_item')
             if (lostItem.get(lostId)) {
                 lostItem.setValue('state', 'returned')
                 lostItem.update()
@@ -83,14 +83,14 @@ export function onClaimStateChange(current: any, previous: any): void {
         }
 
         if (foundId) {
-            var foundItemRet = new GlideRecord('x_1526023_lost_and_found_item')
+            var foundItemRet = new GlideRecord('x_2334487_lost_and_found_item')
             if (foundItemRet.get(foundId)) {
                 foundItemRet.setValue('state', 'returned')
                 foundItemRet.update()
             }
 
             // Add Custody Log entry (Returned)
-            var logReturned = new GlideRecord('x_1526023_lost_and_custody_log')
+            var logReturned = new GlideRecord('x_2334487_lost_and_custody_log')
             logReturned.initialize()
             logReturned.setValue('found_item', foundId)
             logReturned.setValue('event', 'returned')
@@ -104,7 +104,7 @@ export function onClaimStateChange(current: any, previous: any): void {
     if (newState === 'rejected') {
         // Set Found Item back to Stored
         if (foundId) {
-            var foundItemBack = new GlideRecord('x_1526023_lost_and_found_item')
+            var foundItemBack = new GlideRecord('x_2334487_lost_and_found_item')
             if (foundItemBack.get(foundId)) {
                 foundItemBack.setValue('state', 'stored')
                 foundItemBack.update()

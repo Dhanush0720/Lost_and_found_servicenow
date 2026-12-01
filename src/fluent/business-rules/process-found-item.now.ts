@@ -5,7 +5,7 @@ import { processFoundItemOnInsert } from '../../server/business-rules/process-fo
 export const ProcessFoundItemOnInsert = BusinessRule({
     $id: Now.ID['br_process_found_item'],
     name: 'Process Found Item On Insert',
-    table: 'x_1526023_lost_and_found_item',
+    table: 'x_2334487_lost_and_found_item',
     when: 'after',
     action: ['insert'],
     order: 200,

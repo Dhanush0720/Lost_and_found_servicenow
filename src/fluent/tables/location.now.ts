@@ -1,8 +1,8 @@
 import '@servicenow/sdk/global'
 import { Table, StringColumn } from '@servicenow/sdk/core'
 
-export const x_1526023_lost_and_location = Table({
-    name: 'x_1526023_lost_and_location',
+export const x_2334487_lost_and_location = Table({
+    name: 'x_2334487_lost_and_location',
     label: 'Location',
     isExtensible: false,
     allowWebServiceAccess: true,

@@ -3,12 +3,12 @@
     data.appTitle = "Lost & Found Registry";
     data.userId = gs.getUserID();
     data.userName = gs.getUserDisplayName();
-    data.deskPhoneNumber = gs.getProperty('x_1526023_lost_and.desk_phone_number', '919493698980');
+    data.deskPhoneNumber = gs.getProperty('x_2334487_lost_and.desk_phone_number', '919493698980');
 
     // Clear Role Detection
-    var hasPlatformAdmin = gs.hasRole('admin') || gs.hasRole('x_1526023_lost_and.admin') || gs.hasRole('x_1526023_lost_and.lost_found_admin');
-    var hasSecurity = gs.hasRole('x_1526023_lost_and.security');
-    var hasStaff = gs.hasRole('x_1526023_lost_and.staff');
+    var hasPlatformAdmin = gs.hasRole('admin') || gs.hasRole('x_2334487_lost_and.admin') || gs.hasRole('x_2334487_lost_and.lost_found_admin');
+    var hasSecurity = gs.hasRole('x_2334487_lost_and.security');
+    var hasStaff = gs.hasRole('x_2334487_lost_and.staff');
 
     var primaryRole = 'student';
     var roleLabel = 'Student';
@@ -57,7 +57,7 @@
         try {
             // 3-Click Quick Hand-In (available to all authenticated users turning in found items)
             if (input.action === 'quick_handin') {
-                var grQuick = new GlideRecord('x_1526023_lost_and_found_item');
+                var grQuick = new GlideRecord('x_2334487_lost_and_found_item');
                 grQuick.initialize();
                 var itemTitle = input.category_title || ('Found ' + input.category);
                 if (input.note) {
@@ -73,7 +73,7 @@
                 grQuick.setValue('description', desc);
 
                 if (input.location_name) {
-                    var grLMatch = new GlideRecord('x_1526023_lost_and_location');
+                    var grLMatch = new GlideRecord('x_2334487_lost_and_location');
                     if (grLMatch.get('name', input.location_name)) {
                         grQuick.setValue('found_location', grLMatch.getUniqueValue());
                     }
@@ -99,7 +99,7 @@
 
             // Report Lost Item (available to all authenticated users)
             if (input.action === 'report_lost') {
-                var grLost = new GlideRecord('x_1526023_lost_and_lost_item');
+                var grLost = new GlideRecord('x_2334487_lost_and_lost_item');
                 grLost.initialize();
                 grLost.setValue('item_title', input.item_title);
                 grLost.setValue('category', input.category || 'other');
@@ -123,7 +123,7 @@
                     data.message = "Permission denied: Only Security, Staff, or Admin can log custody intake forms directly. Use 3-Click Quick Hand-In instead.";
                     data.messageType = "error";
                 } else {
-                    var grFound = new GlideRecord('x_1526023_lost_and_found_item');
+                    var grFound = new GlideRecord('x_2334487_lost_and_found_item');
                     grFound.initialize();
                     grFound.setValue('item_title', input.item_title);
                     grFound.setValue('category', input.category || 'other');
@@ -148,9 +148,9 @@
                 var targetLostId = input.lost_item_id;
                 // Auto-create a linked Lost report if claimant didn't file one beforehand
                 if (!targetLostId && input.found_item_id) {
-                    var grRefFound = new GlideRecord('x_1526023_lost_and_found_item');
+                    var grRefFound = new GlideRecord('x_2334487_lost_and_found_item');
                     if (grRefFound.get(input.found_item_id)) {
-                        var grAutoLost = new GlideRecord('x_1526023_lost_and_lost_item');
+                        var grAutoLost = new GlideRecord('x_2334487_lost_and_lost_item');
                         grAutoLost.initialize();
                         grAutoLost.setValue('item_title', grRefFound.getValue('item_title'));
                         grAutoLost.setValue('category', grRefFound.getValue('category'));
@@ -163,7 +163,7 @@
                     }
                 }
 
-                var grClaim = new GlideRecord('x_1526023_lost_and_claim');
+                var grClaim = new GlideRecord('x_2334487_lost_and_claim');
                 grClaim.initialize();
                 grClaim.setValue('lost_item', targetLostId);
                 grClaim.setValue('found_item', input.found_item_id);
@@ -181,7 +181,7 @@
                     data.message = "Permission denied: Only Staff or Admin can accept or reject match suggestions.";
                     data.messageType = "error";
                 } else {
-                    var grMatch = new GlideRecord('x_1526023_lost_and_match');
+                    var grMatch = new GlideRecord('x_2334487_lost_and_match');
                     if (grMatch.get(input.match_id)) {
                         grMatch.setValue('status', input.status);
                         grMatch.update();
@@ -199,7 +199,7 @@
                 } else {
                     var allowedStates = ['approved', 'rejected', 'completed'];
                     if (allowedStates.indexOf(input.verification_state) !== -1) {
-                        var grUpdClaim = new GlideRecord('x_1526023_lost_and_claim');
+                        var grUpdClaim = new GlideRecord('x_2334487_lost_and_claim');
                         if (grUpdClaim.get(input.claim_id)) {
                             grUpdClaim.setValue('verification_state', input.verification_state);
                             if (input.verification_state === 'approved' || input.verification_state === 'completed') {
@@ -220,7 +220,7 @@
 
     // Locations
     data.locations = [];
-    var grLoc = new GlideRecord('x_1526023_lost_and_location');
+    var grLoc = new GlideRecord('x_2334487_lost_and_location');
     grLoc.orderBy('name');
     grLoc.query();
     while (grLoc.next()) {
@@ -243,7 +243,7 @@
 
     // Found Items (Students see stored items; Staff/Security/Admin see all states)
     data.foundItems = [];
-    var grF = new GlideRecord('x_1526023_lost_and_found_item');
+    var grF = new GlideRecord('x_2334487_lost_and_found_item');
     if (roleProfile.isStudent) {
         grF.addQuery('state', 'stored');
     }
@@ -253,7 +253,7 @@
 
     var foundPhotoMap = {};
     var grAtt = new GlideRecord('sys_attachment');
-    grAtt.addQuery('table_name', 'x_1526023_lost_and_found_item');
+    grAtt.addQuery('table_name', 'x_2334487_lost_and_found_item');
     grAtt.addQuery('content_type', 'STARTSWITH', 'image/');
     grAtt.orderByDesc('sys_created_on');
     grAtt.setLimit(100);
@@ -314,7 +314,7 @@
     // Lost Items (Admin & Staff see all; Student & Security see only their own reports)
     data.lostItems = [];
     data.myLostItems = [];
-    var grL = new GlideRecord('x_1526023_lost_and_lost_item');
+    var grL = new GlideRecord('x_2334487_lost_and_lost_item');
     if (!roleProfile.canViewAllLost) {
         grL.addQuery('reporter', data.userId);
     }
@@ -364,7 +364,7 @@
     // Match Suggestions (Role gated: Admin & Staff only)
     data.matches = [];
     if (roleProfile.canManageMatches) {
-        var grM = new GlideRecord('x_1526023_lost_and_match');
+        var grM = new GlideRecord('x_2334487_lost_and_match');
         grM.orderByDesc('confidence_score');
         grM.setLimit(50);
         grM.query();
@@ -390,7 +390,7 @@
 
     // Claims (Admin, Security, Staff see all; Students see ONLY their own claims)
     data.myClaims = [];
-    var grC = new GlideRecord('x_1526023_lost_and_claim');
+    var grC = new GlideRecord('x_2334487_lost_and_claim');
     if (!roleProfile.canManageClaims) {
         grC.addQuery('claimant', data.userId);
     }
@@ -418,7 +418,7 @@
     // Custody Logs (Role gated: Admin, Security, Staff only)
     data.custodyLogs = [];
     if (roleProfile.canViewCustodyLogs) {
-        var grLog = new GlideRecord('x_1526023_lost_and_custody_log');
+        var grLog = new GlideRecord('x_2334487_lost_and_custody_log');
         grLog.orderByDesc('sys_created_on');
         grLog.setLimit(40);
         grLog.query();
@@ -454,13 +454,13 @@
 
     // Platform-wide KPI counts (using GlideAggregate for Admin/Security accuracy)
     if (roleProfile.canViewDashboard) {
-        var gaOpenLost = new GlideAggregate('x_1526023_lost_and_lost_item');
+        var gaOpenLost = new GlideAggregate('x_2334487_lost_and_lost_item');
         gaOpenLost.addQuery('state', 'open');
         gaOpenLost.addAggregate('COUNT');
         gaOpenLost.query();
         if (gaOpenLost.next()) totalOpenLost = parseInt(gaOpenLost.getAggregate('COUNT') || 0, 10);
 
-        var gaReturned = new GlideAggregate('x_1526023_lost_and_found_item');
+        var gaReturned = new GlideAggregate('x_2334487_lost_and_found_item');
         gaReturned.addQuery('state', 'returned');
         gaReturned.addAggregate('COUNT');
         gaReturned.query();
@@ -471,10 +471,10 @@
     var recoveryRate = totalFoundAll > 0 ? Math.round((totalReturnedFound / totalFoundAll) * 100) : 0;
 
     data.integrationStatus = {
-        provider: gs.getProperty('x_1526023_lost_and.whatsapp.provider', 'openwa').toUpperCase(),
-        openwaUrl: gs.getProperty('x_1526023_lost_and.openwa.api_url', ''),
-        openwaEnabled: gs.getProperty('x_1526023_lost_and.openwa.enabled', 'true') === 'true',
-        twilioEnabled: gs.getProperty('x_1526023_lost_and.twilio.enabled', 'false') === 'true',
+        provider: gs.getProperty('x_2334487_lost_and.whatsapp.provider', 'openwa').toUpperCase(),
+        openwaUrl: gs.getProperty('x_2334487_lost_and.openwa.api_url', ''),
+        openwaEnabled: gs.getProperty('x_2334487_lost_and.openwa.enabled', 'true') === 'true',
+        twilioEnabled: gs.getProperty('x_2334487_lost_and.twilio.enabled', 'false') === 'true',
         deskPhone: data.deskPhoneNumber,
         whatsappRecords: whatsappInboundCount
     };

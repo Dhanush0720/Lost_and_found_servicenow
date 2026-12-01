@@ -1,20 +1,20 @@
 import '@servicenow/sdk/global'
 import { Table, ReferenceColumn, IntegerColumn, ChoiceColumn, MultiLineTextColumn } from '@servicenow/sdk/core'
 
-export const x_1526023_lost_and_match = Table({
-    name: 'x_1526023_lost_and_match',
+export const x_2334487_lost_and_match = Table({
+    name: 'x_2334487_lost_and_match',
     label: 'Match Suggestion',
     isExtensible: false,
     allowWebServiceAccess: true,
     schema: {
         lost_item: ReferenceColumn({
             label: 'Lost item',
-            referenceTable: 'x_1526023_lost_and_lost_item',
+            referenceTable: 'x_2334487_lost_and_lost_item',
             mandatory: true,
         }),
         found_item: ReferenceColumn({
             label: 'Found item',
-            referenceTable: 'x_1526023_lost_and_found_item',
+            referenceTable: 'x_2334487_lost_and_found_item',
             mandatory: true,
         }),
         confidence_score: IntegerColumn({

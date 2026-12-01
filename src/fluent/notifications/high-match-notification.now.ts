@@ -3,7 +3,7 @@ import { EmailNotification } from '@servicenow/sdk/core'
 
 EmailNotification({
     $id: Now.ID['notif_high_match'],
-    table: 'x_1526023_lost_and_match',
+    table: 'x_2334487_lost_and_match',
     name: 'High Confidence Match Found',
     description: 'Notify the lost item reporter when a high-confidence match is created',
     active: true,

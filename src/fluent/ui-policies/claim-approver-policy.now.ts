@@ -6,7 +6,7 @@ import { UiPolicy } from '@servicenow/sdk/core'
  */
 export const ClaimApprovedShowApprover = UiPolicy({
     $id: Now.ID['uip_claim_approver'],
-    table: 'x_1526023_lost_and_claim',
+    table: 'x_2334487_lost_and_claim',
     shortDescription: 'Show and require Approver when Claim is Approved',
     conditions: 'verification_state=approved',
     onLoad: true,

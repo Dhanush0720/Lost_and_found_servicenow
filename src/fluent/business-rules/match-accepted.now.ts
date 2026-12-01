@@ -5,7 +5,7 @@ import { onMatchAccepted } from '../../server/business-rules/match-accepted'
 export const MatchSuggestionAccepted = BusinessRule({
     $id: Now.ID['br_match_accepted'],
     name: 'Match Suggestion Accepted',
-    table: 'x_1526023_lost_and_match',
+    table: 'x_2334487_lost_and_match',
     when: 'after',
     action: ['update'],
     order: 200,

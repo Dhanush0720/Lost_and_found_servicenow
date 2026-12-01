@@ -4,7 +4,7 @@ import { handleWhatsAppInbound } from '../../server/integrations/whatsapp-webhoo
 
 /**
  * Scripted REST API for Inbound WhatsApp Messages (from Open-WA or Twilio webhook).
- * Public endpoint: /api/x_1526023_lost_and/whatsapp/inbound
+ * Public endpoint: /api/x_2334487_lost_and/whatsapp/inbound
  */
 export const whatsappInboundApi = RestApi({
     $id: Now.ID['whatsapp_inbound_api'],

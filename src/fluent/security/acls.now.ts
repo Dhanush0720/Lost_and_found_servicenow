@@ -11,7 +11,7 @@ export { roleAdmin, roleStaff, roleSecurity, roleStudent, lostFoundAdmin }
 Acl({
     $id: Now.ID['acl_location_read'],
     type: 'record',
-    table: 'x_1526023_lost_and_location',
+    table: 'x_2334487_lost_and_location',
     operation: 'read',
     securityAttribute: 'user_is_authenticated',
     adminOverrides: true,
@@ -21,7 +21,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_location_create'],
     type: 'record',
-    table: 'x_1526023_lost_and_location',
+    table: 'x_2334487_lost_and_location',
     operation: 'create',
     roles: [roleAdmin, lostFoundAdmin],
     adminOverrides: true,
@@ -31,7 +31,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_location_write'],
     type: 'record',
-    table: 'x_1526023_lost_and_location',
+    table: 'x_2334487_lost_and_location',
     operation: 'write',
     roles: [roleAdmin, lostFoundAdmin],
     adminOverrides: true,
@@ -41,7 +41,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_location_delete'],
     type: 'record',
-    table: 'x_1526023_lost_and_location',
+    table: 'x_2334487_lost_and_location',
     operation: 'delete',
     roles: [roleAdmin, lostFoundAdmin],
     adminOverrides: true,
@@ -54,7 +54,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_lost_item_create'],
     type: 'record',
-    table: 'x_1526023_lost_and_lost_item',
+    table: 'x_2334487_lost_and_lost_item',
     operation: 'create',
     securityAttribute: 'user_is_authenticated',
     adminOverrides: true,
@@ -64,15 +64,15 @@ Acl({
 Acl({
     $id: Now.ID['acl_lost_item_read'],
     type: 'record',
-    table: 'x_1526023_lost_and_lost_item',
+    table: 'x_2334487_lost_and_lost_item',
     operation: 'read',
     roles: [roleAdmin, lostFoundAdmin, roleStaff],
     adminOverrides: true,
     description: 'Admins and staff can read all Lost Items; reporters can read their own',
     script: `
-        answer = gs.hasRole('x_1526023_lost_and.admin') ||
-                 gs.hasRole('x_1526023_lost_and.lost_found_admin') ||
-                 gs.hasRole('x_1526023_lost_and.staff') ||
+        answer = gs.hasRole('x_2334487_lost_and.admin') ||
+                 gs.hasRole('x_2334487_lost_and.lost_found_admin') ||
+                 gs.hasRole('x_2334487_lost_and.staff') ||
                  current.getValue('reporter') == gs.getUserID();
     `,
 })
@@ -80,15 +80,15 @@ Acl({
 Acl({
     $id: Now.ID['acl_lost_item_write'],
     type: 'record',
-    table: 'x_1526023_lost_and_lost_item',
+    table: 'x_2334487_lost_and_lost_item',
     operation: 'write',
     roles: [roleAdmin, lostFoundAdmin, roleStaff],
     adminOverrides: true,
     description: 'Admins and staff can edit all Lost Items; reporters can edit their own',
     script: `
-        answer = gs.hasRole('x_1526023_lost_and.admin') ||
-                 gs.hasRole('x_1526023_lost_and.lost_found_admin') ||
-                 gs.hasRole('x_1526023_lost_and.staff') ||
+        answer = gs.hasRole('x_2334487_lost_and.admin') ||
+                 gs.hasRole('x_2334487_lost_and.lost_found_admin') ||
+                 gs.hasRole('x_2334487_lost_and.staff') ||
                  current.getValue('reporter') == gs.getUserID();
     `,
 })
@@ -96,7 +96,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_lost_item_delete'],
     type: 'record',
-    table: 'x_1526023_lost_and_lost_item',
+    table: 'x_2334487_lost_and_lost_item',
     operation: 'delete',
     roles: [roleAdmin, lostFoundAdmin],
     adminOverrides: true,
@@ -109,7 +109,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_found_item_create'],
     type: 'record',
-    table: 'x_1526023_lost_and_found_item',
+    table: 'x_2334487_lost_and_found_item',
     operation: 'create',
     securityAttribute: 'user_is_authenticated',
     adminOverrides: true,
@@ -119,7 +119,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_found_item_read'],
     type: 'record',
-    table: 'x_1526023_lost_and_found_item',
+    table: 'x_2334487_lost_and_found_item',
     operation: 'read',
     roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
     adminOverrides: true,
@@ -129,7 +129,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_found_item_write'],
     type: 'record',
-    table: 'x_1526023_lost_and_found_item',
+    table: 'x_2334487_lost_and_found_item',
     operation: 'write',
     roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
     adminOverrides: true,
@@ -139,7 +139,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_found_item_delete'],
     type: 'record',
-    table: 'x_1526023_lost_and_found_item',
+    table: 'x_2334487_lost_and_found_item',
     operation: 'delete',
     roles: [roleAdmin, lostFoundAdmin],
     adminOverrides: true,
@@ -152,7 +152,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_match_read'],
     type: 'record',
-    table: 'x_1526023_lost_and_match',
+    table: 'x_2334487_lost_and_match',
     operation: 'read',
     roles: [roleAdmin, lostFoundAdmin, roleStaff],
     adminOverrides: true,
@@ -162,7 +162,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_match_write'],
     type: 'record',
-    table: 'x_1526023_lost_and_match',
+    table: 'x_2334487_lost_and_match',
     operation: 'write',
     roles: [roleAdmin, lostFoundAdmin, roleStaff],
     adminOverrides: true,
@@ -172,7 +172,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_match_create'],
     type: 'record',
-    table: 'x_1526023_lost_and_match',
+    table: 'x_2334487_lost_and_match',
     operation: 'create',
     roles: [roleAdmin, lostFoundAdmin, roleStaff],
     adminOverrides: true,
@@ -182,7 +182,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_match_delete'],
     type: 'record',
-    table: 'x_1526023_lost_and_match',
+    table: 'x_2334487_lost_and_match',
     operation: 'delete',
     roles: [roleAdmin, lostFoundAdmin],
     adminOverrides: true,
@@ -195,7 +195,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_claim_create'],
     type: 'record',
-    table: 'x_1526023_lost_and_claim',
+    table: 'x_2334487_lost_and_claim',
     operation: 'create',
     securityAttribute: 'user_is_authenticated',
     adminOverrides: true,
@@ -205,16 +205,16 @@ Acl({
 Acl({
     $id: Now.ID['acl_claim_read'],
     type: 'record',
-    table: 'x_1526023_lost_and_claim',
+    table: 'x_2334487_lost_and_claim',
     operation: 'read',
     roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
     adminOverrides: true,
     description: 'Admins, staff, and security can read all Claims; claimants can read their own',
     script: `
-        answer = gs.hasRole('x_1526023_lost_and.admin') ||
-                 gs.hasRole('x_1526023_lost_and.lost_found_admin') ||
-                 gs.hasRole('x_1526023_lost_and.staff') ||
-                 gs.hasRole('x_1526023_lost_and.security') ||
+        answer = gs.hasRole('x_2334487_lost_and.admin') ||
+                 gs.hasRole('x_2334487_lost_and.lost_found_admin') ||
+                 gs.hasRole('x_2334487_lost_and.staff') ||
+                 gs.hasRole('x_2334487_lost_and.security') ||
                  current.getValue('claimant') == gs.getUserID();
     `,
 })
@@ -222,7 +222,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_claim_write'],
     type: 'record',
-    table: 'x_1526023_lost_and_claim',
+    table: 'x_2334487_lost_and_claim',
     operation: 'write',
     roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
     adminOverrides: true,
@@ -232,7 +232,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_claim_delete'],
     type: 'record',
-    table: 'x_1526023_lost_and_claim',
+    table: 'x_2334487_lost_and_claim',
     operation: 'delete',
     roles: [roleAdmin, lostFoundAdmin],
     adminOverrides: true,
@@ -245,7 +245,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_custody_log_read'],
     type: 'record',
-    table: 'x_1526023_lost_and_custody_log',
+    table: 'x_2334487_lost_and_custody_log',
     operation: 'read',
     roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
     adminOverrides: true,
@@ -255,7 +255,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_custody_log_write'],
     type: 'record',
-    table: 'x_1526023_lost_and_custody_log',
+    table: 'x_2334487_lost_and_custody_log',
     operation: 'write',
     roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
     adminOverrides: true,
@@ -265,7 +265,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_custody_log_create'],
     type: 'record',
-    table: 'x_1526023_lost_and_custody_log',
+    table: 'x_2334487_lost_and_custody_log',
     operation: 'create',
     roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
     adminOverrides: true,
@@ -275,7 +275,7 @@ Acl({
 Acl({
     $id: Now.ID['acl_custody_log_delete'],
     type: 'record',
-    table: 'x_1526023_lost_and_custody_log',
+    table: 'x_2334487_lost_and_custody_log',
     operation: 'delete',
     roles: [roleAdmin, lostFoundAdmin],
     adminOverrides: true,

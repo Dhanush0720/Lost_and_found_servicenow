@@ -1,7 +1,7 @@
 import { Form, default_view } from '@servicenow/sdk/core'
 
 Form({
-    table: 'x_1526023_lost_and_claim',
+    table: 'x_2334487_lost_and_claim',
     view: default_view,
     sections: [
         {

@@ -1,8 +1,8 @@
 import '@servicenow/sdk/global'
 import { Table, StringColumn, ChoiceColumn, MultiLineTextColumn, ReferenceColumn, DateTimeColumn } from '@servicenow/sdk/core'
 
-export const x_1526023_lost_and_lost_item = Table({
-    name: 'x_1526023_lost_and_lost_item',
+export const x_2334487_lost_and_lost_item = Table({
+    name: 'x_2334487_lost_and_lost_item',
     label: 'Lost Item',
     isExtensible: false,
     allowWebServiceAccess: true,
@@ -56,7 +56,7 @@ export const x_1526023_lost_and_lost_item = Table({
         }),
         last_seen_location: ReferenceColumn({
             label: 'Last seen location',
-            referenceTable: 'x_1526023_lost_and_location',
+            referenceTable: 'x_2334487_lost_and_location',
         }),
         last_seen_date: DateTimeColumn({
             label: 'Last seen date',

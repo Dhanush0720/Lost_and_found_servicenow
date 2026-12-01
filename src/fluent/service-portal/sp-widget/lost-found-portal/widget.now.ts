@@ -3,7 +3,7 @@ import { SPWidget } from '@servicenow/sdk/core'
 
 export const lostFoundMainWidget = SPWidget({
     $id: Now.ID['widget_lost_found_main'],
-    id: 'x_1526023_lost_and_main_widget',
+    id: 'x_2334487_lost_and_main_widget',
     name: 'Lost & Found Main Portal Widget',
     description: 'Main self-service interactive interface for Lost & Found items, claims and matching',
     category: 'custom',

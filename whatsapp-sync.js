@@ -8,7 +8,7 @@ const https = require('https');
 const http = require('http');
 
 const OPENWA_URL = 'http://localhost:8080';
-const SERVICENOW_URL = 'https://dev440058.service-now.com/api/x_1526023_lost_and/whatsapp/inbound';
+const SERVICENOW_URL = 'https://dev502183.service-now.com/api/x_2334487_lost_and/whatsapp/inbound';
 const STATE_FILE = path.join(__dirname, '.open-wa', 'processed-msgs.json');
 
 // Ignore ancient messages older than 15 minutes when first discovered without saved state
