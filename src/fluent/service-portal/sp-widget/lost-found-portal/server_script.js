@@ -368,17 +368,51 @@
             try {
                 breakdownObj = JSON.parse(grM.getValue('score_breakdown') || '{}');
             } catch (e) {}
+
+            var lRef = grM.lost_item.getRefRecord();
+            var fRef = grM.found_item.getRefRecord();
+            var lValid = lRef && lRef.isValidRecord();
+            var fValid = fRef && fRef.isValidRecord();
+
+            var cScore = parseInt(grM.getValue('confidence_score') || 0, 10);
+            var bandVal = grM.getValue('band') || (cScore >= 75 ? 'high' : (cScore >= 50 ? 'medium' : 'low'));
+
             data.matches.push({
                 sys_id: grM.getUniqueValue(),
                 lost_item_id: grM.getValue('lost_item'),
+                lost_number: lValid ? (lRef.getValue('number') || '') : '',
                 lost_item_title: grM.getDisplayValue('lost_item'),
+                lost_title_clean: lValid ? (lRef.getValue('item_title') || grM.getDisplayValue('lost_item')) : grM.getDisplayValue('lost_item'),
+                lost_category: lValid ? (lRef.getDisplayValue('category') || '') : '',
+                lost_brand: lValid ? (lRef.getValue('brand') || '') : '',
+                lost_colour: lValid ? (lRef.getValue('colour') || '') : '',
+                lost_description: lValid ? (lRef.getValue('description') || '').replace(/\n?\[WA_ID:[^\]]+\]/g, '') : '',
+                lost_location: lValid ? (lRef.getDisplayValue('last_seen_location') || '') : '',
+                lost_date: lValid ? (lRef.getDisplayValue('last_seen_date') || lRef.getDisplayValue('sys_created_on') || '') : '',
                 found_item_id: grM.getValue('found_item'),
+                found_number: fValid ? (fRef.getValue('number') || '') : '',
                 found_item_title: grM.getDisplayValue('found_item'),
-                confidence_score: parseInt(grM.getValue('confidence_score') || 0, 10),
-                band: grM.getValue('band') || 'low',
+                found_title_clean: fValid ? (fRef.getValue('item_title') || grM.getDisplayValue('found_item')) : grM.getDisplayValue('found_item'),
+                found_category: fValid ? (fRef.getDisplayValue('category') || '') : '',
+                found_brand: fValid ? (fRef.getValue('brand') || '') : '',
+                found_colour: fValid ? (fRef.getValue('colour') || '') : '',
+                found_description: fValid ? (fRef.getValue('description') || '').replace(/\n?\[WA_ID:[^\]]+\]/g, '') : '',
+                found_location: fValid ? (fRef.getDisplayValue('found_location') || '') : '',
+                found_storage: fValid ? (fRef.getValue('storage_location') || '') : '',
+                found_date: fValid ? (fRef.getDisplayValue('found_date') || fRef.getDisplayValue('sys_created_on') || '') : '',
+                confidence_score: cScore,
+                band: bandVal,
+                band_label: bandVal === 'high' ? 'High confidence' : (bandVal === 'medium' ? 'Medium confidence' : 'Low confidence'),
                 status: grM.getValue('status') || 'suggested',
                 status_dv: grM.getDisplayValue('status'),
-                breakdown: breakdownObj
+                breakdown: {
+                    description: parseInt(breakdownObj.description || 0, 10),
+                    category: parseInt(breakdownObj.category || 0, 10),
+                    brand: parseInt(breakdownObj.brand || 0, 10),
+                    colour: parseInt(breakdownObj.colour || 0, 10),
+                    location: parseInt(breakdownObj.location || 0, 10),
+                    date: parseInt(breakdownObj.date || 0, 10)
+                }
             });
         }
     }
@@ -399,7 +433,9 @@
         data.myClaims.push({
             sys_id: grC.getUniqueValue(),
             number: grC.getValue('number') || '',
+            lost_item_id: grC.getValue('lost_item') || '',
             lost_item: grC.getDisplayValue('lost_item') || 'Direct Claim',
+            found_item_id: grC.getValue('found_item') || '',
             found_item: grC.getDisplayValue('found_item') || '',
             claimant: grC.getDisplayValue('claimant'),
             approver: grC.getDisplayValue('approver') || '',
@@ -408,6 +444,63 @@
             proof: grC.getValue('proof_of_ownership') || '',
             created_on: grC.getDisplayValue('sys_created_on') || ''
         });
+    }
+
+    // Latest Student Report Progress Tracker (strictly for the signed-in user's own lost report)
+    data.latestStudentReport = null;
+    if (data.myLostItems.length > 0) {
+        var topLost = data.myLostItems[0];
+        var matchFoundId = '';
+        var matchFoundTitle = '';
+        var matchDesk = '';
+        var matchStatus = '';
+        var grMyMatch = new GlideRecord('x_2334487_lost_and_match');
+        grMyMatch.addQuery('lost_item', topLost.sys_id);
+        grMyMatch.addQuery('status', 'IN', 'accepted,suggested');
+        grMyMatch.orderByDesc('confidence_score');
+        grMyMatch.setLimit(1);
+        grMyMatch.query();
+        if (grMyMatch.next()) {
+            matchStatus = grMyMatch.getValue('status');
+            matchFoundId = grMyMatch.getValue('found_item');
+            var fMatchRec = grMyMatch.found_item.getRefRecord();
+            if (fMatchRec && fMatchRec.isValidRecord()) {
+                matchFoundTitle = fMatchRec.getValue('item_title') || grMyMatch.getDisplayValue('found_item');
+                matchDesk = fMatchRec.getValue('storage_location') || fMatchRec.getDisplayValue('found_location') || 'Campus Desk';
+            }
+        }
+
+        var linkedClaimState = '';
+        for (var ci = 0; ci < data.myClaims.length; ci++) {
+            var cl = data.myClaims[ci];
+            if (cl.lost_item_id === topLost.sys_id || (matchFoundId && cl.found_item_id === matchFoundId)) {
+                linkedClaimState = cl.verification_state_val;
+                break;
+            }
+        }
+
+        var isReturned = topLost.state_val === 'returned' || linkedClaimState === 'completed';
+        var isClaimApproved = isReturned || linkedClaimState === 'approved';
+        var hasMatch = isClaimApproved || !!matchFoundId || topLost.state_val === 'matched';
+
+        data.latestStudentReport = {
+            sys_id: topLost.sys_id,
+            number: topLost.number,
+            item_title: topLost.item_title,
+            category: topLost.category,
+            state_val: topLost.state_val,
+            match_status: matchStatus,
+            match_found_id: matchFoundId,
+            match_found_title: matchFoundTitle,
+            match_desk: matchDesk || topLost.last_seen_location || 'Campus Desk',
+            claim_state: linkedClaimState,
+            step1_done: true,
+            step2_done: isClaimApproved,
+            step2_curr: hasMatch && !isClaimApproved,
+            step3_done: isReturned,
+            step3_curr: isClaimApproved && !isReturned,
+            step4_done: isReturned
+        };
     }
 
     // Custody Logs (Role gated: Admin, Security, Staff only)

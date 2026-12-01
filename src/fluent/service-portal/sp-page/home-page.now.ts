@@ -12,7 +12,7 @@ export const lostFoundHomePage = SPPage({
         {
             $id: Now.ID['container_lost_found_main'],
             name: 'Portal Main Container',
-            width: 'container',
+            width: 'container-fluid',
             order: 100,
             rows: [
                 {

@@ -1,62 +1,72 @@
 api.controller = function ($scope, spUtil, $window) {
     var c = this;
 
-    // Role profile from server
-    c.role = (c.data && c.data.roleProfile) ? c.data.roleProfile : {
-        primaryRole: 'student',
-        roleLabel: 'Student',
-        isAdmin: false,
-        isSecurity: false,
-        isStaff: false,
-        isStudent: true,
-        canViewDashboard: false,
-        canManageMatches: false,
-        canManageClaims: false,
-        canViewCustodyLogs: false,
-        canLogFound: true,
-        canViewAllLost: false
+    var rp = (c.data && c.data.roleProfile) || { primaryRole: 'student', isStudent: true, canLogFound: true };
+
+    c.setDefaultTab = function () {
+        if (rp.isStudent) return 'home';
+        if (rp.canViewDashboard) return 'dashboard';
+        if (rp.canManageMatches) return 'matches';
+        return 'found';
     };
 
-    // Role-based default landing tab
-    c.activeTab = c.role.canViewDashboard ? 'dashboard' : 'found';
-    c.reportMode = 'lost';
+    c.activeTab = c.setDefaultTab();
+    c.prevTab = c.activeTab;
     c.searchQuery = '';
-    c.selectedCategory = '';
-    c.custodyFilter = '';
-    c.lastQuickRef = '';
+    c.custodyQuery = '';
+    c.selectedCategory = 'all';
+    c.matchStatusFilter = 'suggested';
+    c.claimStatusFilter = 'all';
+    c.selectedMatch = null;
+    c.isSubmitting = false;
 
     c.categories = [
-        { label: 'All', value: '' },
-        { label: 'ID Card', value: 'id_card' },
-        { label: 'Laptop', value: 'laptop' },
-        { label: 'Wallet', value: 'wallet' },
-        { label: 'Phone', value: 'phone' },
-        { label: 'Keys', value: 'keys' },
-        { label: 'Book', value: 'book' },
-        { label: 'Bag', value: 'bag' },
-        { label: 'Accessory', value: 'accessory' },
-        { label: 'Other', value: 'other' }
+        { id: 'id_card', label: 'ID Card', icon: 'card' },
+        { id: 'keys', label: 'Keys', icon: 'key' },
+        { id: 'wallet', label: 'Wallet', icon: 'wallet' },
+        { id: 'phone', label: 'Phone', icon: 'phone' },
+        { id: 'laptop', label: 'Laptop', icon: 'laptop' },
+        { id: 'bag', label: 'Bag', icon: 'bag' },
+        { id: 'other', label: 'Other', icon: 'box' }
+    ];
+
+    c.handinCategories = [
+        { id: 'id_card', label: 'ID Card', icon: 'card' },
+        { id: 'keys', label: 'Keys', icon: 'key' },
+        { id: 'wallet', label: 'Wallet', icon: 'wallet' },
+        { id: 'phone', label: 'Phone', icon: 'phone' },
+        { id: 'laptop', label: 'Laptop', icon: 'laptop' },
+        { id: 'other', label: 'Other', icon: 'box' }
+    ];
+
+    c.desks = [
+        { name: 'Library Helpdesk', location_name: 'Library' },
+        { name: 'Main Gate Security', location_name: 'Main Gate' },
+        { name: 'Block B Canteen', location_name: 'Block B Canteen' },
+        { name: 'Admin Reception', location_name: 'Admin Block' },
+        { name: 'Hostel Warden Office', location_name: 'Hostel' }
     ];
 
     c.quickItem = {
-        photoData: '',
-        photoName: '',
-        category: 'id_card',
-        categoryTitle: 'Student ID Card',
-        dropDesk: 'Library Helpdesk',
-        locationName: 'Library',
-        note: ''
+        category: 'wallet',
+        category_title: 'Wallet',
+        drop_desk: 'Block B Canteen',
+        location_name: 'Block B Canteen',
+        note: '',
+        photo_preview: '',
+        photo_data: ''
     };
 
+    c.reportMode = 'lost';
     c.newReport = {
         item_title: '',
-        category: 'id_card',
+        category: 'laptop',
         brand: '',
         colour: '',
         description: '',
         location: '',
         date: '',
-        storage_location: 'Lost and Found Office'
+        storage_location: 'Library Helpdesk'
     };
 
     c.claimModalOpen = false;
@@ -67,147 +77,208 @@ api.controller = function ($scope, spUtil, $window) {
         proof_of_ownership: ''
     };
 
-    c.canAccess = function (tabName) {
-        if (tabName === 'dashboard') return !!c.role.canViewDashboard;
-        if (tabName === 'matches') return !!c.role.canManageMatches;
-        if (tabName === 'custody_logs') return !!c.role.canViewCustodyLogs;
+    c.canAccess = function (tab) {
+        if (tab === 'dashboard') return !!rp.canViewDashboard;
+        if (tab === 'matches') return !!rp.canManageMatches;
+        if (tab === 'custody_logs') return !!rp.canViewCustodyLogs;
+        if (tab === 'locations') return !rp.isStudent;
         return true;
+    };
+
+    c.getFilteredMatches = function () {
+        var list = (c.data && c.data.matches) || [];
+        if (c.matchStatusFilter === 'all') return list;
+        return list.filter(function (m) {
+            return m.status === c.matchStatusFilter;
+        });
+    };
+
+    c.syncSelectedMatch = function () {
+        var list = c.getFilteredMatches();
+        if (c.matchStatusFilter === 'suggested' && list.length === 0 && c.data && c.data.matches && c.data.matches.length > 0) {
+            c.matchStatusFilter = 'all';
+            list = c.data.matches;
+        }
+        if (list.length === 0) {
+            c.selectedMatch = null;
+            return;
+        }
+        if (c.selectedMatch) {
+            for (var i = 0; i < list.length; i++) {
+                if (list[i].sys_id === c.selectedMatch.sys_id) {
+                    c.selectedMatch = list[i];
+                    return;
+                }
+            }
+        }
+        c.selectedMatch = list[0];
+    };
+
+    c.syncSelectedMatch();
+
+    c.selectMatch = function (match) {
+        c.selectedMatch = match;
+    };
+
+    c.setMatchFilter = function (filterVal) {
+        c.matchStatusFilter = filterVal;
+        c.syncSelectedMatch();
     };
 
     c.setTab = function (tab) {
         if (!c.canAccess(tab)) return;
+        if (c.activeTab !== 'report' && c.activeTab !== 'quick_handin') {
+            c.prevTab = c.activeTab;
+        }
         c.activeTab = tab;
+        if (c.data) c.data.message = null;
+        if (tab === 'matches') c.syncSelectedMatch();
+    };
+
+    c.openReportMode = function (mode) {
+        if (c.activeTab !== 'report' && c.activeTab !== 'quick_handin') {
+            c.prevTab = c.activeTab;
+        }
+        c.reportMode = mode === 'found' ? 'found' : 'lost';
+        c.activeTab = 'report';
+        if (c.data) c.data.message = null;
+    };
+
+    c.goBack = function () {
+        c.activeTab = c.prevTab && c.prevTab !== c.activeTab ? c.prevTab : c.setDefaultTab();
     };
 
     c.setCategory = function (cat) {
         c.selectedCategory = cat;
     };
 
-    function formatDateForServiceNow(val) {
-        if (!val) return '';
-        if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {
-            var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
-            return val.getFullYear() + '-' + pad(val.getMonth() + 1) + '-' + pad(val.getDate()) +
-                ' ' + pad(val.getHours()) + ':' + pad(val.getMinutes()) + ':' + pad(val.getSeconds());
-        }
-        var str = String(val).replace('T', ' ');
-        if (str.length === 16) str += ':00';
-        return str.substring(0, 19);
-    }
+    c.getDeskHeading = function () {
+        var map = {
+            dashboard: 'Campus Overview',
+            lost: 'Lost Items',
+            found: 'Found Items',
+            matches: 'Match Suggestions',
+            claims: 'Claims',
+            custody_logs: 'Custody Log',
+            locations: 'Locations',
+            quick_handin: 'Hand in a found item',
+            report: c.reportMode === 'found' ? 'Log a found item' : 'Report a lost item'
+        };
+        return map[c.activeTab] || 'Lost and Found';
+    };
 
-    function showServerFeedback(resData, fallbackMsg) {
-        if (resData && resData.messageType === 'error') {
-            spUtil.addErrorMessage(resData.message || 'Action failed');
-        } else {
-            spUtil.addInfoMessage((resData && resData.message) || fallbackMsg || 'Updated');
+    c.formatShortDate = function (dt) {
+        if (!dt) return '';
+        var s = String(dt).trim();
+        var parts = s.split(' ')[0].split('-');
+        if (parts.length === 3 && parts[0].length === 4) {
+            var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            var mIdx = parseInt(parts[1], 10) - 1;
+            var dayNum = parseInt(parts[2], 10);
+            if (mIdx >= 0 && mIdx < 12 && !isNaN(dayNum)) {
+                return dayNum + ' ' + months[mIdx];
+            }
         }
-    }
+        return s.length > 16 ? s.substring(0, 16) : s;
+    };
 
-    // Quick Hand-In Helpers
     c.triggerPhotoInput = function () {
-        var el = document.getElementById('quickPhotoInput');
+        var el = document.getElementById('lfQuickPhotoInput');
         if (el) el.click();
     };
 
-    c.handlePhotoUpload = function (inputEl) {
-        if (inputEl.files && inputEl.files[0]) {
-            var file = inputEl.files[0];
-            c.quickItem.photoName = file.name;
-            var reader = new FileReader();
-            reader.onload = function (e) {
-                $scope.$apply(function () {
-                    c.quickItem.photoData = e.target.result;
-                });
-            };
-            reader.readAsDataURL(file);
-        }
+    c.handlePhotoUpload = function (files) {
+        if (!files || !files[0]) return;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+            $scope.$apply(function () {
+                c.quickItem.photo_preview = e.target.result;
+                c.quickItem.photo_data = e.target.result;
+            });
+        };
+        reader.readAsDataURL(files[0]);
     };
 
-    c.setQuickCategory = function (catVal, catTitle) {
-        c.quickItem.category = catVal;
-        c.quickItem.categoryTitle = catTitle;
+    c.clearPhoto = function ($event) {
+        if ($event) $event.stopPropagation();
+        c.quickItem.photo_preview = '';
+        c.quickItem.photo_data = '';
     };
 
-    c.setQuickDesk = function (deskName, locName) {
-        c.quickItem.dropDesk = deskName;
-        c.quickItem.locationName = locName;
+    c.setQuickCategory = function (cat) {
+        c.quickItem.category = cat.id;
+        c.quickItem.category_title = cat.label;
+    };
+
+    c.setQuickDesk = function (desk) {
+        c.quickItem.drop_desk = desk.name;
+        c.quickItem.location_name = desk.location_name;
     };
 
     c.submitQuickHandin = function () {
-        if (!c.quickItem.category) {
-            spUtil.addErrorMessage('Please select what item you found');
-            return;
-        }
-        if (!c.quickItem.dropDesk) {
-            spUtil.addErrorMessage('Please choose where you handed it in');
-            return;
-        }
-        c.loading = true;
+        if (c.isSubmitting) return;
+        c.isSubmitting = true;
         c.server.get({
             action: 'quick_handin',
             category: c.quickItem.category,
-            category_title: c.quickItem.categoryTitle,
-            drop_desk: c.quickItem.dropDesk,
-            location_name: c.quickItem.locationName,
+            category_title: c.quickItem.category_title,
+            drop_desk: c.quickItem.drop_desk,
+            location_name: c.quickItem.location_name,
             note: c.quickItem.note,
-            photo_data: c.quickItem.photoData
+            photo_data: c.quickItem.photo_data
         }).then(function (response) {
-            c.loading = false;
+            c.isSubmitting = false;
             c.data = response.data;
-            c.role = response.data.roleProfile || c.role;
-            c.lastQuickRef = response.data.createdNumber || '';
-            showServerFeedback(response.data, 'Item registered in custody');
-            c.quickItem.photoData = '';
-            c.quickItem.photoName = '';
-            c.quickItem.note = '';
-            c.activeTab = 'found';
+            if (response.data && response.data.messageType === 'success') {
+                c.quickItem.note = '';
+                c.quickItem.photo_preview = '';
+                c.quickItem.photo_data = '';
+                c.activeTab = rp.isStudent ? 'found' : 'found';
+            }
+        }, function () {
+            c.isSubmitting = false;
         });
     };
 
-    // Direct WhatsApp integration (prevents duplicate records if linked to Portal Ref)
-    c.openWhatsApp = function (topic, refNumber) {
-        var deskPhoneNumber = (c.data && c.data.deskPhoneNumber) ? c.data.deskPhoneNumber : '919493698980';
-
-        var msg = "Hi Campus Lost & Found Desk,\n";
-        if (topic === 'found') {
-            msg += "I found an item on campus and want to report it:\n";
-            msg += "- Item: " + (c.quickItem.categoryTitle || 'Property') + "\n";
-            msg += "- Dropped at: " + (c.quickItem.dropDesk || 'Campus Security') + "\n";
-            if (c.quickItem.note) {
-                msg += "- Note: " + c.quickItem.note + "\n";
-            }
-            var refTag = refNumber || c.lastQuickRef;
-            if (refTag) {
-                msg += "[Portal Ref: " + refTag + "]\n";
-            }
-            msg += "(Attaching photo)";
-        } else {
-            msg += "I lost an item on campus and need assistance.";
-        }
-        var url = "https://api.whatsapp.com/send?phone=" + deskPhoneNumber + "&text=" + encodeURIComponent(msg);
+    c.openWhatsApp = function (mode) {
+        var phone = (c.data && c.data.deskPhoneNumber) ? String(c.data.deskPhoneNumber).replace(/\D/g, '') : '919493698980';
+        var item = c.quickItem.category_title || c.newReport.item_title || 'Campus Item';
+        var desk = c.quickItem.drop_desk || 'Main Gate Security';
+        var note = c.quickItem.note ? ('\nNote: ' + c.quickItem.note) : '';
+        var msg = 'Hi Campus Lost & Found Desk,\n' +
+            (mode === 'lost' ? 'I lost an item on campus and want to report it:\n' : 'I found an item on campus and want to report it:\n') +
+            '• Item: ' + item + '\n' +
+            '• Dropped at: ' + desk + note + '\n' +
+            '(Attaching photo)';
+        var url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg);
         $window.open(url, '_blank');
     };
 
     c.filterItems = function (item) {
-        if (c.selectedCategory && item.category_val !== c.selectedCategory) {
+        if (c.selectedCategory !== 'all' && item.category_val !== c.selectedCategory) {
             return false;
         }
         if (c.searchQuery) {
             var q = c.searchQuery.toLowerCase();
-            var num = (item.number || '').toLowerCase();
-            var title = (item.item_title || '').toLowerCase();
-            var brand = (item.brand || '').toLowerCase();
-            var colour = (item.colour || '').toLowerCase();
-            var desc = (item.description || '').toLowerCase();
-            var loc = (item.found_location || item.last_seen_location || '').toLowerCase();
-            return num.indexOf(q) !== -1 || title.indexOf(q) !== -1 || brand.indexOf(q) !== -1 || colour.indexOf(q) !== -1 || desc.indexOf(q) !== -1 || loc.indexOf(q) !== -1;
+            var matchTitle = (item.item_title || '').toLowerCase().indexOf(q) !== -1;
+            var matchBrand = (item.brand || '').toLowerCase().indexOf(q) !== -1;
+            var matchColour = (item.colour || '').toLowerCase().indexOf(q) !== -1;
+            var matchDesc = (item.description || '').toLowerCase().indexOf(q) !== -1;
+            var matchNum = (item.number || '').toLowerCase().indexOf(q) !== -1;
+            var loc = (item.found_location || item.last_seen_location || '').toLowerCase().indexOf(q) !== -1;
+            return matchTitle || matchBrand || matchColour || matchDesc || matchNum || loc;
         }
         return true;
     };
 
+    c.filterClaims = function (claim) {
+        if (c.claimStatusFilter === 'all') return true;
+        return claim.verification_state_val === c.claimStatusFilter;
+    };
+
     c.filterCustodyLogs = function (log) {
-        if (!c.custodyFilter) return true;
-        var q = c.custodyFilter.toLowerCase();
+        if (!c.custodyQuery) return true;
+        var q = c.custodyQuery.toLowerCase();
         return (log.found_item || '').toLowerCase().indexOf(q) !== -1 ||
             (log.event || '').toLowerCase().indexOf(q) !== -1 ||
             (log.handled_by || '').toLowerCase().indexOf(q) !== -1 ||
@@ -215,62 +286,76 @@ api.controller = function ($scope, spUtil, $window) {
     };
 
     c.submitReport = function () {
-        if (!c.newReport.item_title) {
-            spUtil.addErrorMessage('Item title is required');
-            return;
-        }
-        c.loading = true;
-        var actionName = c.reportMode === 'lost' ? 'report_lost' : 'log_found';
-        var formattedDate = formatDateForServiceNow(c.newReport.date);
-        var payload = {
-            action: actionName,
+        if (!c.newReport.item_title || c.isSubmitting) return;
+        c.isSubmitting = true;
+        var actionType = c.reportMode === 'lost' ? 'report_lost' : 'log_found';
+
+        c.server.get({
+            action: actionType,
             item_title: c.newReport.item_title,
             category: c.newReport.category,
             brand: c.newReport.brand,
             colour: c.newReport.colour,
-            description: c.newReport.description
-        };
-        if (c.reportMode === 'lost') {
-            payload.last_seen_location = c.newReport.location;
-            payload.last_seen_date = formattedDate;
-        } else {
-            payload.found_location = c.newReport.location;
-            payload.found_date = formattedDate;
-            payload.storage_location = c.newReport.storage_location;
-        }
-
-        c.server.get(payload).then(function (response) {
-            c.loading = false;
+            description: c.newReport.description,
+            last_seen_location: c.newReport.location,
+            found_location: c.newReport.location,
+            last_seen_date: c.newReport.date,
+            found_date: c.newReport.date,
+            storage_location: c.newReport.storage_location
+        }).then(function (response) {
+            c.isSubmitting = false;
             c.data = response.data;
-            c.role = response.data.roleProfile || c.role;
-            showServerFeedback(response.data, 'Report submitted');
-            if (response.data.messageType !== 'error') {
-                c.newReport.item_title = '';
-                c.newReport.brand = '';
-                c.newReport.colour = '';
-                c.newReport.description = '';
-                c.newReport.date = '';
-                c.activeTab = c.reportMode === 'lost' ? 'lost' : 'found';
+            if (response.data && response.data.messageType === 'success') {
+                c.newReport = {
+                    item_title: '',
+                    category: 'laptop',
+                    brand: '',
+                    colour: '',
+                    description: '',
+                    location: '',
+                    date: '',
+                    storage_location: 'Library Helpdesk'
+                };
+                if (c.reportMode === 'lost') {
+                    c.activeTab = rp.isStudent ? 'home' : 'lost';
+                } else {
+                    c.activeTab = 'found';
+                }
             }
+        }, function () {
+            c.isSubmitting = false;
         });
     };
 
-    c.openClaimModal = function (foundItem) {
-        c.claimData.found_item_id = foundItem.sys_id;
-        c.claimData.found_item_title = foundItem.item_title;
-        var myLost = c.data.myLostItems || [];
-        var matchingLost = myLost.filter(function (l) {
-            return l.category_val === foundItem.category_val;
-        });
-        if (matchingLost.length > 0) {
-            c.claimData.lost_item_id = matchingLost[0].sys_id;
-        } else if (myLost.length > 0) {
-            c.claimData.lost_item_id = myLost[0].sys_id;
-        } else {
-            c.claimData.lost_item_id = '';
-        }
-        c.claimData.proof_of_ownership = '';
+    c.openClaimModal = function (foundItem, prelinkedLostId) {
+        if (!foundItem) return;
+        c.claimData = {
+            lost_item_id: prelinkedLostId || '',
+            found_item_id: foundItem.sys_id,
+            found_item_title: foundItem.item_title,
+            proof_of_ownership: ''
+        };
         c.claimModalOpen = true;
+    };
+
+    c.openStudentMatchedClaim = function () {
+        var rep = c.data && c.data.latestStudentReport;
+        if (!rep) {
+            c.setTab('lost');
+            return;
+        }
+        if (rep.claim_state) {
+            c.setTab('claims');
+            return;
+        }
+        if (!rep.match_found_id) {
+            c.setTab('lost');
+            return;
+        }
+        c.openClaimModal({
+            sys_id: rep.match_found_id,
+            item_title: rep.match_found_title || rep.item_title
+        }, rep.sys_id);
     };
 
     c.closeClaimModal = function () {
@@ -278,51 +363,53 @@ api.controller = function ($scope, spUtil, $window) {
     };
 
     c.submitClaim = function () {
-        if (!c.claimData.proof_of_ownership) {
-            spUtil.addErrorMessage('Proof of ownership details are required');
-            return;
-        }
-        c.loading = true;
+        if (!c.claimData.proof_of_ownership || c.isSubmitting) return;
+        c.isSubmitting = true;
         c.server.get({
             action: 'submit_claim',
             lost_item_id: c.claimData.lost_item_id,
             found_item_id: c.claimData.found_item_id,
             proof_of_ownership: c.claimData.proof_of_ownership
         }).then(function (response) {
-            c.loading = false;
+            c.isSubmitting = false;
             c.data = response.data;
-            c.role = response.data.roleProfile || c.role;
             c.claimModalOpen = false;
-            showServerFeedback(response.data, 'Claim submitted');
-            c.activeTab = 'claims';
+            if (response.data && response.data.messageType === 'success') {
+                c.activeTab = 'claims';
+            }
+        }, function () {
+            c.isSubmitting = false;
         });
     };
 
-    c.updateMatch = function (match, newStatus) {
-        c.loading = true;
+    c.updateMatch = function (matchId, status) {
+        if (!rp.canManageMatches || c.isSubmitting) return;
+        c.isSubmitting = true;
         c.server.get({
             action: 'update_match_status',
-            match_id: match.sys_id,
-            status: newStatus
+            match_id: matchId,
+            status: status
         }).then(function (response) {
-            c.loading = false;
+            c.isSubmitting = false;
             c.data = response.data;
-            c.role = response.data.roleProfile || c.role;
-            showServerFeedback(response.data, 'Match status updated');
+            c.syncSelectedMatch();
+        }, function () {
+            c.isSubmitting = false;
         });
     };
 
-    c.updateClaimState = function (claim, newState) {
-        c.loading = true;
+    c.updateClaimState = function (claimId, newState) {
+        if (!rp.canManageClaims || c.isSubmitting) return;
+        c.isSubmitting = true;
         c.server.get({
             action: 'update_claim_state',
-            claim_id: claim.sys_id,
+            claim_id: claimId,
             verification_state: newState
         }).then(function (response) {
-            c.loading = false;
+            c.isSubmitting = false;
             c.data = response.data;
-            c.role = response.data.roleProfile || c.role;
-            showServerFeedback(response.data, 'Claim updated');
+        }, function () {
+            c.isSubmitting = false;
         });
     };
 };
