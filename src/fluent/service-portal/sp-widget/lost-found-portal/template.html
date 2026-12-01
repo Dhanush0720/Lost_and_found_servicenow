@@ -1,48 +1,53 @@
 <div class="unslop-portal">
-  <!-- Top Header / Masthead -->
+  <!-- TOP HEADER / MASTHEAD -->
   <header class="portal-masthead">
+    <div class="masthead-top-bar">
+      <div class="institution-badge">
+        <i class="fa fa-university"></i> Ramachandra College of Engineering · Campus Property Desk
+      </div>
+      <div class="user-role-pill role-{{c.role.primaryRole}}">
+        <span class="role-dot"></span>
+        <span class="user-name-txt">{{c.data.userName}}</span>
+        <span class="role-sep">·</span>
+        <span class="role-name-txt">{{c.role.roleLabel}}</span>
+      </div>
+    </div>
+
     <div class="masthead-main">
       <div class="masthead-brand">
-        <span class="institution-name">Campus Property Administration</span>
         <h1 class="portal-title">Lost &amp; Found Registry</h1>
         <p class="portal-description">
-          Campus property registry for reporting lost items, logging found belongings into desk custody, and matching ownership claims.
+          Report missing belongings, track items in campus custody, verify ownership claims, and monitor desk operations.
         </p>
       </div>
       <div class="masthead-actions">
         <button class="btn btn-primary action-btn" ng-click="c.setTab('quick_handin')">
           <i class="fa fa-camera"></i> 3-Click Quick Hand-In
         </button>
+        <button class="btn btn-outline action-btn" ng-click="c.reportMode='lost'; c.setTab('report')">
+          <i class="fa fa-plus-circle"></i> Report Lost Item
+        </button>
         <button class="btn btn-whatsapp action-btn" ng-click="c.openWhatsApp('found')">
           <i class="fa fa-whatsapp"></i> WhatsApp Desk
         </button>
-        <button class="btn btn-secondary action-btn" ng-click="c.reportMode='lost'; c.setTab('report')">
-          Report lost item
-        </button>
       </div>
     </div>
 
-    <!-- High-Value Item Empathy Hero -->
-    <div class="empathy-hero">
-      <div class="empathy-hero-body">
-        <div class="empathy-hero-badge">Urgent Item Help</div>
-        <h3 class="empathy-hero-title">Found an ID Card, Keys, or Wallet on campus?</h3>
-        <p class="empathy-hero-desc">
-          A classmate might be locked out of their hostel or unable to sit for an examination today. Handing it to the nearest desk takes 15 seconds.
-        </p>
-      </div>
-      <div class="empathy-hero-actions">
-        <button class="btn btn-sm btn-dark" ng-click="c.setTab('quick_handin')">
-          <i class="fa fa-bolt"></i> 30s Quick Hand-In
-        </button>
-        <button class="btn btn-sm btn-outline-dark" ng-click="c.openWhatsApp('found')">
-          <i class="fa fa-whatsapp"></i> Chat on WhatsApp
-        </button>
+    <!-- Urgent Help Compact Banner -->
+    <div class="empathy-strip" ng-if="!c.role.canViewDashboard">
+      <div class="empathy-strip-icon"><i class="fa fa-exclamation-circle"></i></div>
+      <div class="empathy-strip-text">
+        <strong>Found an ID Card, Keys, or Wallet?</strong> A classmate may be locked out or waiting for an exam. Use <strong>3-Click Hand-In</strong> above — it takes 15 seconds.
       </div>
     </div>
 
-    <!-- Ledger Metrics Bar -->
+    <!-- Quick Metrics Bar (Role Aware) -->
     <div class="metrics-bar">
+      <div class="metric-item" ng-if="c.role.canViewDashboard" ng-click="c.setTab('dashboard')">
+        <span class="metric-value">{{c.data.stats.recoveryRate}}%</span>
+        <span class="metric-label">Recovery rate</span>
+      </div>
+      <div class="metric-divider" ng-if="c.role.canViewDashboard"></div>
       <div class="metric-item" ng-click="c.setTab('found')">
         <span class="metric-value">{{c.data.stats.storedFound}}</span>
         <span class="metric-label">Items in custody</span>
@@ -50,48 +55,209 @@
       <div class="metric-divider"></div>
       <div class="metric-item" ng-click="c.setTab('lost')">
         <span class="metric-value">{{c.data.stats.openLost}}</span>
-        <span class="metric-label">Active lost reports</span>
+        <span class="metric-label">{{c.role.canViewAllLost ? 'Open lost reports' : 'My lost reports'}}</span>
       </div>
-      <div class="metric-divider"></div>
-      <div class="metric-item" ng-click="c.setTab('matches')">
+      <div class="metric-divider" ng-if="c.role.canManageMatches"></div>
+      <div class="metric-item" ng-if="c.role.canManageMatches" ng-click="c.setTab('matches')">
         <span class="metric-value">{{c.data.stats.matches}}</span>
         <span class="metric-label">Suggested matches</span>
       </div>
       <div class="metric-divider"></div>
       <div class="metric-item" ng-click="c.setTab('claims')">
         <span class="metric-value">{{c.data.stats.claims}}</span>
-        <span class="metric-label">Ownership claims</span>
+        <span class="metric-label">{{c.role.canManageClaims ? 'Total claims' : 'My claims'}}</span>
       </div>
     </div>
   </header>
 
-  <!-- Navigation Bar -->
+  <!-- ROLE-BASED NAVIGATION BAR -->
   <nav class="portal-nav">
     <div class="nav-tabs-wrapper">
-      <button class="nav-tab-btn featured-tab" ng-class="{'is-active': c.activeTab == 'quick_handin'}" ng-click="c.setTab('quick_handin')">
-        <i class="fa fa-bolt"></i> 3-Click Hand-In
+      <button class="nav-tab-btn featured-tab" ng-if="c.role.canViewDashboard" ng-class="{'is-active': c.activeTab == 'dashboard'}" ng-click="c.setTab('dashboard')">
+        <i class="fa fa-tachometer"></i> {{c.role.isAdmin ? 'Admin Monitor' : 'Security Monitor'}}
       </button>
       <button class="nav-tab-btn" ng-class="{'is-active': c.activeTab == 'found'}" ng-click="c.setTab('found')">
-        Found custody
+        Found Custody
         <span class="tab-count">{{c.data.foundItems.length}}</span>
       </button>
       <button class="nav-tab-btn" ng-class="{'is-active': c.activeTab == 'lost'}" ng-click="c.setTab('lost')">
-        Lost reports
+        {{c.role.canViewAllLost ? 'Lost Reports' : 'My Lost Reports'}}
         <span class="tab-count">{{c.data.lostItems.length}}</span>
       </button>
-      <button class="nav-tab-btn" ng-class="{'is-active': c.activeTab == 'matches'}" ng-click="c.setTab('matches')">
-        Match suggestions
+      <button class="nav-tab-btn" ng-if="c.role.canManageMatches" ng-class="{'is-active': c.activeTab == 'matches'}" ng-click="c.setTab('matches')">
+        Match Suggestions
         <span class="tab-count match-count">{{c.data.matches.length}}</span>
       </button>
-      <button class="nav-tab-btn" ng-class="{'is-active': c.activeTab == 'report'}" ng-click="c.setTab('report')">
-        Detailed form
-      </button>
       <button class="nav-tab-btn" ng-class="{'is-active': c.activeTab == 'claims'}" ng-click="c.setTab('claims')">
-        Claims
+        {{c.role.canManageClaims ? 'Claims & Handover' : 'My Claims'}}
         <span class="tab-count">{{c.data.myClaims.length}}</span>
+      </button>
+      <button class="nav-tab-btn" ng-if="c.role.canViewCustodyLogs" ng-class="{'is-active': c.activeTab == 'custody_logs'}" ng-click="c.setTab('custody_logs')">
+        <i class="fa fa-history"></i> Custody Logs
+        <span class="tab-count">{{c.data.custodyLogs.length}}</span>
+      </button>
+      <button class="nav-tab-btn" ng-class="{'is-active': c.activeTab == 'quick_handin'}" ng-click="c.setTab('quick_handin')">
+        <i class="fa fa-bolt"></i> 3-Click Hand-In
+      </button>
+      <button class="nav-tab-btn" ng-class="{'is-active': c.activeTab == 'report'}" ng-click="c.setTab('report')">
+        {{c.role.canLogFound ? 'Detailed Form' : 'Report Lost'}}
       </button>
     </div>
   </nav>
+
+  <!-- TAB DASHBOARD: ADMIN & SECURITY MONITORING -->
+  <section class="tab-panel" ng-if="c.activeTab == 'dashboard' && c.role.canViewDashboard">
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-blue" ng-click="c.setTab('found')">
+        <div class="kpi-header">
+          <span class="kpi-label">In Custody (Stored)</span>
+          <i class="fa fa-archive kpi-icon"></i>
+        </div>
+        <div class="kpi-val">{{c.data.stats.storedFound}}</div>
+        <div class="kpi-sub">{{c.data.stats.handoverPending}} awaiting handover</div>
+      </div>
+
+      <div class="kpi-card kpi-amber" ng-click="c.setTab('lost')">
+        <div class="kpi-header">
+          <span class="kpi-label">Open Lost Reports</span>
+          <i class="fa fa-search kpi-icon"></i>
+        </div>
+        <div class="kpi-val">{{c.data.stats.openLost}}</div>
+        <div class="kpi-sub">Active owner searches</div>
+      </div>
+
+      <div class="kpi-card kpi-purple" ng-click="c.setTab('claims')">
+        <div class="kpi-header">
+          <span class="kpi-label">Pending Claims</span>
+          <i class="fa fa-id-card-o kpi-icon"></i>
+        </div>
+        <div class="kpi-val">{{c.data.stats.pendingClaims}}</div>
+        <div class="kpi-sub">{{c.data.stats.claims}} total filed</div>
+      </div>
+
+      <div class="kpi-card kpi-green" ng-click="c.setTab('found')">
+        <div class="kpi-header">
+          <span class="kpi-label">Returned Items</span>
+          <i class="fa fa-check-circle kpi-icon"></i>
+        </div>
+        <div class="kpi-val">{{c.data.stats.returnedItems}}</div>
+        <div class="kpi-sub">{{c.data.stats.recoveryRate}}% recovery rate</div>
+      </div>
+
+      <div class="kpi-card kpi-teal" ng-if="c.role.canManageMatches" ng-click="c.setTab('matches')">
+        <div class="kpi-header">
+          <span class="kpi-label">AI Match Queue</span>
+          <i class="fa fa-magic kpi-icon"></i>
+        </div>
+        <div class="kpi-val">{{c.data.stats.matches}}</div>
+        <div class="kpi-sub">{{c.data.stats.highMatches}} high confidence</div>
+      </div>
+    </div>
+
+    <div class="dashboard-split">
+      <!-- Category Breakdown -->
+      <div class="dash-panel">
+        <div class="dash-panel-header">
+          <h3 class="dash-panel-title"><i class="fa fa-bar-chart"></i> Volume by Item Category</h3>
+        </div>
+        <div class="dash-panel-body">
+          <div class="cat-bar-row" ng-repeat="row in c.data.categoryBreakdown track by row.key">
+            <div class="cat-bar-meta">
+              <span class="cat-bar-name">{{row.label}}</span>
+              <span class="cat-bar-counts">{{row.found}} Found · {{row.lost}} Lost</span>
+            </div>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill" ng-style="{'width': row.pct + '%'}"></div>
+            </div>
+          </div>
+          <div class="empty-mini" ng-if="c.data.categoryBreakdown.length == 0">No item records yet.</div>
+        </div>
+      </div>
+
+      <!-- Integration & Role Monitor -->
+      <div class="dash-panel">
+        <div class="dash-panel-header">
+          <h3 class="dash-panel-title"><i class="fa fa-whatsapp"></i> Channel &amp; Role Monitor</h3>
+          <span class="status-indicator state-stored">Active</span>
+        </div>
+        <div class="dash-panel-body">
+          <dl class="monitor-dl">
+            <div class="monitor-row">
+              <dt>Messaging Provider</dt>
+              <dd><span class="attr-pill">{{c.data.integrationStatus.provider}}</span></dd>
+            </div>
+            <div class="monitor-row">
+              <dt>Desk WhatsApp Number</dt>
+              <dd>+{{c.data.integrationStatus.deskPhone}}</dd>
+            </div>
+            <div class="monitor-row">
+              <dt>WhatsApp Intake Records</dt>
+              <dd><strong>{{c.data.integrationStatus.whatsappRecords}}</strong> logged (deduped)</dd>
+            </div>
+            <div class="monitor-row" ng-if="c.role.isAdmin">
+              <dt>Open-WA Endpoint</dt>
+              <dd class="mono-sm">{{c.data.integrationStatus.openwaUrl || 'Not configured'}}</dd>
+            </div>
+          </dl>
+
+          <div class="role-matrix-box">
+            <div class="role-matrix-title">Active Role Visibility Rules</div>
+            <div class="role-chip-list">
+              <span class="role-chip role-admin">Admin: Full Monitor &amp; Config</span>
+              <span class="role-chip role-security">Security: Custody &amp; Handover</span>
+              <span class="role-chip role-staff">Staff: Matches &amp; Verification</span>
+              <span class="role-chip role-student">Student: Own Reports &amp; Claims</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Claims Queue & Recent Custody Logs -->
+    <div class="dashboard-split">
+      <div class="dash-panel">
+        <div class="dash-panel-header">
+          <h3 class="dash-panel-title"><i class="fa fa-check-square-o"></i> Claims Verification &amp; Handover Queue</h3>
+          <button class="btn btn-sm btn-outline" ng-click="c.setTab('claims')">View All</button>
+        </div>
+        <div class="dash-panel-body">
+          <div class="queue-item" ng-repeat="claim in c.data.myClaims | limitTo:5 track by claim.sys_id" ng-if="claim.verification_state_val == 'submitted' || claim.verification_state_val == 'approved'">
+            <div class="queue-info">
+              <div class="queue-top">
+                <span class="tabular-id">{{claim.number}}</span>
+                <span class="status-indicator state-{{claim.verification_state_val}}">{{claim.verification_state}}</span>
+              </div>
+              <div class="queue-title">{{claim.found_item}}</div>
+              <div class="queue-sub">Claimant: {{claim.claimant}} · Proof: {{claim.proof | limitTo:70}}</div>
+            </div>
+            <div class="queue-actions">
+              <button class="btn btn-sm btn-primary" ng-if="claim.verification_state_val == 'submitted'" ng-click="c.updateClaimState(claim, 'approved')" ng-disabled="c.loading">Approve</button>
+              <button class="btn btn-sm btn-whatsapp" ng-if="claim.verification_state_val == 'approved'" ng-click="c.updateClaimState(claim, 'completed')" ng-disabled="c.loading">Mark Returned</button>
+              <button class="btn btn-sm btn-secondary" ng-if="claim.verification_state_val == 'submitted'" ng-click="c.updateClaimState(claim, 'rejected')" ng-disabled="c.loading">Reject</button>
+            </div>
+          </div>
+          <div class="empty-mini" ng-if="c.data.stats.pendingClaims == 0">All claims are processed. No pending verifications!</div>
+        </div>
+      </div>
+
+      <div class="dash-panel">
+        <div class="dash-panel-header">
+          <h3 class="dash-panel-title"><i class="fa fa-history"></i> Recent Custody Audit Feed</h3>
+          <button class="btn btn-sm btn-outline" ng-click="c.setTab('custody_logs')">Full Log</button>
+        </div>
+        <div class="dash-panel-body">
+          <div class="audit-row" ng-repeat="log in c.data.custodyLogs | limitTo:6 track by log.sys_id">
+            <span class="audit-badge event-{{log.event_val}}">{{log.event}}</span>
+            <div class="audit-detail">
+              <div class="audit-item">{{log.found_item}}</div>
+              <div class="audit-meta">{{log.handled_by}} · {{log.timestamp}} · {{log.notes}}</div>
+            </div>
+          </div>
+          <div class="empty-mini" ng-if="c.data.custodyLogs.length == 0">No custody events logged yet.</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- TAB 0: 3-CLICK QUICK HAND-IN -->
   <section class="tab-panel quick-handin-panel" ng-if="c.activeTab == 'quick_handin'">
@@ -99,11 +265,10 @@
       <header class="quick-header">
         <h2 class="quick-title">3-Click Quick Hand-In</h2>
         <p class="quick-subtitle">
-          No lengthy forms. Snap a picture, select what it is, and choose which campus desk you dropped it at.
+          Snap a picture, select what you found, and choose the drop desk. Record is added once to custody and matched automatically.
         </p>
       </header>
 
-      <!-- Step 1: Photo (Click 1) -->
       <div class="quick-step-row">
         <div class="step-num">1</div>
         <div class="step-content">
@@ -122,7 +287,6 @@
         </div>
       </div>
 
-      <!-- Step 2: High-Value Category (Click 2) -->
       <div class="quick-step-row">
         <div class="step-num">2</div>
         <div class="step-content">
@@ -162,27 +326,16 @@
         </div>
       </div>
 
-      <!-- Step 3: Drop Desk Location (Click 3) -->
       <div class="quick-step-row">
         <div class="step-num">3</div>
         <div class="step-content">
           <label class="step-label">Which desk did you drop it at?</label>
           <div class="quick-desk-grid">
-            <button type="button" class="quick-desk-btn" ng-class="{'is-active': c.quickItem.dropDesk == 'Library Helpdesk'}" ng-click="c.setQuickDesk('Library Helpdesk', 'Library')">
-              Library Helpdesk
-            </button>
-            <button type="button" class="quick-desk-btn" ng-class="{'is-active': c.quickItem.dropDesk == 'Main Gate Security'}" ng-click="c.setQuickDesk('Main Gate Security', 'Main Gate')">
-              Main Gate Security
-            </button>
-            <button type="button" class="quick-desk-btn" ng-class="{'is-active': c.quickItem.dropDesk == 'Block B Canteen'}" ng-click="c.setQuickDesk('Block B Canteen', 'Block B Canteen')">
-              Block B Canteen
-            </button>
-            <button type="button" class="quick-desk-btn" ng-class="{'is-active': c.quickItem.dropDesk == 'Admin Reception'}" ng-click="c.setQuickDesk('Admin Reception', 'Admin Block')">
-              Admin Reception
-            </button>
-            <button type="button" class="quick-desk-btn" ng-class="{'is-active': c.quickItem.dropDesk == 'Hostel Warden Office'}" ng-click="c.setQuickDesk('Hostel Warden Office', 'Hostel')">
-              Hostel Warden Office
-            </button>
+            <button type="button" class="quick-desk-btn" ng-class="{'is-active': c.quickItem.dropDesk == 'Library Helpdesk'}" ng-click="c.setQuickDesk('Library Helpdesk', 'Library')">Library Helpdesk</button>
+            <button type="button" class="quick-desk-btn" ng-class="{'is-active': c.quickItem.dropDesk == 'Main Gate Security'}" ng-click="c.setQuickDesk('Main Gate Security', 'Main Gate')">Main Gate Security</button>
+            <button type="button" class="quick-desk-btn" ng-class="{'is-active': c.quickItem.dropDesk == 'Block B Canteen'}" ng-click="c.setQuickDesk('Block B Canteen', 'Block B Canteen')">Block B Canteen</button>
+            <button type="button" class="quick-desk-btn" ng-class="{'is-active': c.quickItem.dropDesk == 'Admin Reception'}" ng-click="c.setQuickDesk('Admin Reception', 'Admin Block')">Admin Reception</button>
+            <button type="button" class="quick-desk-btn" ng-class="{'is-active': c.quickItem.dropDesk == 'Hostel Warden Office'}" ng-click="c.setQuickDesk('Hostel Warden Office', 'Hostel')">Hostel Warden Office</button>
           </div>
           <div class="quick-note-field">
             <input type="text" class="field-input" placeholder="Optional brief note (e.g., blue lanyard, found near water dispenser)" ng-model="c.quickItem.note">
@@ -190,31 +343,29 @@
         </div>
       </div>
 
-      <!-- Action Bar -->
       <div class="quick-action-bar">
         <button type="button" class="btn btn-primary btn-lg" ng-click="c.submitQuickHandin()" ng-disabled="!c.quickItem.category || !c.quickItem.dropDesk || c.loading">
           <span ng-if="!c.loading"><i class="fa fa-check"></i> Complete Hand-In &amp; Notify Owner</span>
           <span ng-if="c.loading">Recording custody...</span>
         </button>
         <button type="button" class="btn btn-whatsapp btn-lg" ng-click="c.openWhatsApp('found')">
-          <i class="fa fa-whatsapp"></i> Or Send Photo via WhatsApp
+          <i class="fa fa-whatsapp"></i> Report via WhatsApp Instead
         </button>
       </div>
     </div>
   </section>
 
-  <!-- Filter & Search Bar -->
+  <!-- FILTER & SEARCH BAR -->
   <div class="filter-strip" ng-if="c.activeTab == 'found' || c.activeTab == 'lost'">
     <div class="search-box">
       <i class="fa fa-search search-icon"></i>
-      <input type="text" class="search-input" placeholder="Search by title, brand, colour, or location" ng-model="c.searchQuery">
+      <input type="text" class="search-input" placeholder="Search by ID, title, brand, colour, or location" ng-model="c.searchQuery">
       <button class="search-clear" type="button" ng-if="c.searchQuery" ng-click="c.searchQuery=''">
         <i class="fa fa-times"></i>
       </button>
     </div>
     <div class="category-filters">
-      <button class="category-btn" ng-class="{'is-selected': c.selectedCategory == ''}" ng-click="c.setCategory('')">All</button>
-      <button class="category-btn" ng-repeat="cat in c.categories track by cat.value" ng-if="cat.value" ng-class="{'is-selected': c.selectedCategory == cat.value}" ng-click="c.setCategory(cat.value)">
+      <button class="category-btn" ng-repeat="cat in c.categories track by cat.value" ng-class="{'is-selected': c.selectedCategory == cat.value}" ng-click="c.setCategory(cat.value)">
         {{cat.label}}
       </button>
     </div>
@@ -224,9 +375,15 @@
   <section class="tab-panel" ng-if="c.activeTab == 'found'">
     <div class="items-grid">
       <article class="item-ledger-card" ng-repeat="item in c.data.foundItems | filter:c.filterItems track by item.sys_id">
+        <div class="card-thumb-wrap" ng-if="item.photo_url">
+          <img ng-src="{{item.photo_url}}" alt="{{item.item_title}}" class="card-thumb-img">
+        </div>
         <div class="card-meta-row">
           <span class="record-id">{{item.number}}</span>
-          <span class="status-indicator state-{{item.state_val}}">{{item.state}}</span>
+          <div class="card-badges">
+            <span class="wa-source-badge" ng-if="item.is_whatsapp"><i class="fa fa-whatsapp"></i> WhatsApp</span>
+            <span class="status-indicator state-{{item.state_val}}">{{item.state}}</span>
+          </div>
         </div>
         <h2 class="card-title">{{item.item_title}}</h2>
         <div class="attributes-row">
@@ -235,33 +392,32 @@
           <span class="attr-pill" ng-if="item.colour">{{item.colour}}</span>
         </div>
 
-        <!-- High-Value Empathy Notice -->
         <div class="empathy-card-notice" ng-if="item.empathy_notice">
           <i class="fa fa-heart"></i>
-          <span><strong>Urgent Need:</strong> {{item.empathy_notice}}</span>
+          <span><strong>Urgent:</strong> {{item.empathy_notice}}</span>
         </div>
 
         <p class="card-description" ng-if="item.description">{{item.description}}</p>
         <dl class="card-meta-list">
           <div class="meta-entry">
-            <dt>Location</dt>
+            <dt>Found location</dt>
             <dd>{{item.found_location}}</dd>
           </div>
           <div class="meta-entry" ng-if="item.storage_location">
-            <dt>Custody</dt>
+            <dt>Custody desk</dt>
             <dd>{{item.storage_location}}</dd>
           </div>
           <div class="meta-entry" ng-if="item.found_date">
-            <dt>Found date</dt>
+            <dt>Logged on</dt>
             <dd>{{item.found_date}}</dd>
           </div>
         </dl>
         <div class="card-footer-action">
           <button class="btn btn-outline btn-block" ng-if="item.state_val == 'stored'" ng-click="c.openClaimModal(item)">
-            Claim ownership
+            <i class="fa fa-hand-paper-o"></i> Claim ownership
           </button>
           <span class="state-notice" ng-if="item.state_val != 'stored'">
-            Archived ({{item.state}})
+            Status: {{item.state}}
           </span>
         </div>
       </article>
@@ -272,8 +428,11 @@
     </div>
   </section>
 
-  <!-- TAB 2: LOST REPORTS -->
+  <!-- TAB 2: LOST REPORTS (All for Admin/Staff, Own only for Student/Security) -->
   <section class="tab-panel" ng-if="c.activeTab == 'lost'">
+    <div class="privacy-notice" ng-if="!c.role.canViewAllLost">
+      <i class="fa fa-lock"></i> Privacy protection active: showing only lost item reports submitted by <strong>{{c.data.userName}}</strong>.
+    </div>
     <div class="items-grid">
       <article class="item-ledger-card" ng-repeat="item in c.data.lostItems | filter:c.filterItems track by item.sys_id">
         <div class="card-meta-row">
@@ -287,10 +446,9 @@
           <span class="attr-pill" ng-if="item.colour">{{item.colour}}</span>
         </div>
 
-        <!-- High-Value Empathy Notice -->
         <div class="empathy-card-notice" ng-if="item.empathy_notice">
           <i class="fa fa-heart"></i>
-          <span><strong>Urgent Need:</strong> {{item.empathy_notice}}</span>
+          <span><strong>Priority:</strong> {{item.empathy_notice}}</span>
         </div>
 
         <p class="card-description" ng-if="item.description">{{item.description}}</p>
@@ -300,7 +458,7 @@
             <dd>{{item.last_seen_location}}</dd>
           </div>
           <div class="meta-entry" ng-if="item.last_seen_date">
-            <dt>Reported date</dt>
+            <dt>Reported on</dt>
             <dd>{{item.last_seen_date}}</dd>
           </div>
           <div class="meta-entry" ng-if="item.reporter">
@@ -311,16 +469,16 @@
       </article>
     </div>
     <div class="empty-state" ng-if="(c.data.lostItems | filter:c.filterItems).length == 0">
-      <p class="empty-title">No lost items match the filter criteria</p>
-      <p class="empty-subtitle">Try adjusting your search terms or category selection.</p>
+      <p class="empty-title">No lost item reports found</p>
+      <p class="empty-subtitle">Missing something on campus? Click "Report Lost Item" above to register it for AI matching.</p>
     </div>
   </section>
 
-  <!-- TAB 3: MATCH SUGGESTIONS -->
-  <section class="tab-panel" ng-if="c.activeTab == 'matches'">
+  <!-- TAB 3: MATCH SUGGESTIONS (Admin & Staff only) -->
+  <section class="tab-panel" ng-if="c.activeTab == 'matches' && c.role.canManageMatches">
     <div class="guidance-callout">
-      <span class="callout-label">Scoring criteria</span>
-      Matches score across description (30), category (20), brand (15), colour (15), location (10), and date (10). High confidence matches notify the reporter.
+      <span class="callout-label">AI Scoring Model</span>
+      Matches score across description (30), category (20), brand (15), colour (15), location (10), and date (10). High-confidence matches (&ge;75%) auto-notify the owner.
     </div>
 
     <div class="matches-list">
@@ -358,8 +516,8 @@
         <div class="match-actions-column">
           <span class="status-indicator status-{{m.status}}">{{m.status_dv}}</span>
           <div class="button-group" ng-if="m.status == 'suggested'">
-            <button class="btn btn-sm btn-primary" ng-click="c.updateMatch(m, 'accepted')">Accept</button>
-            <button class="btn btn-sm btn-secondary" ng-click="c.updateMatch(m, 'rejected')">Reject</button>
+            <button class="btn btn-sm btn-primary" ng-click="c.updateMatch(m, 'accepted')" ng-disabled="c.loading">Accept</button>
+            <button class="btn btn-sm btn-secondary" ng-click="c.updateMatch(m, 'rejected')" ng-disabled="c.loading">Reject</button>
             <button class="btn btn-sm btn-outline" ng-click="c.claimData.lost_item_id=m.lost_item_id; c.claimData.found_item_id=m.found_item_id; c.claimData.found_item_title=m.found_item_title; c.claimModalOpen=true">Claim</button>
           </div>
         </div>
@@ -371,10 +529,10 @@
     </div>
   </section>
 
-  <!-- TAB 4: DETAILED FORM -->
+  <!-- TAB 4: DETAILED FORM (Mode toggle only for Security/Staff/Admin) -->
   <section class="tab-panel" ng-if="c.activeTab == 'report'">
     <div class="form-container">
-      <div class="form-mode-switch">
+      <div class="form-mode-switch" ng-if="c.role.canLogFound">
         <button class="mode-tab" ng-class="{'is-active': c.reportMode == 'lost'}" ng-click="c.reportMode = 'lost'">
           Report lost property
         </button>
@@ -385,10 +543,10 @@
 
       <header class="form-header">
         <h2 class="form-title">
-          {{c.reportMode == 'lost' ? 'Lost item report' : 'Custody intake form'}}
+          {{(c.reportMode == 'lost' || !c.role.canLogFound) ? 'Lost item report' : 'Custody intake form'}}
         </h2>
         <p class="form-subtitle">
-          {{c.reportMode == 'lost' ? 'Provide item details to cross-reference against campus custody records.' : 'Record recovered property and assign an initial storage locker.'}}
+          {{(c.reportMode == 'lost' || !c.role.canLogFound) ? 'Provide item details to cross-reference against campus custody records.' : 'Record recovered property and assign an initial storage locker.'}}
         </p>
       </header>
 
@@ -437,10 +595,10 @@
 
         <div class="form-row">
           <div class="form-field col-half">
-            <label class="field-label">{{c.reportMode == 'lost' ? 'Last seen timestamp' : 'Found timestamp'}}</label>
+            <label class="field-label">{{(c.reportMode == 'lost' || !c.role.canLogFound) ? 'Last seen timestamp' : 'Found timestamp'}}</label>
             <input type="datetime-local" class="field-input" ng-model="c.newReport.date">
           </div>
-          <div class="form-field col-half" ng-if="c.reportMode == 'found'">
+          <div class="form-field col-half" ng-if="c.reportMode == 'found' && c.role.canLogFound">
             <label class="field-label">Storage location</label>
             <input type="text" class="field-input" placeholder="e.g., Desk Locker A-1" ng-model="c.newReport.storage_location">
           </div>
@@ -453,7 +611,7 @@
 
         <div class="form-submit-row">
           <button type="submit" class="btn btn-primary" ng-disabled="c.loading">
-            <span ng-if="!c.loading">Submit {{c.reportMode == 'lost' ? 'report' : 'custody entry'}}</span>
+            <span ng-if="!c.loading">Submit {{(c.reportMode == 'lost' || !c.role.canLogFound) ? 'lost report' : 'custody entry'}}</span>
             <span ng-if="c.loading">Submitting...</span>
           </button>
         </div>
@@ -461,8 +619,11 @@
     </div>
   </section>
 
-  <!-- TAB 5: CLAIMS TABLE -->
+  <!-- TAB 5: CLAIMS & HANDOVER TABLE -->
   <section class="tab-panel" ng-if="c.activeTab == 'claims'">
+    <div class="privacy-notice" ng-if="!c.role.canManageClaims">
+      <i class="fa fa-lock"></i> Showing only ownership claims filed by <strong>{{c.data.userName}}</strong>.
+    </div>
     <div class="table-container">
       <table class="ledger-table">
         <thead>
@@ -473,13 +634,14 @@
             <th>Claimant</th>
             <th>Status</th>
             <th>Proof of ownership</th>
+            <th ng-if="c.role.canManageClaims">Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr ng-repeat="claim in c.data.myClaims track by claim.sys_id">
             <td class="tabular-id">{{claim.number || 'CLM-PENDING'}}</td>
-            <td>{{claim.lost_item_title}}</td>
-            <td>{{claim.found_item_title}}</td>
+            <td>{{claim.lost_item}}</td>
+            <td>{{claim.found_item}}</td>
             <td>{{claim.claimant}}</td>
             <td>
               <span class="status-indicator state-{{claim.verification_state_val}}">
@@ -487,11 +649,57 @@
               </span>
             </td>
             <td class="proof-cell">{{claim.proof}}</td>
+            <td ng-if="c.role.canManageClaims">
+              <div class="button-group">
+                <button class="btn btn-sm btn-primary" ng-if="claim.verification_state_val == 'submitted'" ng-click="c.updateClaimState(claim, 'approved')" ng-disabled="c.loading">Approve</button>
+                <button class="btn btn-sm btn-whatsapp" ng-if="claim.verification_state_val == 'approved'" ng-click="c.updateClaimState(claim, 'completed')" ng-disabled="c.loading">Complete Handover</button>
+                <button class="btn btn-sm btn-secondary" ng-if="claim.verification_state_val == 'submitted'" ng-click="c.updateClaimState(claim, 'rejected')" ng-disabled="c.loading">Reject</button>
+                <span class="state-notice" ng-if="claim.verification_state_val == 'completed' || claim.verification_state_val == 'rejected'">Closed</span>
+              </div>
+            </td>
           </tr>
           <tr ng-if="c.data.myClaims.length == 0">
-            <td colspan="6" class="empty-table-cell">
+            <td colspan="{{c.role.canManageClaims ? 7 : 6}}" class="empty-table-cell">
               No ownership claims filed. To claim a found item, select "Claim ownership" on the custody list.
             </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 6: CUSTODY AUDIT LOGS (Admin, Security, Staff only) -->
+  <section class="tab-panel" ng-if="c.activeTab == 'custody_logs' && c.role.canViewCustodyLogs">
+    <div class="filter-strip">
+      <div class="search-box">
+        <i class="fa fa-search search-icon"></i>
+        <input type="text" class="search-input" placeholder="Filter custody logs by item, event, handler, or notes" ng-model="c.custodyFilter">
+        <button class="search-clear" type="button" ng-if="c.custodyFilter" ng-click="c.custodyFilter=''">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+    </div>
+    <div class="table-container">
+      <table class="ledger-table">
+        <thead>
+          <tr>
+            <th>Found Item</th>
+            <th>Custody Event</th>
+            <th>Handled By</th>
+            <th>Timestamp</th>
+            <th>Audit Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="log in c.data.custodyLogs | filter:c.filterCustodyLogs track by log.sys_id">
+            <td class="tabular-id">{{log.found_item}}</td>
+            <td><span class="audit-badge event-{{log.event_val}}">{{log.event}}</span></td>
+            <td>{{log.handled_by}}</td>
+            <td>{{log.timestamp}}</td>
+            <td class="proof-cell">{{log.notes}}</td>
+          </tr>
+          <tr ng-if="c.data.custodyLogs.length == 0">
+            <td colspan="5" class="empty-table-cell">No custody audit events recorded yet.</td>
           </tr>
         </tbody>
       </table>
@@ -501,12 +709,12 @@
   <!-- FOOTER WHATSAPP SUPPORT STRIP -->
   <footer class="portal-support-strip">
     <div class="support-info">
-      <span class="support-heading"><i class="fa fa-whatsapp"></i> WhatsApp Campus Desk Bot</span>
-      <span class="support-desc">Prefer reporting via messaging? Tap to open WhatsApp and send photos or location details directly to desk security.</span>
+      <span class="support-heading"><i class="fa fa-whatsapp"></i> WhatsApp Campus Desk (+{{c.data.deskPhoneNumber}})</span>
+      <span class="support-desc">Prefer reporting via WhatsApp? Send a message or photo directly to the desk — it automatically creates a single tracked record.</span>
     </div>
     <div class="support-actions">
       <button class="btn btn-whatsapp" ng-click="c.openWhatsApp('found')">
-        <i class="fa fa-whatsapp"></i> Chat with Desk Bot
+        <i class="fa fa-whatsapp"></i> Chat with Desk
       </button>
     </div>
   </footer>
@@ -523,17 +731,17 @@
           Claiming property: <b>{{c.claimData.found_item_title}}</b>
         </div>
         <div class="form-field">
-          <label class="field-label">Associated lost item report <span class="required-mark">*</span></label>
-          <select class="field-select" ng-model="c.claimData.lost_item_id" required>
-            <option value="">Select your filed report</option>
-            <option ng-repeat="l in c.data.lostItems track by l.sys_id" value="{{l.sys_id}}">
+          <label class="field-label">Associated lost item report (optional — auto-created if none)</label>
+          <select class="field-select" ng-model="c.claimData.lost_item_id">
+            <option value="">Create new lost reference automatically</option>
+            <option ng-repeat="l in c.data.myLostItems track by l.sys_id" value="{{l.sys_id}}">
               {{l.number}} · {{l.item_title}} ({{l.category}})
             </option>
           </select>
         </div>
         <div class="form-field">
           <label class="field-label">Proof of ownership <span class="required-mark">*</span></label>
-          <textarea class="field-textarea" rows="4" placeholder="State specific verifying information such as serial numbers, lockscreen image, receipts, or contents known only to the owner" ng-model="c.claimData.proof_of_ownership" required></textarea>
+          <textarea class="field-textarea" rows="4" placeholder="State specific verifying information such as serial numbers, lockscreen image, ID number, receipts, or contents known only to the owner" ng-model="c.claimData.proof_of_ownership" required></textarea>
         </div>
       </div>
       <div class="modal-footer">

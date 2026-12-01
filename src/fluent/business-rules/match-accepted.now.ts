@@ -9,7 +9,7 @@ export const MatchSuggestionAccepted = BusinessRule({
     when: 'after',
     action: ['update'],
     order: 200,
-    filterCondition: 'statusCHANGESTO accepted',
+    filterCondition: 'statusCHANGESTOaccepted',
     description: 'When a match is accepted, set both items to Matched and reject other open suggestions',
     script: onMatchAccepted,
 })

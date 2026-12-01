@@ -1,13 +1,16 @@
-import { gs, GlideRecord } from '@servicenow/glide'
+import { gs, GlideRecord, GlideDateTime } from '@servicenow/glide'
 import { RESTMessageV2 } from '@servicenow/glide/sn_ws'
 
 /**
- * Sends automated WhatsApp reply via Open-WA or Twilio
+ * Sends automated WhatsApp reply via Open-WA or Twilio.
  */
 function sendWhatsAppReply(toPhone: string, messageBody: string): boolean {
     try {
         var provider = gs.getProperty('x_1526023_lost_and.whatsapp.provider', 'openwa').toLowerCase()
         if (provider === 'twilio') {
+            var enabled = gs.getProperty('x_1526023_lost_and.twilio.enabled', 'false') === 'true'
+            if (!enabled) return false
+
             var accountSid = gs.getProperty('x_1526023_lost_and.twilio.account_sid', '')
             var authToken = gs.getProperty('x_1526023_lost_and.twilio.auth_token', '')
             var fromNumber = gs.getProperty('x_1526023_lost_and.twilio.from_number', 'whatsapp:+19362260219')
@@ -30,9 +33,13 @@ function sendWhatsAppReply(toPhone: string, messageBody: string): boolean {
             request.execute()
             return true
         } else {
-            // Open-WA
+            var openWaEnabled = gs.getProperty('x_1526023_lost_and.openwa.enabled', 'true') === 'true'
+            if (!openWaEnabled) return false
+
             var apiUrl = gs.getProperty('x_1526023_lost_and.openwa.api_url', 'http://localhost:8080').trim()
             if (apiUrl.endsWith('/')) apiUrl = apiUrl.slice(0, -1)
+            if (!apiUrl || apiUrl.indexOf('localhost') !== -1) return false
+
             var apiKey = gs.getProperty('x_1526023_lost_and.openwa.api_key', '')
             var cleanNumber = toPhone.replace(/[^0-9]/g, '')
             if (!cleanNumber) return false
@@ -56,14 +63,108 @@ function sendWhatsAppReply(toPhone: string, messageBody: string): boolean {
             return true
         }
     } catch (e: any) {
-        gs.error('Error sending WhatsApp reply: ' + e.message)
+        gs.warn('WhatsApp reply skipped: ' + e.message)
         return false
     }
 }
 
 /**
+ * Checks whether this WhatsApp message ID or identical recent content was already recorded.
+ */
+function findDuplicateRecord(msgId: string, senderPhone: string, messageText: string): { isDuplicate: boolean; recordNumber: string; type: string } {
+    var tables = [
+        { name: 'x_1526023_lost_and_found_item', type: 'found' },
+        { name: 'x_1526023_lost_and_lost_item', type: 'lost' },
+    ]
+
+    for (var t = 0; t < tables.length; t++) {
+        var tbl = tables[t]
+
+        // 1. Exact deduplication by WhatsApp message ID tag
+        if (msgId) {
+            var grById = new GlideRecord(tbl.name)
+            grById.addQuery('description', 'CONTAINS', '[WA_ID:' + msgId + ']')
+            grById.setLimit(1)
+            grById.query()
+            if (grById.next()) {
+                return {
+                    isDuplicate: true,
+                    recordNumber: grById.getValue('number') || '',
+                    type: tbl.type,
+                }
+            }
+        }
+
+        // 2. Time-window content deduplication (last 10 minutes from same sender with same text)
+        if (senderPhone && messageText) {
+            var cutoff = new GlideDateTime()
+            cutoff.addSeconds(-600)
+            var grRecent = new GlideRecord(tbl.name)
+            grRecent.addQuery('sys_created_on', '>=', cutoff.getValue())
+            grRecent.addQuery('description', 'CONTAINS', '(' + senderPhone + ')')
+            grRecent.orderByDesc('sys_created_on')
+            grRecent.setLimit(10)
+            grRecent.query()
+            while (grRecent.next()) {
+                var existingDesc = grRecent.getValue('description') || ''
+                if (existingDesc.indexOf(messageText) !== -1) {
+                    return {
+                        isDuplicate: true,
+                        recordNumber: grRecent.getValue('number') || '',
+                        type: tbl.type,
+                    }
+                }
+            }
+        }
+    }
+
+    return { isDuplicate: false, recordNumber: '', type: '' }
+}
+
+/**
+ * Matches a campus location reference from free-text message content.
+ */
+function findLocationFromText(text: string): string {
+    var lower = text.toLowerCase()
+    var grLoc = new GlideRecord('x_1526023_lost_and_location')
+    grLoc.query()
+    while (grLoc.next()) {
+        var locName = (grLoc.getValue('name') || '').toLowerCase()
+        if (locName && lower.indexOf(locName) !== -1) {
+            return grLoc.getUniqueValue()
+        }
+    }
+    return ''
+}
+
+/**
+ * Checks whether a message is a system/bot/echo notification that must not become a table record.
+ */
+function isSystemOrBotMessage(senderRaw: string, messageText: string): boolean {
+    if (!senderRaw) return false
+    var s = senderRaw.toLowerCase()
+    if (s === '0@c.us' || s.indexOf('status@broadcast') !== -1 || s.indexOf('@newsletter') !== -1) {
+        return true
+    }
+
+    var lower = messageText.toLowerCase()
+    if (
+        lower.indexOf('your found report has been recorded in desk custody as') !== -1 ||
+        lower.indexOf('your lost property report has been recorded as') !== -1 ||
+        lower.indexOf('lost & found alert:') === 0 ||
+        lower.indexOf('lost & found update:') === 0 ||
+        lower.indexOf('configure your whatsapp sandbox') !== -1 ||
+        lower.indexOf('you said :') === 0
+    ) {
+        return true
+    }
+
+    return false
+}
+
+/**
  * Handles incoming WhatsApp webhook messages from Open-WA or Twilio.
- * Automatically extracts details and creates records in Found Items or Lost Items.
+ * Automatically extracts details, deduplicates, and creates a single record in Found Items or Lost Items.
  */
 export function handleWhatsAppInbound(request: any, response: any): void {
     try {
@@ -78,12 +179,19 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             }
         }
 
-        // Extract message text and sender
+        // Ignore own outgoing messages if forwarded
+        if (payload.fromMe === true) {
+            response.setStatus(200)
+            response.setBody({ success: true, ignored: true, reason: 'fromMe outgoing message' })
+            return
+        }
+
+        // Extract message text, ID, and sender
         var messageText = ''
         var senderPhone = ''
         var senderName = 'WhatsApp User'
+        var msgId = String(payload.message_id || payload.id || payload.MessageSid || '').trim()
 
-        // Check Open-WA structure
         if (payload.body) {
             messageText = String(payload.body).trim()
         } else if (payload.content) {
@@ -91,18 +199,18 @@ export function handleWhatsAppInbound(request: any, response: any): void {
         } else if (payload.text) {
             messageText = String(payload.text).trim()
         } else if (payload.Body) {
-            // Twilio format
             messageText = String(payload.Body).trim()
         }
 
+        var rawFrom = String(payload.from || payload.From || (payload.sender && payload.sender.id) || '')
         if (payload.from) {
-            senderPhone = String(payload.from).replace('@c.us', '').trim()
+            senderPhone = String(payload.from).replace('@c.us', '').replace('@lid', '').trim()
         } else if (payload.From) {
-            // Twilio format
             senderPhone = String(payload.From).replace('whatsapp:', '').trim()
         } else if (payload.sender && payload.sender.id) {
-            senderPhone = String(payload.sender.id).replace('@c.us', '').trim()
+            senderPhone = String(payload.sender.id).replace('@c.us', '').replace('@lid', '').trim()
         }
+        senderPhone = senderPhone.replace(/[^0-9+]/g, '')
 
         if (payload.sender && (payload.sender.pushname || payload.sender.formattedName)) {
             senderName = payload.sender.pushname || payload.sender.formattedName
@@ -116,12 +224,43 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             return
         }
 
-        var lowerText = messageText.toLowerCase()
+        if (isSystemOrBotMessage(rawFrom, messageText)) {
+            response.setStatus(200)
+            response.setBody({ success: true, ignored: true, reason: 'System or bot message skipped' })
+            return
+        }
 
-        // Strip "lost & found" in greeting so it doesn't trigger false positive
+        // If message references an existing Portal submission (e.g. [Ref: FOUND0001003]), do not create a duplicate
+        var portalRefMatch = messageText.match(/\[(?:Ref|Portal Ref):\s*((?:FOUND|LOST)\d+)\]/i)
+        if (portalRefMatch && portalRefMatch[1]) {
+            response.setStatus(200)
+            response.setBody({
+                success: true,
+                duplicate: true,
+                record_number: portalRefMatch[1],
+                message: 'Linked to existing portal record ' + portalRefMatch[1],
+            })
+            return
+        }
+
+        // Deduplicate against existing ServiceNow records
+        var dupCheck = findDuplicateRecord(msgId, senderPhone, messageText)
+        if (dupCheck.isDuplicate) {
+            response.setStatus(200)
+            response.setBody({
+                success: true,
+                duplicate: true,
+                type: dupCheck.type,
+                record_number: dupCheck.recordNumber,
+                message: 'Duplicate WhatsApp message ignored (already logged as ' + dupCheck.recordNumber + ')',
+            })
+            return
+        }
+
+        var lowerText = messageText.toLowerCase()
         var bodyWithoutGreeting = lowerText.replace(/lost\s*(&|and)\s*found\s*(desk)?/gi, '')
 
-        // Detect whether the user lost an item or found an item
+        // Detect Lost vs Found
         var isFound = bodyWithoutGreeting.indexOf('found') !== -1 || bodyWithoutGreeting.indexOf('dropped at') !== -1
         var isLost = !isFound && (
             bodyWithoutGreeting.indexOf('lost') !== -1 ||
@@ -130,46 +269,69 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             bodyWithoutGreeting.indexOf('forgot') !== -1
         )
 
+        // Parse structured template fields if message came from portal WhatsApp template
+        var parsedItemMatch = messageText.match(/-\s*Item:\s*(.+)/i)
+        var parsedDropMatch = messageText.match(/-\s*Dropped at:\s*(.+)/i)
+        var parsedNoteMatch = messageText.match(/-\s*Note:\s*(.+)/i)
+
         // Detect Category
         var category = 'other'
-        if (lowerText.indexOf('id') !== -1 || lowerText.indexOf('card') !== -1 || lowerText.indexOf('hall ticket') !== -1) {
+        var catTarget = (parsedItemMatch ? parsedItemMatch[1] : messageText).toLowerCase()
+        if (catTarget.indexOf('id') !== -1 || catTarget.indexOf('card') !== -1 || catTarget.indexOf('hall ticket') !== -1) {
             category = 'id_card'
-        } else if (lowerText.indexOf('laptop') !== -1 || lowerText.indexOf('macbook') !== -1 || lowerText.indexOf('dell') !== -1 || lowerText.indexOf('hp') !== -1) {
+        } else if (catTarget.indexOf('laptop') !== -1 || catTarget.indexOf('macbook') !== -1 || catTarget.indexOf('dell') !== -1 || catTarget.indexOf('hp') !== -1) {
             category = 'laptop'
-        } else if (lowerText.indexOf('phone') !== -1 || lowerText.indexOf('mobile') !== -1 || lowerText.indexOf('iphone') !== -1) {
+        } else if (catTarget.indexOf('phone') !== -1 || catTarget.indexOf('mobile') !== -1 || catTarget.indexOf('iphone') !== -1) {
             category = 'phone'
-        } else if (lowerText.indexOf('key') !== -1) {
+        } else if (catTarget.indexOf('key') !== -1) {
             category = 'keys'
-        } else if (lowerText.indexOf('wallet') !== -1 || lowerText.indexOf('purse') !== -1) {
+        } else if (catTarget.indexOf('wallet') !== -1 || catTarget.indexOf('purse') !== -1) {
             category = 'wallet'
-        } else if (lowerText.indexOf('book') !== -1 || lowerText.indexOf('notes') !== -1) {
+        } else if (catTarget.indexOf('book') !== -1 || catTarget.indexOf('notes') !== -1) {
             category = 'book'
-        } else if (lowerText.indexOf('bag') !== -1 || lowerText.indexOf('backpack') !== -1) {
+        } else if (catTarget.indexOf('bag') !== -1 || catTarget.indexOf('backpack') !== -1) {
             category = 'bag'
-        } else if (lowerText.indexOf('watch') !== -1 || lowerText.indexOf('earbuds') !== -1 || lowerText.indexOf('airpods') !== -1 || lowerText.indexOf('charger') !== -1) {
+        } else if (catTarget.indexOf('watch') !== -1 || catTarget.indexOf('earbuds') !== -1 || catTarget.indexOf('airpods') !== -1 || catTarget.indexOf('charger') !== -1) {
             category = 'accessory'
         }
 
-        // Clean title
-        var itemTitle = messageText.split('\n')[0].substring(0, 80)
-        if (itemTitle.length < 5) {
+        // Build clean Item Title
+        var itemTitle = ''
+        if (parsedItemMatch && parsedItemMatch[1]) {
+            itemTitle = parsedItemMatch[1].trim()
+            if (parsedNoteMatch && parsedNoteMatch[1]) {
+                itemTitle += ' (' + parsedNoteMatch[1].trim().substring(0, 40) + ')'
+            }
+        } else {
+            var lines = messageText.split('\n')
+            for (var i = 0; i < lines.length; i++) {
+                var cleanLine = lines[i].trim()
+                if (cleanLine && cleanLine.toLowerCase().indexOf('hi campus lost') !== 0) {
+                    itemTitle = cleanLine.substring(0, 80)
+                    break
+                }
+            }
+        }
+        if (!itemTitle || itemTitle.length < 4) {
             itemTitle = (isLost ? 'Lost ' : 'Found ') + category.replace('_', ' ')
         }
 
+        var dropDesk = (parsedDropMatch && parsedDropMatch[1]) ? parsedDropMatch[1].trim() : 'Campus Security Desk'
+        var matchedLocationId = findLocationFromText(messageText)
+        var waIdTag = msgId ? '\n[WA_ID:' + msgId + ']' : ''
         var createdNumber = ''
 
         if (isLost) {
-            // Create Lost Item record
             var grLost = new GlideRecord('x_1526023_lost_and_lost_item')
             grLost.initialize()
             grLost.setValue('item_title', itemTitle)
             grLost.setValue('category', category)
-            grLost.setValue('description', 'Reported via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + messageText)
+            if (matchedLocationId) grLost.setValue('last_seen_location', matchedLocationId)
+            grLost.setValue('description', 'Reported via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + messageText + waIdTag)
             grLost.setValue('state', 'open')
-            var lostId = grLost.insert()
+            grLost.insert()
             createdNumber = grLost.getValue('number') || 'LOST'
 
-            // Send confirmation auto-reply
             if (senderPhone) {
                 sendWhatsAppReply(
                     senderPhone,
@@ -177,28 +339,18 @@ export function handleWhatsAppInbound(request: any, response: any): void {
                 )
             }
         } else {
-            // Create Found Item record
+            // Note: ProcessFoundItemOnInsert BR automatically logs custody & runs scoring
             var grFound = new GlideRecord('x_1526023_lost_and_found_item')
             grFound.initialize()
             grFound.setValue('item_title', itemTitle)
             grFound.setValue('category', category)
-            grFound.setValue('description', 'Received via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + messageText)
-            grFound.setValue('storage_location', 'Campus Security Desk')
+            if (matchedLocationId) grFound.setValue('found_location', matchedLocationId)
+            grFound.setValue('description', 'Received via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + messageText + waIdTag)
+            grFound.setValue('storage_location', dropDesk)
             grFound.setValue('state', 'stored')
-            var foundId = grFound.insert()
+            grFound.insert()
             createdNumber = grFound.getValue('number') || 'FOUND'
 
-            // Log Custody received
-            if (foundId) {
-                var grCustody = new GlideRecord('x_1526023_lost_and_custody_log')
-                grCustody.initialize()
-                grCustody.setValue('found_item', foundId)
-                grCustody.setValue('event', 'received')
-                grCustody.setValue('notes', 'Logged via incoming WhatsApp message from ' + senderPhone)
-                grCustody.insert()
-            }
-
-            // Send confirmation auto-reply
             if (senderPhone) {
                 sendWhatsAppReply(
                     senderPhone,
@@ -210,9 +362,10 @@ export function handleWhatsAppInbound(request: any, response: any): void {
         response.setStatus(200)
         response.setBody({
             success: true,
+            duplicate: false,
             type: isLost ? 'lost' : 'found',
             record_number: createdNumber,
-            message: 'Report logged successfully in ServiceNow'
+            message: 'Report logged successfully in ServiceNow',
         })
     } catch (ex: any) {
         gs.error('Exception in handleWhatsAppInbound: ' + ex.message)

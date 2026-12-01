@@ -1618,6 +1618,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: '4a5cb18f6da147cf8607ade90e04c92e'
+                        key: {
+                            sys_security_acl: 'eb8613d1d46d4615ae9388288cebdfcb'
+                            sys_user_role: {
+                                id: 'b3e8d5c21dfb49368c74983153ab5800'
+                                key: {
+                                    name: 'x_1526023_lost_and.security'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '4a87bb49fbe342da8f4bc0adc4fa35e9'
                         key: {
@@ -4562,6 +4575,19 @@ declare global {
                             value: 'bag'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'fd006081fd03467c94861a43ec9af818'
+                        key: {
+                            sys_security_acl: '34557c400ae8436fa001b0be53897e0d'
+                            sys_user_role: {
+                                id: 'b3e8d5c21dfb49368c74983153ab5800'
+                                key: {
+                                    name: 'x_1526023_lost_and.security'
+                                }
+                            }
                         }
                     },
                     {

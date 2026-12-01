@@ -6,3 +6,4 @@ target/
 *.tsbuildinfo
 .jest_cache
 unslop/
+.open-wa/processed-msgs.json

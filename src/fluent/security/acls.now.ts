@@ -199,7 +199,7 @@ Acl({
     operation: 'create',
     securityAttribute: 'user_is_authenticated',
     adminOverrides: true,
-    description: 'Anyone signed in (students, staff) can create Claims',
+    description: 'Anyone signed in (students, staff, security, admin) can create Claims',
 })
 
 Acl({
@@ -207,13 +207,14 @@ Acl({
     type: 'record',
     table: 'x_1526023_lost_and_claim',
     operation: 'read',
-    roles: [roleAdmin, lostFoundAdmin, roleStaff],
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
     adminOverrides: true,
-    description: 'Admins and staff can read all Claims; claimants can read their own',
+    description: 'Admins, staff, and security can read all Claims; claimants can read their own',
     script: `
         answer = gs.hasRole('x_1526023_lost_and.admin') ||
                  gs.hasRole('x_1526023_lost_and.lost_found_admin') ||
                  gs.hasRole('x_1526023_lost_and.staff') ||
+                 gs.hasRole('x_1526023_lost_and.security') ||
                  current.getValue('claimant') == gs.getUserID();
     `,
 })
@@ -223,9 +224,9 @@ Acl({
     type: 'record',
     table: 'x_1526023_lost_and_claim',
     operation: 'write',
-    roles: [roleAdmin, lostFoundAdmin, roleStaff],
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
     adminOverrides: true,
-    description: 'Only desk staff and admins can edit Claims',
+    description: 'Desk staff, security, and admins can update Claims during verification and handover',
 })
 
 Acl({

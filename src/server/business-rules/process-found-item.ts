@@ -1,5 +1,5 @@
 import { GlideRecord, GlideDateTime, gs } from '@servicenow/glide'
-import { computeMatchScore, getBand, upsertMatchSuggestion } from './scoring-engine'
+import { computeMatchScore, getBand, upsertMatchSuggestion } from './scoring-engine.ts'
 
 /**
  * After insert on Found Item:

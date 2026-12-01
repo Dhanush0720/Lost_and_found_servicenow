@@ -1,13 +1,57 @@
 import '@servicenow/sdk/global'
 import { ApplicationMenu, Record } from '@servicenow/sdk/core'
 
+const ALL_ROLES = [
+    'admin',
+    'x_1526023_lost_and.admin',
+    'x_1526023_lost_and.lost_found_admin',
+    'x_1526023_lost_and.staff',
+    'x_1526023_lost_and.security',
+    'x_1526023_lost_and.student',
+]
+const OPS_ROLES = [
+    'admin',
+    'x_1526023_lost_and.admin',
+    'x_1526023_lost_and.lost_found_admin',
+    'x_1526023_lost_and.staff',
+    'x_1526023_lost_and.security',
+]
+const STAFF_ADMIN_ROLES = [
+    'admin',
+    'x_1526023_lost_and.admin',
+    'x_1526023_lost_and.lost_found_admin',
+    'x_1526023_lost_and.staff',
+]
+const ADMIN_ONLY_ROLES = [
+    'admin',
+    'x_1526023_lost_and.admin',
+    'x_1526023_lost_and.lost_found_admin',
+]
+
 // Application Menu
 const lostAndFoundMenu = ApplicationMenu({
     $id: Now.ID['lost_and_found_menu'],
     title: 'Lost and Found',
     hint: 'Lost and Found property management',
     description: 'Report lost items, log found items, manage matches and claims',
+    roles: ALL_ROLES,
     active: true,
+})
+
+// Module: Lost & Found Portal (Self-Service & Role-Based Dashboard)
+Record({
+    $id: Now.ID['module_portal'],
+    table: 'sys_app_module',
+    data: {
+        title: 'Lost & Found Portal',
+        application: lostAndFoundMenu,
+        link_type: 'DIRECT',
+        query: 'lost_found',
+        hint: 'Open role-based Lost & Found portal and monitoring dashboard',
+        roles: ALL_ROLES,
+        active: true,
+        order: 50,
+    },
 })
 
 // Module: Lost Items
@@ -19,7 +63,8 @@ Record({
         application: lostAndFoundMenu,
         link_type: 'LIST',
         name: 'x_1526023_lost_and_lost_item',
-        hint: 'View all lost item reports',
+        hint: 'View lost item reports',
+        roles: STAFF_ADMIN_ROLES,
         active: true,
         order: 100,
     },
@@ -34,7 +79,8 @@ Record({
         application: lostAndFoundMenu,
         link_type: 'LIST',
         name: 'x_1526023_lost_and_found_item',
-        hint: 'View all found item records',
+        hint: 'View found item records in custody',
+        roles: OPS_ROLES,
         active: true,
         order: 200,
     },
@@ -49,7 +95,8 @@ Record({
         application: lostAndFoundMenu,
         link_type: 'LIST',
         name: 'x_1526023_lost_and_match',
-        hint: 'View match suggestions between lost and found items',
+        hint: 'View AI match suggestions between lost and found items',
+        roles: STAFF_ADMIN_ROLES,
         active: true,
         order: 300,
     },
@@ -64,7 +111,8 @@ Record({
         application: lostAndFoundMenu,
         link_type: 'LIST',
         name: 'x_1526023_lost_and_claim',
-        hint: 'View all claims',
+        hint: 'Verify ownership claims and handovers',
+        roles: OPS_ROLES,
         active: true,
         order: 400,
     },
@@ -79,7 +127,8 @@ Record({
         application: lostAndFoundMenu,
         link_type: 'LIST',
         name: 'x_1526023_lost_and_custody_log',
-        hint: 'View custody log entries',
+        hint: 'View custody audit log entries',
+        roles: OPS_ROLES,
         active: true,
         order: 500,
     },
@@ -94,24 +143,10 @@ Record({
         application: lostAndFoundMenu,
         link_type: 'LIST',
         name: 'x_1526023_lost_and_location',
-        hint: 'View campus locations',
+        hint: 'Manage campus locations and drop desks',
+        roles: ADMIN_ONLY_ROLES,
         active: true,
         order: 600,
-    },
-})
-
-// Module: Lost & Found Portal (Self-Service)
-Record({
-    $id: Now.ID['module_portal'],
-    table: 'sys_app_module',
-    data: {
-        title: 'Lost & Found Portal',
-        application: lostAndFoundMenu,
-        link_type: 'DIRECT',
-        query: 'lost_found',
-        hint: 'Open modern self-service portal for students and staff',
-        active: true,
-        order: 50,
     },
 })
 
