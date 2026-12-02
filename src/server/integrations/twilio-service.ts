@@ -1,5 +1,42 @@
-import { gs } from '@servicenow/glide'
+import { gs, GlideRecord } from '@servicenow/glide'
 import { RESTMessageV2 } from '@servicenow/glide/sn_ws'
+
+/**
+ * Resolves a notification phone number for a sys_user or falls back to
+ * [WA_PHONE:...] / WhatsApp sender phone stored in a linked Lost Item description.
+ */
+export function resolveContactPhone(userSysId?: string, lostItemSysId?: string): string {
+    try {
+        if (userSysId) {
+            var grUser = new GlideRecord('sys_user')
+            if (grUser.get(userSysId)) {
+                var uPhone = grUser.getValue('mobile_phone') || grUser.getValue('phone')
+                if (uPhone) return String(uPhone).trim()
+            }
+        }
+        if (lostItemSysId) {
+            var grLost = new GlideRecord('x_2334487_lost_and_lost_item')
+            if (grLost.get(lostItemSysId)) {
+                var lostReporterId = grLost.getValue('reporter')
+                if (lostReporterId && lostReporterId !== userSysId) {
+                    var grRep = new GlideRecord('sys_user')
+                    if (grRep.get(lostReporterId)) {
+                        var rPhone = grRep.getValue('mobile_phone') || grRep.getValue('phone')
+                        if (rPhone) return String(rPhone).trim()
+                    }
+                }
+                var desc = grLost.getValue('description') || ''
+                var tagMatch = desc.match(/\[WA_PHONE:([0-9+]+)\]/)
+                if (tagMatch && tagMatch[1]) return tagMatch[1]
+                var waMatch = desc.match(/from\s+.+?\s+\((\+?[0-9]{7,15})\)/i)
+                if (waMatch && waMatch[1]) return waMatch[1]
+            }
+        }
+    } catch (e: any) {
+        gs.warn('Phone resolution error: ' + e.message)
+    }
+    return ''
+}
 
 /**
  * Sends an automated WhatsApp message via Open-WA (free open-source) or Twilio API.

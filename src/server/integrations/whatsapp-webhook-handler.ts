@@ -1,4 +1,4 @@
-import { gs, GlideRecord, GlideDateTime } from '@servicenow/glide'
+import { gs, GlideRecord, GlideDateTime, GlideSysAttachment } from '@servicenow/glide'
 import { RESTMessageV2 } from '@servicenow/glide/sn_ws'
 
 /**
@@ -138,6 +138,61 @@ function findLocationFromText(text: string): { sysId: string; name: string } {
 }
 
 /**
+ * Resolves a ServiceNow sys_user record matching the WhatsApp phone number (last 10 digits).
+ */
+function findUserByPhone(phoneRaw: string): { sysId: string; name: string } {
+    try {
+        var digits = String(phoneRaw || '').replace(/[^0-9]/g, '')
+        if (digits.length < 7) return { sysId: '', name: '' }
+        var tail = digits.length >= 10 ? digits.slice(-10) : digits
+
+        var grUser = new GlideRecord('sys_user')
+        grUser.addActiveQuery()
+        var qc = grUser.addQuery('mobile_phone', 'ENDSWITH', tail)
+        qc.addOrCondition('phone', 'ENDSWITH', tail)
+        grUser.setLimit(1)
+        grUser.query()
+        if (grUser.next()) {
+            return {
+                sysId: grUser.getUniqueValue(),
+                name: grUser.getValue('name') || grUser.getValue('user_name') || '',
+            }
+        }
+    } catch (e: any) {
+        gs.warn('WhatsApp user lookup skipped: ' + e.message)
+    }
+    return { sysId: '', name: '' }
+}
+
+/**
+ * Attaches base64 photo sent via WhatsApp onto the created Lost or Found record.
+ */
+function attachPhotoToRecord(grRecord: any, photoData: string, mimeInput?: string): boolean {
+    try {
+        if (!photoData || typeof photoData !== 'string') return false
+        var mimeType = mimeInput || 'image/jpeg'
+        var base64Str = photoData.trim()
+        if (base64Str.indexOf('data:') === 0) {
+            var commaIdx = base64Str.indexOf(',')
+            if (commaIdx !== -1) {
+                var header = base64Str.substring(5, commaIdx)
+                var semiIdx = header.indexOf(';')
+                if (semiIdx !== -1) mimeType = header.substring(0, semiIdx) || mimeType
+                base64Str = base64Str.substring(commaIdx + 1)
+            }
+        }
+        if (!base64Str) return false
+        var ext = mimeType.indexOf('png') !== -1 ? 'png' : (mimeType.indexOf('webp') !== -1 ? 'webp' : 'jpg')
+        var sa = new GlideSysAttachment()
+        sa.writeBase64(grRecord, 'whatsapp_photo.' + ext, mimeType, base64Str)
+        return true
+    } catch (e: any) {
+        gs.warn('WhatsApp photo attachment skipped: ' + e.message)
+        return false
+    }
+}
+
+/**
  * Checks whether a message is a system/bot/echo notification that must not become a table record.
  */
 function isSystemOrBotMessage(senderRaw: string, messageText: string): boolean {
@@ -219,6 +274,12 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             senderName = payload.sender.pushname || payload.sender.formattedName
         } else if (payload.ProfileName) {
             senderName = payload.ProfileName
+        }
+
+        var photoData = String(payload.photo_data || payload.media_base64 || payload.photo || '').trim()
+        var photoMime = String(payload.photo_mime || payload.media_mime || 'image/jpeg').trim()
+        if (!messageText && photoData) {
+            messageText = 'Found item photo sent via WhatsApp'
         }
 
         if (!messageText) {
@@ -323,12 +384,16 @@ export function handleWhatsAppInbound(request: any, response: any): void {
         var matchedLocation = findLocationFromText(messageText)
         var matchedLocationId = matchedLocation.sysId
         var matchedLocationName = matchedLocation.name || dropDesk || 'Campus'
+        var matchedUser = findUserByPhone(senderPhone)
+        var cleanDigitsPhone = senderPhone.replace(/[^0-9]/g, '')
         var waIdTag = msgId ? '\n[WA_ID:' + msgId + ']' : ''
+        var waPhoneTag = cleanDigitsPhone ? '\n[WA_PHONE:' + cleanDigitsPhone + ']' : ''
         var createdNumber = ''
         var categoryDisplay = category.replace('_', ' ')
         categoryDisplay = categoryDisplay.charAt(0).toUpperCase() + categoryDisplay.slice(1)
         var replyMessage = ''
         var replySentBySn = false
+        var photoAttached = false
         var portalUrl = 'https://dev502183.service-now.com/lost_found'
 
         if (isLost) {
@@ -337,9 +402,13 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             grLost.setValue('item_title', itemTitle)
             grLost.setValue('category', category)
             if (matchedLocationId) grLost.setValue('last_seen_location', matchedLocationId)
-            grLost.setValue('description', 'Reported via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + messageText + waIdTag)
+            if (matchedUser.sysId) grLost.setValue('reporter', matchedUser.sysId)
+            grLost.setValue('description', 'Reported via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + messageText + waIdTag + waPhoneTag)
             grLost.setValue('state', 'open')
-            grLost.insert()
+            var lostSysId = grLost.insert()
+            if (lostSysId && photoData) {
+                photoAttached = attachPhotoToRecord(grLost, photoData, photoMime)
+            }
             createdNumber = grLost.getValue('number') || 'LOST'
             categoryDisplay = grLost.getDisplayValue('category') || categoryDisplay
 
@@ -350,6 +419,7 @@ export function handleWhatsAppInbound(request: any, response: any): void {
                 'Item: ' + itemTitle + '\n' +
                 'Category: ' + categoryDisplay + '\n' +
                 'Last Seen: ' + matchedLocationName + '\n' +
+                (photoAttached ? 'Photo: Attached\n' : '') +
                 'Status: Open (AI matching active)\n\n' +
                 'Track online: ' + portalUrl
 
@@ -363,10 +433,14 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             grFound.setValue('item_title', itemTitle)
             grFound.setValue('category', category)
             if (matchedLocationId) grFound.setValue('found_location', matchedLocationId)
-            grFound.setValue('description', 'Received via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + messageText + waIdTag)
+            if (matchedUser.sysId) grFound.setValue('logged_by', matchedUser.sysId)
+            grFound.setValue('description', 'Received via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + messageText + waIdTag + waPhoneTag)
             grFound.setValue('storage_location', dropDesk)
             grFound.setValue('state', 'stored')
-            grFound.insert()
+            var foundSysId = grFound.insert()
+            if (foundSysId && photoData) {
+                photoAttached = attachPhotoToRecord(grFound, photoData, photoMime)
+            }
             createdNumber = grFound.getValue('number') || 'FOUND'
             categoryDisplay = grFound.getDisplayValue('category') || categoryDisplay
 
@@ -378,6 +452,7 @@ export function handleWhatsAppInbound(request: any, response: any): void {
                 'Category: ' + categoryDisplay + '\n' +
                 'Location: ' + matchedLocationName + '\n' +
                 'Desk Custody: ' + dropDesk + '\n' +
+                (photoAttached ? 'Photo: Attached\n' : '') +
                 'Status: Stored\n\n' +
                 'View portal: ' + portalUrl
 
@@ -396,6 +471,8 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             category: categoryDisplay,
             location: matchedLocationName,
             storage_location: isLost ? '' : dropDesk,
+            matched_user: matchedUser.name || '',
+            photo_attached: photoAttached,
             reply_message: replyMessage,
             reply_sent_by_sn: replySentBySn,
             message: 'Report logged successfully in ServiceNow',

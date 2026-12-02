@@ -138,36 +138,59 @@
                 data.messageType = "success";
             }
 
-            // Submit Ownership Claim (available to all authenticated users)
+            // Submit Ownership Claim (available to all authenticated users, with duplicate-claim guard)
             if (input.action === 'submit_claim') {
-                var targetLostId = input.lost_item_id;
-                // Auto-create a linked Lost report if claimant didn't file one beforehand
-                if (!targetLostId && input.found_item_id) {
+                if (!input.found_item_id) {
+                    data.message = "Please select a valid found item to claim.";
+                    data.messageType = "error";
+                } else {
                     var grRefFound = new GlideRecord('x_2334487_lost_and_found_item');
-                    if (grRefFound.get(input.found_item_id)) {
-                        var grAutoLost = new GlideRecord('x_2334487_lost_and_lost_item');
-                        grAutoLost.initialize();
-                        grAutoLost.setValue('item_title', grRefFound.getValue('item_title'));
-                        grAutoLost.setValue('category', grRefFound.getValue('category'));
-                        grAutoLost.setValue('brand', grRefFound.getValue('brand') || '');
-                        grAutoLost.setValue('colour', grRefFound.getValue('colour') || '');
-                        grAutoLost.setValue('description', 'Claimed directly from custody inventory: ' + (input.proof_of_ownership || ''));
-                        grAutoLost.setValue('reporter', gs.getUserID());
-                        grAutoLost.setValue('state', 'open');
-                        targetLostId = grAutoLost.insert();
+                    if (!grRefFound.get(input.found_item_id)) {
+                        data.message = "The selected found item could not be found.";
+                        data.messageType = "error";
+                    } else if (grRefFound.getValue('state') !== 'stored') {
+                        data.message = "This item is no longer available in storage (status: " + (grRefFound.getDisplayValue('state') || grRefFound.getValue('state')) + ").";
+                        data.messageType = "error";
+                    } else {
+                        var grDupClaim = new GlideRecord('x_2334487_lost_and_claim');
+                        grDupClaim.addQuery('claimant', gs.getUserID());
+                        grDupClaim.addQuery('found_item', input.found_item_id);
+                        grDupClaim.addQuery('verification_state', 'IN', 'submitted,approved');
+                        grDupClaim.setLimit(1);
+                        grDupClaim.query();
+
+                        if (grDupClaim.next()) {
+                            data.message = "You already have an active claim (" + (grDupClaim.getValue('number') || '') + ") for this item.";
+                            data.messageType = "error";
+                        } else {
+                            var targetLostId = input.lost_item_id;
+                            // Auto-create a linked Lost report if claimant didn't file one beforehand
+                            if (!targetLostId) {
+                                var grAutoLost = new GlideRecord('x_2334487_lost_and_lost_item');
+                                grAutoLost.initialize();
+                                grAutoLost.setValue('item_title', grRefFound.getValue('item_title'));
+                                grAutoLost.setValue('category', grRefFound.getValue('category'));
+                                grAutoLost.setValue('brand', grRefFound.getValue('brand') || '');
+                                grAutoLost.setValue('colour', grRefFound.getValue('colour') || '');
+                                grAutoLost.setValue('description', 'Claimed directly from custody inventory: ' + (input.proof_of_ownership || ''));
+                                grAutoLost.setValue('reporter', gs.getUserID());
+                                grAutoLost.setValue('state', 'open');
+                                targetLostId = grAutoLost.insert();
+                            }
+
+                            var grClaim = new GlideRecord('x_2334487_lost_and_claim');
+                            grClaim.initialize();
+                            grClaim.setValue('lost_item', targetLostId);
+                            grClaim.setValue('found_item', input.found_item_id);
+                            grClaim.setValue('proof_of_ownership', input.proof_of_ownership);
+                            grClaim.setValue('claimant', gs.getUserID());
+                            grClaim.setValue('verification_state', 'submitted');
+                            grClaim.insert();
+                            data.message = "Ownership claim " + (grClaim.getValue('number') || '') + " submitted for desk verification.";
+                            data.messageType = "success";
+                        }
                     }
                 }
-
-                var grClaim = new GlideRecord('x_2334487_lost_and_claim');
-                grClaim.initialize();
-                grClaim.setValue('lost_item', targetLostId);
-                grClaim.setValue('found_item', input.found_item_id);
-                grClaim.setValue('proof_of_ownership', input.proof_of_ownership);
-                grClaim.setValue('claimant', gs.getUserID());
-                grClaim.setValue('verification_state', 'submitted');
-                grClaim.insert();
-                data.message = "Ownership claim " + (grClaim.getValue('number') || '') + " submitted for desk verification.";
-                data.messageType = "success";
             }
 
             // Accept/Reject Match Suggestion (Role gated: Admin, Staff)
@@ -300,8 +323,8 @@
         categoryCounts[fCat].found++;
         sourceCounts[fSource.key].found++;
 
-        // Strip internal [WA_ID:...] tag from user-facing card description
-        var cleanDesc = fDesc.replace(/\n?\[WA_ID:[^\]]+\]/g, '');
+        // Strip internal [WA_ID:...] and [WA_PHONE:...] tags from user-facing card description
+        var cleanDesc = fDesc.replace(/\n?\[WA_(?:ID|PHONE):[^\]]+\]/g, '');
 
         data.foundItems.push({
             sys_id: fId,
@@ -361,7 +384,7 @@
             category_val: lCat,
             brand: grL.getValue('brand') || '',
             colour: grL.getValue('colour') || '',
-            description: lDesc.replace(/\n?\[WA_ID:[^\]]+\]/g, ''),
+            description: lDesc.replace(/\n?\[WA_(?:ID|PHONE):[^\]]+\]/g, ''),
             last_seen_location: grL.getDisplayValue('last_seen_location') || 'Campus',
             last_seen_date: grL.getDisplayValue('last_seen_date') || grL.getDisplayValue('sys_created_on') || '',
             state: grL.getDisplayValue('state'),
@@ -411,7 +434,7 @@
                 lost_category: lValid ? (lRef.getDisplayValue('category') || '') : '',
                 lost_brand: lValid ? (lRef.getValue('brand') || '') : '',
                 lost_colour: lValid ? (lRef.getValue('colour') || '') : '',
-                lost_description: lValid ? (lRef.getValue('description') || '').replace(/\n?\[WA_ID:[^\]]+\]/g, '') : '',
+                lost_description: lValid ? (lRef.getValue('description') || '').replace(/\n?\[WA_(?:ID|PHONE):[^\]]+\]/g, '') : '',
                 lost_location: lValid ? (lRef.getDisplayValue('last_seen_location') || '') : '',
                 lost_date: lValid ? (lRef.getDisplayValue('last_seen_date') || lRef.getDisplayValue('sys_created_on') || '') : '',
                 found_item_id: grM.getValue('found_item'),
@@ -421,7 +444,7 @@
                 found_category: fValid ? (fRef.getDisplayValue('category') || '') : '',
                 found_brand: fValid ? (fRef.getValue('brand') || '') : '',
                 found_colour: fValid ? (fRef.getValue('colour') || '') : '',
-                found_description: fValid ? (fRef.getValue('description') || '').replace(/\n?\[WA_ID:[^\]]+\]/g, '') : '',
+                found_description: fValid ? (fRef.getValue('description') || '').replace(/\n?\[WA_(?:ID|PHONE):[^\]]+\]/g, '') : '',
                 found_location: fValid ? (fRef.getDisplayValue('found_location') || '') : '',
                 found_storage: fValid ? (fRef.getValue('storage_location') || '') : '',
                 found_date: fValid ? (fRef.getDisplayValue('found_date') || fRef.getDisplayValue('sys_created_on') || '') : '',

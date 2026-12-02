@@ -1,4 +1,4 @@
-api.controller = function ($scope, spUtil, $window) {
+api.controller = function ($scope, spUtil, $window, $interval) {
     var c = this;
 
     var rp = (c.data && c.data.roleProfile) || { primaryRole: 'student', isStudent: true, canLogFound: true };
@@ -20,6 +20,40 @@ api.controller = function ($scope, spUtil, $window) {
     c.claimStatusFilter = 'all';
     c.selectedMatch = null;
     c.isSubmitting = false;
+    c.isRefreshing = false;
+
+    c.updateRefreshTimestamp = function () {
+        var now = new Date();
+        var hh = ('0' + now.getHours()).slice(-2);
+        var mm = ('0' + now.getMinutes()).slice(-2);
+        c.lastRefreshedText = 'Updated ' + hh + ':' + mm;
+    };
+    c.updateRefreshTimestamp();
+
+    c.refreshPortal = function (silent) {
+        if (c.isSubmitting || c.isRefreshing) return;
+        if (!silent) c.isRefreshing = true;
+        c.server.update().then(function () {
+            c.isRefreshing = false;
+            c.syncSelectedMatch();
+            c.updateRefreshTimestamp();
+        }, function () {
+            c.isRefreshing = false;
+        });
+    };
+
+    var autoRefreshTimer = $interval(function () {
+        if (document && document.hidden) return;
+        if (c.claimModalOpen || c.isSubmitting) return;
+        if (c.activeTab === 'report' || c.activeTab === 'quick_handin') return;
+        c.refreshPortal(true);
+    }, 30000);
+
+    $scope.$on('$destroy', function () {
+        if (autoRefreshTimer) {
+            $interval.cancel(autoRefreshTimer);
+        }
+    });
 
     c.categories = [
         { id: 'id_card', label: 'ID Card', icon: 'card' },

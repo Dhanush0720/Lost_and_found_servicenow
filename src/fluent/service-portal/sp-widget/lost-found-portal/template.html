@@ -24,12 +24,22 @@
         <a class="lf-a" ng-class="{'on': c.activeTab === 'quick_handin'}" href="javascript:void(0)" ng-click="c.setTab('quick_handin')">Quick hand-in</a>
         <a class="lf-a" ng-class="{'on': c.activeTab === 'report'}" href="javascript:void(0)" ng-click="c.openReportMode('lost')">Report item</a>
       </div>
-      <span class="lf-m" style="font-size:14px">Signed in as {{c.data.roleProfile.primaryRole}} · {{c.data.userName}}</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="lf-m" style="font-size:13px">Signed in as {{c.data.roleProfile.primaryRole}} · {{c.data.userName}}</span>
+        <button type="button" class="lf-p sm" ng-click="c.refreshPortal(false)" ng-disabled="c.isRefreshing" title="{{c.lastRefreshedText}}">
+          {{c.isRefreshing ? 'Refreshing...' : 'Refresh'}}
+        </button>
+      </div>
     </nav>
 
     <!-- Mobile Home Header -->
     <header class="lf-mobile-only" ng-if="c.activeTab !== 'report' && c.activeTab !== 'quick_handin'" style="padding:8px 6px 0">
-      <p class="lf-m" style="margin:0;font-size:13px">Ramachandra College · Signed in as {{c.data.roleProfile.primaryRole}}</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <p class="lf-m" style="margin:0;font-size:13px">Ramachandra College · Signed in as {{c.data.roleProfile.primaryRole}}</p>
+        <button type="button" class="lf-p sm" ng-click="c.refreshPortal(false)" ng-disabled="c.isRefreshing" style="min-height:30px;padding:0 10px;font-size:12px">
+          {{c.isRefreshing ? '...' : 'Refresh'}}
+        </button>
+      </div>
       <h1 class="lf-h" style="font-size:26px" ng-if="c.activeTab === 'home'">Lost something?</h1>
       <h1 class="lf-h" style="font-size:26px" ng-if="c.activeTab === 'found'">Found items</h1>
       <h1 class="lf-h" style="font-size:26px" ng-if="c.activeTab === 'lost'">My reports</h1>
@@ -491,13 +501,17 @@
       <!-- Top View Header -->
       <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 4px 0;gap:12px;flex-wrap:wrap">
         <h1 class="lf-h" style="font-size:26px">{{c.getDeskHeading()}}</h1>
-        <div style="display:flex;align-items:center;gap:8px" ng-if="c.activeTab === 'matches'">
-          <span class="lf-m" style="font-size:14px">Status:</span>
-          <button type="button" class="lf-p sm" ng-class="{'on': c.matchStatusFilter === 'suggested'}" ng-click="c.setMatchFilter('suggested')">Suggested</button>
-          <button type="button" class="lf-p sm" ng-class="{'on': c.matchStatusFilter === 'all'}" ng-click="c.setMatchFilter('all')">All ({{c.data.matches.length}})</button>
-        </div>
-        <div ng-if="c.activeTab !== 'matches'">
-          <span class="lf-m" style="font-size:13px">WhatsApp Desk: +{{c.data.deskPhoneNumber}}</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:8px" ng-if="c.activeTab === 'matches'">
+            <span class="lf-m" style="font-size:14px">Status:</span>
+            <button type="button" class="lf-p sm" ng-class="{'on': c.matchStatusFilter === 'suggested'}" ng-click="c.setMatchFilter('suggested')">Suggested</button>
+            <button type="button" class="lf-p sm" ng-class="{'on': c.matchStatusFilter === 'all'}" ng-click="c.setMatchFilter('all')">All ({{c.data.matches.length}})</button>
+          </div>
+          <span class="lf-m" style="font-size:13px" ng-if="c.activeTab !== 'matches'">WhatsApp Desk: +{{c.data.deskPhoneNumber}}</span>
+          <span class="lf-m" style="font-size:12px">{{c.lastRefreshedText}}</span>
+          <button type="button" class="lf-p sm" ng-click="c.refreshPortal(false)" ng-disabled="c.isRefreshing">
+            {{c.isRefreshing ? 'Refreshing...' : 'Refresh'}}
+          </button>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import { GlideRecord, GlideDateTime, gs } from '@servicenow/glide'
-import { sendWhatsAppMessage } from '../integrations/twilio-service.ts'
+import { sendWhatsAppMessage, resolveContactPhone } from '../integrations/twilio-service.ts'
 
 /**
  * Handle Claim state transitions:
@@ -54,18 +54,13 @@ export function onClaimStateChange(current: any, previous: any): void {
         // Send WhatsApp notification to claimant
         try {
             var claimantId = current.getValue('claimant')
-            if (claimantId) {
-                var claimantUser = new GlideRecord('sys_user')
-                if (claimantUser.get(claimantId)) {
-                    var phone = claimantUser.getValue('mobile_phone') || claimantUser.getValue('phone')
-                    if (phone) {
-                        var claimNum = current.getValue('number')
-                        sendWhatsAppMessage(
-                            phone,
-                            'Lost & Found Update: Your Claim ' + claimNum + ' has been APPROVED. Please visit the Campus Lost & Found desk to collect your item.'
-                        )
-                    }
-                }
+            var phone = resolveContactPhone(claimantId, lostId)
+            if (phone) {
+                var claimNum = current.getValue('number')
+                sendWhatsAppMessage(
+                    phone,
+                    'Lost & Found Update: Your Claim ' + claimNum + ' has been APPROVED. Please visit the Campus Lost & Found desk to collect your item.'
+                )
             }
         } catch (waErr: any) {
             gs.warn('Optional WhatsApp notification skipped: ' + waErr.message)
@@ -99,6 +94,18 @@ export function onClaimStateChange(current: any, previous: any): void {
             logReturned.setValue('notes', 'Returned to owner - Claim ' + current.getValue('number'))
             logReturned.insert()
         }
+
+        try {
+            var compPhone = resolveContactPhone(current.getValue('claimant'), lostId)
+            if (compPhone) {
+                sendWhatsAppMessage(
+                    compPhone,
+                    'Lost & Found Update: Handover complete for Claim ' + current.getValue('number') + '. Thank you for using Ramachandra Campus Lost & Found!'
+                )
+            }
+        } catch (waCompErr: any) {
+            gs.warn('Optional WhatsApp notification skipped: ' + waCompErr.message)
+        }
     }
 
     if (newState === 'rejected') {
@@ -109,6 +116,18 @@ export function onClaimStateChange(current: any, previous: any): void {
                 foundItemBack.setValue('state', 'stored')
                 foundItemBack.update()
             }
+        }
+
+        try {
+            var rejPhone = resolveContactPhone(current.getValue('claimant'), lostId)
+            if (rejPhone) {
+                sendWhatsAppMessage(
+                    rejPhone,
+                    'Lost & Found Update: Your Claim ' + current.getValue('number') + ' could not be verified at the desk. Please visit Campus Security with additional ownership details if needed.'
+                )
+            }
+        } catch (waRejErr: any) {
+            gs.warn('Optional WhatsApp notification skipped: ' + waRejErr.message)
         }
     }
 }

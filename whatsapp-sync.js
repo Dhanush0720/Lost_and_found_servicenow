@@ -70,12 +70,33 @@ function saveProcessedIds(idSet) {
   }
 }
 
+function isImageMessage(msg) {
+  if (!msg) return false;
+  const t = String(msg.type || '').toLowerCase();
+  const mime = String(msg.mimetype || msg.mimeType || '').toLowerCase();
+  return t === 'image' || mime.startsWith('image/') || (Boolean(msg.hasMedia) && (!t || t === 'image'));
+}
+
+function getMessageText(msg) {
+  const caption = msg.caption ? String(msg.caption).trim() : '';
+  if (caption) return caption;
+  const rawBody = typeof msg.body === 'string' ? msg.body.trim() : '';
+  // Guard against raw base64 thumbnails placed inside msg.body on image messages
+  if (isImageMessage(msg) && /^[A-Za-z0-9+/=\r\n]{120,}$/.test(rawBody)) {
+    return '';
+  }
+  return rawBody;
+}
+
 function isIgnoredChatOrMessage(chat, msg) {
   if (!msg || !msg.id) return true;
   if (msg.fromMe) return true;
   if (msg.isStatusBroadcast) return true;
   if (chat.isGroup || (chat.kind && chat.kind !== 'individual')) return true;
-  if (!msg.body || typeof msg.body !== 'string' || !msg.body.trim()) return true;
+
+  const textBody = getMessageText(msg);
+  const hasPhoto = isImageMessage(msg);
+  if (!textBody && !hasPhoto) return true;
 
   const chatId = String(chat.id || msg.chatId || msg.from || '').toLowerCase();
   if (
@@ -89,7 +110,7 @@ function isIgnoredChatOrMessage(chat, msg) {
     return true;
   }
 
-  const lowerBody = msg.body.trim().toLowerCase();
+  const lowerBody = textBody.toLowerCase();
   if (
     lowerBody.startsWith('you said :') ||
     lowerBody.startsWith('lost & found report confirmed') ||
@@ -123,6 +144,47 @@ async function resolveContact(contactId) {
     contactCache.set(contactId, { data: res.json, expiresAt: Date.now() + CONTACT_CACHE_TTL_MS });
     return res.json;
   }
+  return null;
+}
+
+async function fetchImageAttachment(msg) {
+  if (!isImageMessage(msg)) return null;
+
+  const defaultMime = String(msg.mimetype || msg.mimeType || 'image/jpeg');
+  if (msg.mediaData && typeof msg.mediaData === 'string') {
+    return { base64: msg.mediaData, mime: defaultMime };
+  }
+  if (msg.base64 && typeof msg.base64 === 'string') {
+    return { base64: msg.base64, mime: defaultMime };
+  }
+
+  const encodedId = encodeURIComponent(String(msg.id));
+  const candidateUrls = [
+    `${SESSION_BASE}/messages/${encodedId}/media`,
+    `${SESSION_BASE}/messages/${encodedId}/download`,
+  ];
+
+  for (const url of candidateUrls) {
+    const res = await openwaRequestRaw('GET', url);
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      if (res.contentType && res.contentType.startsWith('image/') && res.buffer && res.buffer.length > 0) {
+        return { base64: res.buffer.toString('base64'), mime: res.contentType.split(';')[0] };
+      }
+      if (res.json) {
+        const b64 = res.json.data || res.json.base64 || res.json.mediaData || res.json.content;
+        if (b64 && typeof b64 === 'string') {
+          return { base64: b64, mime: res.json.mimetype || res.json.mimeType || defaultMime };
+        }
+      }
+    }
+  }
+
+  // Last-resort fallback: thumbnail stored in msg.body on image messages
+  const rawBody = typeof msg.body === 'string' ? msg.body.trim() : '';
+  if (/^[A-Za-z0-9+/=\r\n]{120,}$/.test(rawBody)) {
+    return { base64: rawBody, mime: defaultMime };
+  }
+
   return null;
 }
 
@@ -205,15 +267,20 @@ async function checkMessages() {
         if (msgTs && msgTs < START_CUTOFF_SEC) continue;
 
         const { senderPhone, senderName } = await resolveSenderInfo(chat, msg);
+        const messageText = getMessageText(msg) || 'Found item photo sent via WhatsApp';
+        const attachment = await fetchImageAttachment(msg);
 
         console.log(`\nNew WhatsApp Message from ${senderName} (${senderPhone}):`);
-        console.log(`"${msg.body}"`);
+        console.log(`"${messageText}"${attachment ? ' [+Image attached]' : ''}`);
 
         const payload = {
           message_id: msgId,
           from: `${senderPhone}@c.us`,
           sender: { pushname: senderName },
-          body: msg.body,
+          body: messageText,
+          has_media: Boolean(attachment),
+          photo_data: attachment ? attachment.base64 : '',
+          photo_mime: attachment ? attachment.mime : '',
         };
 
         const snResponse = await postJsonUrl(config.serviceNowUrl, payload);
@@ -324,13 +391,13 @@ function startOutboundBridgeServer() {
   });
 }
 
-function openwaRequest(method, url, bodyObj) {
+function openwaRequestRaw(method, url, bodyObj) {
   return new Promise((resolve) => {
     try {
       const urlObj = new URL(url);
       const dataStr = bodyObj !== undefined ? JSON.stringify(bodyObj) : null;
       const headers = {
-        Accept: 'application/json',
+        Accept: 'application/json, image/*, */*',
       };
       if (config.apiKey) {
         headers['X-Api-Key'] = config.apiKey;
@@ -350,24 +417,30 @@ function openwaRequest(method, url, bodyObj) {
           headers,
         },
         (res) => {
-          let raw = '';
+          const chunks = [];
           res.on('data', (chunk) => {
-            raw += chunk;
+            chunks.push(chunk);
           });
           res.on('end', () => {
+            const buffer = Buffer.concat(chunks);
+            const contentType = String(res.headers['content-type'] || '').toLowerCase();
+            let raw = '';
             let json = null;
-            try {
-              json = raw ? JSON.parse(raw) : null;
-            } catch (_e) {
-              json = null;
+            if (!contentType.startsWith('image/')) {
+              raw = buffer.toString('utf8');
+              try {
+                json = raw ? JSON.parse(raw) : null;
+              } catch (_e) {
+                json = null;
+              }
             }
-            resolve({ statusCode: res.statusCode || 500, raw, json });
+            resolve({ statusCode: res.statusCode || 500, contentType, buffer, raw, json });
           });
         },
       );
 
       req.on('error', (err) => {
-        resolve({ statusCode: 502, raw: JSON.stringify({ error: err.message }), json: { error: err.message } });
+        resolve({ statusCode: 502, contentType: 'application/json', buffer: Buffer.alloc(0), raw: JSON.stringify({ error: err.message }), json: { error: err.message } });
       });
 
       if (dataStr !== null) {
@@ -375,9 +448,13 @@ function openwaRequest(method, url, bodyObj) {
       }
       req.end();
     } catch (err) {
-      resolve({ statusCode: 500, raw: JSON.stringify({ error: err.message }), json: { error: err.message } });
+      resolve({ statusCode: 500, contentType: 'application/json', buffer: Buffer.alloc(0), raw: JSON.stringify({ error: err.message }), json: { error: err.message } });
     }
   });
+}
+
+function openwaRequest(method, url, bodyObj) {
+  return openwaRequestRaw(method, url, bodyObj);
 }
 
 function postJsonUrl(targetUrl, payload) {

@@ -1,5 +1,5 @@
 import { GlideRecord, GlideDateTime, gs } from '@servicenow/glide'
-import { sendWhatsAppMessage } from '../integrations/twilio-service.ts'
+import { sendWhatsAppMessage, resolveContactPhone } from '../integrations/twilio-service.ts'
 
 /**
  * Scoring engine: compares a lost item against a found item.
@@ -166,23 +166,18 @@ export function upsertMatchSuggestion(
         match.setValue('status', 'suggested')
         match.insert()
 
-        // Send automated WhatsApp alert for High match
+        // Send automated WhatsApp alert for High match (works for both sys_user reporters and WhatsApp phone tags)
         if (band === 'high') {
             try {
                 var lostItem = new GlideRecord('x_2334487_lost_and_lost_item')
                 if (lostItem.get(lostSysId)) {
                     var reporterId = lostItem.getValue('reporter')
-                    if (reporterId) {
-                        var reporter = new GlideRecord('sys_user')
-                        if (reporter.get(reporterId)) {
-                            var phone = reporter.getValue('mobile_phone') || reporter.getValue('phone')
-                            if (phone) {
-                                sendWhatsAppMessage(
-                                    phone,
-                                    'Lost & Found Alert: A high-confidence match (' + score + '% match) was found for your reported item: "' + lostItem.getValue('item_title') + '". Visit the Lost & Found desk or portal to verify!'
-                                )
-                            }
-                        }
+                    var phone = resolveContactPhone(reporterId, lostSysId)
+                    if (phone) {
+                        sendWhatsAppMessage(
+                            phone,
+                            'Lost & Found Alert: A high-confidence match (' + score + '% match) was found for your reported item: "' + lostItem.getValue('item_title') + '" (' + (lostItem.getValue('number') || '') + '). Visit the Lost & Found desk or portal to verify!'
+                        )
                     }
                 }
             } catch (waEx: any) {
