@@ -64,7 +64,7 @@ export const propOpenWaApiUrl = Property({
     $id: Now.ID['prop_openwa_api_url'],
     name: 'x_2334487_lost_and.openwa.api_url',
     type: 'string',
-    value: 'http://localhost:8080',
+    value: 'https://sliceable-chasing-march.ngrok-free.dev',
     description: 'Open-WA REST API base URL (e.g. https://your-tunnel.ngrok-free.app or http://localhost:8080)',
 })
 
