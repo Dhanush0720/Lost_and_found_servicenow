@@ -265,6 +265,22 @@
     var totalHandoverPending = 0;
     var whatsappInboundCount = 0;
     var categoryCounts = {};
+    var sourceCounts = {
+        web_form: { key: 'web_form', label: 'Detailed Web Form', found: 0, lost: 0 },
+        quick_handin: { key: 'quick_handin', label: 'Quick Hand-In (3-Step)', found: 0, lost: 0 },
+        whatsapp: { key: 'whatsapp', label: 'WhatsApp Message', found: 0, lost: 0 }
+    };
+
+    function detectReportSource(desc) {
+        var d = String(desc || '');
+        if (d.indexOf('[WA_ID:') !== -1 || d.indexOf('Received via WhatsApp') !== -1 || d.indexOf('Reported via WhatsApp') !== -1) {
+            return { key: 'whatsapp', label: 'WhatsApp' };
+        }
+        if (d.indexOf('3-Click Quick Hand-In') !== -1) {
+            return { key: 'quick_handin', label: 'Quick Hand-In' };
+        }
+        return { key: 'web_form', label: 'Web Form' };
+    }
 
     while (grF.next()) {
         var fId = grF.getUniqueValue();
@@ -273,14 +289,16 @@
         var fStateVal = grF.getValue('state');
         var fDesc = grF.getValue('description') || '';
         var fEmpathy = getEmpathyNotice(fCat);
+        var fSource = detectReportSource(fDesc);
 
         if (fStateVal === 'stored') totalStoredFound++;
         if (fStateVal === 'returned') totalReturnedFound++;
         if (fStateVal === 'handover_pending') totalHandoverPending++;
-        if (fDesc.indexOf('Received via WhatsApp') !== -1 || fDesc.indexOf('[WA_ID:') !== -1) whatsappInboundCount++;
+        if (fSource.key === 'whatsapp') whatsappInboundCount++;
 
         if (!categoryCounts[fCat]) categoryCounts[fCat] = { key: fCat, label: fCatLabel, found: 0, lost: 0 };
         categoryCounts[fCat].found++;
+        sourceCounts[fSource.key].found++;
 
         // Strip internal [WA_ID:...] tag from user-facing card description
         var cleanDesc = fDesc.replace(/\n?\[WA_ID:[^\]]+\]/g, '');
@@ -302,7 +320,9 @@
             empathy_notice: fEmpathy,
             is_high_value: !!fEmpathy,
             photo_url: foundPhotoMap[fId] || '',
-            is_whatsapp: fDesc.indexOf('[WA_ID:') !== -1 || fDesc.indexOf('Received via WhatsApp') !== -1
+            source_channel: fSource.key,
+            source_label: fSource.label,
+            is_whatsapp: fSource.key === 'whatsapp'
         });
     }
 
@@ -324,12 +344,14 @@
         var lStateVal = grL.getValue('state');
         var lDesc = grL.getValue('description') || '';
         var lEmpathy = getEmpathyNotice(lCat);
+        var lSource = detectReportSource(lDesc);
 
         if (lStateVal === 'open') totalOpenLost++;
-        if (lDesc.indexOf('Reported via WhatsApp') !== -1 || lDesc.indexOf('[WA_ID:') !== -1) whatsappInboundCount++;
+        if (lSource.key === 'whatsapp') whatsappInboundCount++;
 
         if (!categoryCounts[lCat]) categoryCounts[lCat] = { key: lCat, label: lCatLabel, found: 0, lost: 0 };
         categoryCounts[lCat].lost++;
+        sourceCounts[lSource.key].lost++;
 
         var lItemObj = {
             sys_id: grL.getUniqueValue(),
@@ -347,7 +369,10 @@
             reporter: grL.getDisplayValue('reporter'),
             is_mine: grL.getValue('reporter') === data.userId,
             empathy_notice: lEmpathy,
-            is_high_value: !!lEmpathy
+            is_high_value: !!lEmpathy,
+            source_channel: lSource.key,
+            source_label: lSource.label,
+            is_whatsapp: lSource.key === 'whatsapp'
         };
 
         data.lostItems.push(lItemObj);
@@ -539,6 +564,24 @@
         categoryBreakdown[idx].pct = Math.round((categoryBreakdown[idx].total / maxCatTotal) * 100);
     }
     data.categoryBreakdown = categoryBreakdown;
+
+    // Reporting Source Breakdown (Detailed Web Form vs Quick Hand-In vs WhatsApp)
+    var sourceKeys = ['web_form', 'quick_handin', 'whatsapp'];
+    var sourceBreakdown = [];
+    var maxSourceTotal = 1;
+    var allSourceReports = 0;
+    for (var sIdx = 0; sIdx < sourceKeys.length; sIdx++) {
+        var sEntry = sourceCounts[sourceKeys[sIdx]];
+        sEntry.total = sEntry.found + sEntry.lost;
+        allSourceReports += sEntry.total;
+        if (sEntry.total > maxSourceTotal) maxSourceTotal = sEntry.total;
+        sourceBreakdown.push(sEntry);
+    }
+    for (var sbIdx = 0; sbIdx < sourceBreakdown.length; sbIdx++) {
+        sourceBreakdown[sbIdx].pct = Math.round((sourceBreakdown[sbIdx].total / maxSourceTotal) * 100);
+        sourceBreakdown[sbIdx].sharePct = allSourceReports > 0 ? Math.round((sourceBreakdown[sbIdx].total / allSourceReports) * 100) : 0;
+    }
+    data.sourceBreakdown = sourceBreakdown;
 
     // Platform-wide KPI counts (using GlideAggregate for Admin/Security accuracy)
     if (roleProfile.canViewDashboard) {

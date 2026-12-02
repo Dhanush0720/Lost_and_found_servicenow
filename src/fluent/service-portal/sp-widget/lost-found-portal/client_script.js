@@ -15,6 +15,7 @@ api.controller = function ($scope, spUtil, $window) {
     c.searchQuery = '';
     c.custodyQuery = '';
     c.selectedCategory = 'all';
+    c.selectedSource = 'all';
     c.matchStatusFilter = 'suggested';
     c.claimStatusFilter = 'all';
     c.selectedMatch = null;
@@ -152,6 +153,15 @@ api.controller = function ($scope, spUtil, $window) {
         c.selectedCategory = cat;
     };
 
+    c.setSource = function (src) {
+        c.selectedSource = src;
+    };
+
+    c.viewItemsBySource = function (src, targetTab) {
+        c.selectedSource = src || 'all';
+        c.setTab(targetTab || 'found');
+    };
+
     c.getDeskHeading = function () {
         var map = {
             dashboard: 'Campus Overview',
@@ -256,6 +266,9 @@ api.controller = function ($scope, spUtil, $window) {
 
     c.filterItems = function (item) {
         if (c.selectedCategory !== 'all' && item.category_val !== c.selectedCategory) {
+            return false;
+        }
+        if (c.selectedSource !== 'all' && item.source_channel && item.source_channel !== c.selectedSource) {
             return false;
         }
         if (c.searchQuery) {

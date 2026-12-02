@@ -124,17 +124,17 @@ function findDuplicateRecord(msgId: string, senderPhone: string, messageText: st
 /**
  * Matches a campus location reference from free-text message content.
  */
-function findLocationFromText(text: string): string {
+function findLocationFromText(text: string): { sysId: string; name: string } {
     var lower = text.toLowerCase()
     var grLoc = new GlideRecord('x_2334487_lost_and_location')
     grLoc.query()
     while (grLoc.next()) {
-        var locName = (grLoc.getValue('name') || '').toLowerCase()
-        if (locName && lower.indexOf(locName) !== -1) {
-            return grLoc.getUniqueValue()
+        var locName = grLoc.getValue('name') || ''
+        if (locName && lower.indexOf(locName.toLowerCase()) !== -1) {
+            return { sysId: grLoc.getUniqueValue(), name: locName }
         }
     }
-    return ''
+    return { sysId: '', name: '' }
 }
 
 /**
@@ -149,6 +149,9 @@ function isSystemOrBotMessage(senderRaw: string, messageText: string): boolean {
 
     var lower = messageText.toLowerCase()
     if (
+        lower.indexOf('lost & found report confirmed') === 0 ||
+        lower.indexOf('report id: lost') !== -1 ||
+        lower.indexOf('report id: found') !== -1 ||
         lower.indexOf('your found report has been recorded in desk custody as') !== -1 ||
         lower.indexOf('your lost property report has been recorded as') !== -1 ||
         lower.indexOf('lost & found alert:') === 0 ||
@@ -317,9 +320,16 @@ export function handleWhatsAppInbound(request: any, response: any): void {
         }
 
         var dropDesk = (parsedDropMatch && parsedDropMatch[1]) ? parsedDropMatch[1].trim() : 'Campus Security Desk'
-        var matchedLocationId = findLocationFromText(messageText)
+        var matchedLocation = findLocationFromText(messageText)
+        var matchedLocationId = matchedLocation.sysId
+        var matchedLocationName = matchedLocation.name || dropDesk || 'Campus'
         var waIdTag = msgId ? '\n[WA_ID:' + msgId + ']' : ''
         var createdNumber = ''
+        var categoryDisplay = category.replace('_', ' ')
+        categoryDisplay = categoryDisplay.charAt(0).toUpperCase() + categoryDisplay.slice(1)
+        var replyMessage = ''
+        var replySentBySn = false
+        var portalUrl = 'https://dev502183.service-now.com/lost_found'
 
         if (isLost) {
             var grLost = new GlideRecord('x_2334487_lost_and_lost_item')
@@ -331,12 +341,20 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             grLost.setValue('state', 'open')
             grLost.insert()
             createdNumber = grLost.getValue('number') || 'LOST'
+            categoryDisplay = grLost.getDisplayValue('category') || categoryDisplay
+
+            replyMessage =
+                'Lost & Found Report Confirmed\n' +
+                'Report ID: ' + createdNumber + '\n' +
+                'Type: Lost Item\n' +
+                'Item: ' + itemTitle + '\n' +
+                'Category: ' + categoryDisplay + '\n' +
+                'Last Seen: ' + matchedLocationName + '\n' +
+                'Status: Open (AI matching active)\n\n' +
+                'Track online: ' + portalUrl
 
             if (senderPhone) {
-                sendWhatsAppReply(
-                    senderPhone,
-                    'Hello ' + senderName + ', your lost property report has been recorded as ' + createdNumber + '. Our matching engine is active and will alert you if a matching item is handed in.'
-                )
+                replySentBySn = sendWhatsAppReply(senderPhone, replyMessage)
             }
         } else {
             // Note: ProcessFoundItemOnInsert BR automatically logs custody & runs scoring
@@ -350,12 +368,21 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             grFound.setValue('state', 'stored')
             grFound.insert()
             createdNumber = grFound.getValue('number') || 'FOUND'
+            categoryDisplay = grFound.getDisplayValue('category') || categoryDisplay
+
+            replyMessage =
+                'Lost & Found Report Confirmed\n' +
+                'Report ID: ' + createdNumber + '\n' +
+                'Type: Found Item\n' +
+                'Item: ' + itemTitle + '\n' +
+                'Category: ' + categoryDisplay + '\n' +
+                'Location: ' + matchedLocationName + '\n' +
+                'Desk Custody: ' + dropDesk + '\n' +
+                'Status: Stored\n\n' +
+                'View portal: ' + portalUrl
 
             if (senderPhone) {
-                sendWhatsAppReply(
-                    senderPhone,
-                    'Hello ' + senderName + ', thank you for turning this in! Your found report has been recorded in desk custody as ' + createdNumber + '.'
-                )
+                replySentBySn = sendWhatsAppReply(senderPhone, replyMessage)
             }
         }
 
@@ -365,6 +392,12 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             duplicate: false,
             type: isLost ? 'lost' : 'found',
             record_number: createdNumber,
+            item_title: itemTitle,
+            category: categoryDisplay,
+            location: matchedLocationName,
+            storage_location: isLost ? '' : dropDesk,
+            reply_message: replyMessage,
+            reply_sent_by_sn: replySentBySn,
             message: 'Report logged successfully in ServiceNow',
         })
     } catch (ex: any) {

@@ -644,7 +644,28 @@
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+          <!-- Reporting Source / Channel Breakdown (Form vs Quick Hand-In vs WhatsApp) -->
+          <section class="lf-gl" style="padding:20px">
+            <h2 class="lf-h" style="font-size:17px;margin-bottom:4px">Reporting Channel Breakdown</h2>
+            <p class="lf-m" style="font-size:12px;margin:0 0 14px">Compare submissions by Portal Form, 3-Step Quick Hand-In, and WhatsApp</p>
+            <div ng-repeat="sb in c.data.sourceBreakdown"
+                 style="margin-bottom:14px;cursor:pointer"
+                 ng-click="c.viewItemsBySource(sb.key, 'found')">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:8px">
+                <span><b>{{sb.label}}</b> <span class="lf-m">({{sb.sharePct}}%)</span></span>
+                <span class="lf-m">{{sb.found}} found · {{sb.lost}} lost · <b style="color:#fff">{{sb.total}}</b></span>
+              </div>
+              <div class="lf-bar-track">
+                <div class="lf-bar-fill" ng-style="{'width': sb.pct + '%'}"></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <button type="button" class="lf-p sm" ng-click="c.viewItemsBySource('web_form', 'lost')">Lost via Form</button>
+              <button type="button" class="lf-p sm" ng-click="c.viewItemsBySource('whatsapp', 'found')">Found via WhatsApp</button>
+            </div>
+          </section>
+
           <!-- Category Volume -->
           <section class="lf-gl" style="padding:20px">
             <h2 class="lf-h" style="font-size:17px;margin-bottom:14px">Category Activity</h2>
@@ -707,10 +728,17 @@
         <div class="lf-gl" style="padding:18px">
           <input class="lf-i" ng-model="c.searchQuery" placeholder="Search found items by title, brand, colour or location">
           <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedCategory === 'all'}" ng-click="c.setCategory('all')">All</button>
+            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedCategory === 'all'}" ng-click="c.setCategory('all')">All Categories</button>
             <button type="button" class="lf-p sm" ng-repeat="cat in c.categories"
                     ng-class="{'on': c.selectedCategory === cat.id}"
                     ng-click="c.setCategory(cat.id)">{{cat.label}}</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+            <span class="lf-m" style="font-size:12px">Source:</span>
+            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'all'}" ng-click="c.setSource('all')">All Sources</button>
+            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'web_form'}" ng-click="c.setSource('web_form')">Web Form</button>
+            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'quick_handin'}" ng-click="c.setSource('quick_handin')">Quick Hand-In</button>
+            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'whatsapp'}" ng-click="c.setSource('whatsapp')">WhatsApp</button>
           </div>
         </div>
         <div class="lf-cards-grid">
@@ -724,7 +752,9 @@
             <p class="lf-m">{{item.category}} <span ng-if="item.brand">· {{item.brand}}</span> <span ng-if="item.colour">· {{item.colour}}</span></p>
             <p class="lf-m" style="font-size:13px" ng-if="item.description">{{item.description}}</p>
             <p class="lf-m" style="font-size:13px">{{item.found_location}} · {{item.storage_location || 'Campus Desk'}} · {{c.formatShortDate(item.found_date)}}</p>
-            <span class="lf-s me" style="margin-top:6px" ng-if="item.is_whatsapp">WhatsApp Inbound</span>
+            <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
+              <span class="lf-s" ng-class="item.is_whatsapp ? 'me' : 'hi'">{{item.source_label || 'Web Form'}}</span>
+            </div>
             <div style="margin-top:auto;padding-top:12px" ng-if="item.state_val === 'stored'">
               <button type="button" class="lf-p sm" style="width:100%" ng-click="c.openClaimModal(item)">Log Claim / Assign</button>
             </div>
@@ -736,6 +766,12 @@
       <div ng-if="c.activeTab === 'lost'" style="display:flex;flex-direction:column;gap:16px">
         <div class="lf-gl" style="padding:18px">
           <input class="lf-i" ng-model="c.searchQuery" placeholder="Search lost reports by item, brand, colour or location">
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+            <span class="lf-m" style="font-size:12px">Source:</span>
+            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'all'}" ng-click="c.setSource('all')">All Sources</button>
+            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'web_form'}" ng-click="c.setSource('web_form')">Web Form</button>
+            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'whatsapp'}" ng-click="c.setSource('whatsapp')">WhatsApp</button>
+          </div>
         </div>
         <div class="lf-gl" style="padding:16px">
           <div class="lf-table-wrap">
@@ -745,6 +781,7 @@
                   <th>Number</th>
                   <th>Item</th>
                   <th>Category</th>
+                  <th>Source</th>
                   <th>Last Seen</th>
                   <th>Reporter</th>
                   <th>State</th>
@@ -755,6 +792,7 @@
                   <td><b>{{item.number}}</b></td>
                   <td>{{item.item_title}}<br><small class="lf-m" ng-if="item.brand || item.colour">{{item.brand}} {{item.colour}}</small></td>
                   <td>{{item.category}}</td>
+                  <td><span class="lf-s" ng-class="item.is_whatsapp ? 'me' : 'hi'">{{item.source_label || 'Web Form'}}</span></td>
                   <td>{{item.last_seen_location}}<br><small class="lf-m">{{c.formatShortDate(item.last_seen_date)}}</small></td>
                   <td>{{item.reporter}}</td>
                   <td><span class="lf-s" ng-class="item.state_val === 'returned' ? 'hi' : 'me'">{{item.state}}</span></td>
