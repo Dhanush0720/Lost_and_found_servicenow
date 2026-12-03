@@ -286,20 +286,21 @@ async function checkMessages() {
         const snResponse = await postJsonUrl(config.serviceNowUrl, payload);
         console.log('ServiceNow Response:', snResponse);
 
+        const snResult = snResponse && snResponse.result ? snResponse.result : snResponse;
         if (
-          snResponse &&
-          snResponse.success &&
-          !snResponse.duplicate &&
-          !snResponse.ignored &&
-          snResponse.reply_message &&
-          !snResponse.reply_sent_by_sn
+          snResult &&
+          snResult.success &&
+          !snResult.duplicate &&
+          !snResult.ignored &&
+          snResult.reply_message &&
+          !snResult.reply_sent_by_sn
         ) {
           const replyRes = await openwaRequest('POST', `${SESSION_BASE}/messages/send-text`, {
             chatId,
-            text: snResponse.reply_message,
+            text: snResult.reply_message,
           });
           console.log(
-            `[Reply] ${snResponse.record_number || 'report'} -> ${chatId} (HTTP ${replyRes.statusCode})`,
+            `[Reply] ${snResult.record_number || 'report'} -> ${chatId} (HTTP ${replyRes.statusCode})`,
           );
         }
 
