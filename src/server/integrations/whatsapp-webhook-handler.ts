@@ -48,19 +48,23 @@ function sendWhatsAppReply(toPhone: string, messageBody: string): boolean {
             req.setEndpoint(apiUrl + '/api/messages/sendText')
             req.setHttpMethod('POST')
             req.setRequestHeader('Content-Type', 'application/json')
+            req.setRequestHeader('ngrok-skip-browser-warning', 'true')
             if (apiKey) req.setRequestHeader('api_key', apiKey)
             req.setRequestBody(JSON.stringify({ to: cleanNumber + '@c.us', content: messageBody }))
             var resp = req.execute()
-            if (resp.getStatusCode() === 404) {
+            var code = resp.getStatusCode()
+            if (code === 404) {
                 var legacyReq = new RESTMessageV2()
                 legacyReq.setEndpoint(apiUrl + '/sendText')
                 legacyReq.setHttpMethod('POST')
                 legacyReq.setRequestHeader('Content-Type', 'application/json')
+                legacyReq.setRequestHeader('ngrok-skip-browser-warning', 'true')
                 if (apiKey) legacyReq.setRequestHeader('api_key', apiKey)
                 legacyReq.setRequestBody(JSON.stringify({ to: cleanNumber + '@c.us', content: messageBody }))
-                legacyReq.execute()
+                var legacyResp = legacyReq.execute()
+                code = legacyResp.getStatusCode()
             }
-            return true
+            return code >= 200 && code < 300
         }
     } catch (e: any) {
         gs.warn('WhatsApp reply skipped: ' + e.message)
@@ -333,10 +337,10 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             bodyWithoutGreeting.indexOf('forgot') !== -1
         )
 
-        // Parse structured template fields if message came from portal WhatsApp template
-        var parsedItemMatch = messageText.match(/-\s*Item:\s*(.+)/i)
-        var parsedDropMatch = messageText.match(/-\s*Dropped at:\s*(.+)/i)
-        var parsedNoteMatch = messageText.match(/-\s*Note:\s*(.+)/i)
+        // Parse structured template fields if message came from portal WhatsApp template (supports -, •, *, or bare line)
+        var parsedItemMatch = messageText.match(/^(?:[-•*]\s*)?Item:\s*(.+)$/im)
+        var parsedDropMatch = messageText.match(/^(?:[-•*]\s*)?Dropped at:\s*(.+)$/im)
+        var parsedNoteMatch = messageText.match(/^(?:[-•*]\s*)?Note:\s*(.+)$/im)
 
         // Detect Category
         var category = 'other'

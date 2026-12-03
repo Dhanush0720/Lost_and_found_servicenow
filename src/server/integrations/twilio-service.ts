@@ -87,6 +87,7 @@ function sendViaOpenWa(toPhone: string, messageBody: string): boolean {
         request.setHttpMethod('POST')
         request.setRequestHeader('Content-Type', 'application/json')
         request.setRequestHeader('Accept', 'application/json')
+        request.setRequestHeader('ngrok-skip-browser-warning', 'true')
         if (apiKey) {
             request.setRequestHeader('api_key', apiKey)
         }
@@ -107,6 +108,7 @@ function sendViaOpenWa(toPhone: string, messageBody: string): boolean {
             legacyReq.setEndpoint(apiUrl + '/sendText')
             legacyReq.setHttpMethod('POST')
             legacyReq.setRequestHeader('Content-Type', 'application/json')
+            legacyReq.setRequestHeader('ngrok-skip-browser-warning', 'true')
             if (apiKey) legacyReq.setRequestHeader('api_key', apiKey)
             legacyReq.setRequestBody(JSON.stringify(bodyObj))
             response = legacyReq.execute()
