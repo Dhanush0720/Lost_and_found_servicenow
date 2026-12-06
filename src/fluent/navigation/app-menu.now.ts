@@ -8,6 +8,7 @@ const ALL_ROLES = [
     'x_2334487_lost_and.staff',
     'x_2334487_lost_and.security',
     'x_2334487_lost_and.student',
+    'x_2334487_lost_and.auditor',
 ]
 const OPS_ROLES = [
     'admin',
@@ -15,12 +16,14 @@ const OPS_ROLES = [
     'x_2334487_lost_and.lost_found_admin',
     'x_2334487_lost_and.staff',
     'x_2334487_lost_and.security',
+    'x_2334487_lost_and.auditor',
 ]
 const STAFF_ADMIN_ROLES = [
     'admin',
     'x_2334487_lost_and.admin',
     'x_2334487_lost_and.lost_found_admin',
     'x_2334487_lost_and.staff',
+    'x_2334487_lost_and.auditor',
 ]
 const ADMIN_ONLY_ROLES = [
     'admin',

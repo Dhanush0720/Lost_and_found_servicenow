@@ -9,6 +9,7 @@
     var hasPlatformAdmin = gs.hasRole('admin') || gs.hasRole('x_2334487_lost_and.admin') || gs.hasRole('x_2334487_lost_and.lost_found_admin');
     var hasSecurity = gs.hasRole('x_2334487_lost_and.security');
     var hasStaff = gs.hasRole('x_2334487_lost_and.staff');
+    var hasAuditor = !hasPlatformAdmin && !hasSecurity && !hasStaff && gs.hasRole('x_2334487_lost_and.auditor');
 
     var primaryRole = 'student';
     var roleLabel = 'Student';
@@ -21,6 +22,9 @@
     } else if (hasStaff) {
         primaryRole = 'staff';
         roleLabel = 'College Staff';
+    } else if (hasAuditor) {
+        primaryRole = 'auditor';
+        roleLabel = 'Auditor (Read-Only)';
     }
 
     var roleProfile = {
@@ -29,13 +33,16 @@
         isAdmin: hasPlatformAdmin,
         isSecurity: !hasPlatformAdmin && hasSecurity,
         isStaff: !hasPlatformAdmin && !hasSecurity && hasStaff,
-        isStudent: !hasPlatformAdmin && !hasSecurity && !hasStaff,
-        canViewDashboard: hasPlatformAdmin || hasSecurity,
+        isAuditor: hasAuditor,
+        isStudent: !hasPlatformAdmin && !hasSecurity && !hasStaff && !hasAuditor,
+        canViewDashboard: hasPlatformAdmin || hasSecurity || hasAuditor,
         canManageMatches: hasPlatformAdmin || hasStaff,
+        canViewMatches: hasPlatformAdmin || hasStaff || hasAuditor,
         canManageClaims: hasPlatformAdmin || hasSecurity || hasStaff,
-        canViewCustodyLogs: hasPlatformAdmin || hasSecurity || hasStaff,
-        canLogFound: true,
-        canViewAllLost: hasPlatformAdmin || hasStaff,
+        canViewClaims: hasPlatformAdmin || hasSecurity || hasStaff || hasAuditor,
+        canViewCustodyLogs: hasPlatformAdmin || hasSecurity || hasStaff || hasAuditor,
+        canLogFound: !hasAuditor,
+        canViewAllLost: hasPlatformAdmin || hasStaff || hasAuditor,
         canManageConfig: hasPlatformAdmin
     };
     data.roleProfile = roleProfile;
@@ -54,7 +61,11 @@
 
     // Handle Actions from Client with Role Enforcement
     if (input) {
-        try {
+        if (roleProfile.isAuditor) {
+            data.message = "Permission denied: Auditor role is strictly read-only.";
+            data.messageType = "error";
+        } else {
+            try {
             // 3-Click Quick Hand-In (available to all authenticated users turning in found items)
             if (input.action === 'quick_handin') {
                 var grQuick = new GlideRecord('x_2334487_lost_and_found_item');
@@ -234,6 +245,7 @@
             data.message = "Operation error: " + actionErr.message;
             data.messageType = "error";
         }
+        }
     }
 
     // Locations
@@ -404,9 +416,9 @@
         }
     }
 
-    // Match Suggestions (Role gated: Admin & Staff only)
+    // Match Suggestions (Role gated: Admin, Staff & read-only Auditor)
     data.matches = [];
-    if (roleProfile.canManageMatches) {
+    if (roleProfile.canViewMatches) {
         var grM = new GlideRecord('x_2334487_lost_and_match');
         grM.orderByDesc('confidence_score');
         grM.setLimit(50);
@@ -465,10 +477,10 @@
         }
     }
 
-    // Claims (Admin, Security, Staff see all; Students see ONLY their own claims)
+    // Claims (Admin, Security, Staff, Auditor see all; Students see ONLY their own claims)
     data.myClaims = [];
     var grC = new GlideRecord('x_2334487_lost_and_claim');
-    if (!roleProfile.canManageClaims) {
+    if (!roleProfile.canViewClaims) {
         grC.addQuery('claimant', data.userId);
     }
     grC.orderByDesc('sys_created_on');

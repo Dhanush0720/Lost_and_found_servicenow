@@ -114,9 +114,10 @@ api.controller = function ($scope, spUtil, $window, $interval) {
 
     c.canAccess = function (tab) {
         if (tab === 'dashboard') return !!rp.canViewDashboard;
-        if (tab === 'matches') return !!rp.canManageMatches;
+        if (tab === 'matches') return !!(rp.canManageMatches || rp.canViewMatches);
         if (tab === 'custody_logs') return !!rp.canViewCustodyLogs;
         if (tab === 'locations') return !rp.isStudent;
+        if (tab === 'quick_handin' || tab === 'report') return !rp.isAuditor;
         return true;
     };
 

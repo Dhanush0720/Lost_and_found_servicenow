@@ -10,11 +10,20 @@ export const roleStudent = Role({
 })
 
 /**
+ * Auditor role - read-only oversight access across Lost and Found tables and custody logs.
+ */
+export const roleAuditor = Role({
+    name: 'x_2334487_lost_and.auditor',
+    description: 'Read-only auditor role for Ramachandra College of Engineering Lost and Found - inspect records and custody logs without create, write, or delete access',
+})
+
+/**
  * Security role - campus security guards who can log found items, manage storage, and custody handover.
  */
 export const roleSecurity = Role({
     name: 'x_2334487_lost_and.security',
     description: 'Campus security personnel - log found items, inspect custody logs, and handle item storage',
+    containsRoles: [roleStudent],
 })
 
 /**
@@ -23,6 +32,7 @@ export const roleSecurity = Role({
 export const roleStaff = Role({
     name: 'x_2334487_lost_and.staff',
     description: 'College staff and desk members - manage found items, match suggestions, and claim verifications',
+    containsRoles: [roleStudent],
 })
 
 /**

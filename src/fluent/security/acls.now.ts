@@ -1,9 +1,9 @@
 import '@servicenow/sdk/global'
 import { Acl } from '@servicenow/sdk/core'
-import { roleAdmin, roleStaff, roleSecurity, roleStudent, lostFoundAdmin } from './roles.now'
+import { roleAdmin, roleStaff, roleSecurity, roleStudent, lostFoundAdmin, roleAuditor } from './roles.now'
 
 // Re-export roles for convenience
-export { roleAdmin, roleStaff, roleSecurity, roleStudent, lostFoundAdmin }
+export { roleAdmin, roleStaff, roleSecurity, roleStudent, lostFoundAdmin, roleAuditor }
 
 // ════════════════════════════════════════════════════
 // LOCATION — Everyone can read; admins and staff can manage
@@ -49,16 +49,16 @@ Acl({
 })
 
 // ════════════════════════════════════════════════════
-// LOST ITEM — Anyone signed in can create; reporters can read/edit their own
+// LOST ITEM — Students/staff/security/admin can create; auditors have read-only access
 // ════════════════════════════════════════════════════
 Acl({
     $id: Now.ID['acl_lost_item_create'],
     type: 'record',
     table: 'x_2334487_lost_and_lost_item',
     operation: 'create',
-    securityAttribute: 'user_is_authenticated',
+    roles: [roleStudent, roleStaff, roleSecurity, lostFoundAdmin, roleAdmin],
     adminOverrides: true,
-    description: 'Anyone signed in (students, staff, admin) can create Lost Items',
+    description: 'Students, staff, security, and admins can create Lost Items (auditor excluded)',
 })
 
 Acl({
@@ -66,13 +66,14 @@ Acl({
     type: 'record',
     table: 'x_2334487_lost_and_lost_item',
     operation: 'read',
-    roles: [roleAdmin, lostFoundAdmin, roleStaff],
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleAuditor, roleStudent],
     adminOverrides: true,
-    description: 'Admins and staff can read all Lost Items; reporters can read their own',
+    description: 'Admins, staff, and auditors can read all Lost Items; reporters can read their own',
     script: `
         answer = gs.hasRole('x_2334487_lost_and.admin') ||
                  gs.hasRole('x_2334487_lost_and.lost_found_admin') ||
                  gs.hasRole('x_2334487_lost_and.staff') ||
+                 gs.hasRole('x_2334487_lost_and.auditor') ||
                  current.getValue('reporter') == gs.getUserID();
     `,
 })
@@ -82,14 +83,16 @@ Acl({
     type: 'record',
     table: 'x_2334487_lost_and_lost_item',
     operation: 'write',
-    roles: [roleAdmin, lostFoundAdmin, roleStaff],
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleStudent],
     adminOverrides: true,
-    description: 'Admins and staff can edit all Lost Items; reporters can edit their own',
+    description: 'Admins and staff can edit all Lost Items; reporters can edit allowed fields on their own (auditor excluded)',
     script: `
-        answer = gs.hasRole('x_2334487_lost_and.admin') ||
+        answer = !gs.hasRole('x_2334487_lost_and.auditor') && (
+                 gs.hasRole('x_2334487_lost_and.admin') ||
                  gs.hasRole('x_2334487_lost_and.lost_found_admin') ||
                  gs.hasRole('x_2334487_lost_and.staff') ||
-                 current.getValue('reporter') == gs.getUserID();
+                 current.getValue('reporter') == gs.getUserID()
+        );
     `,
 })
 
@@ -104,16 +107,16 @@ Acl({
 })
 
 // ════════════════════════════════════════════════════
-// FOUND ITEM — Anyone signed in can create; visible only to desk/staff/security/admin
+// FOUND ITEM — Students/staff/security/admin can create; visible to desk/staff/security/admin/auditor
 // ════════════════════════════════════════════════════
 Acl({
     $id: Now.ID['acl_found_item_create'],
     type: 'record',
     table: 'x_2334487_lost_and_found_item',
     operation: 'create',
-    securityAttribute: 'user_is_authenticated',
+    roles: [roleStudent, roleStaff, roleSecurity, lostFoundAdmin, roleAdmin],
     adminOverrides: true,
-    description: 'Anyone signed in can create/log Found Items',
+    description: 'Students, staff, security, and admins can create/log Found Items (auditor excluded)',
 })
 
 Acl({
@@ -121,9 +124,9 @@ Acl({
     type: 'record',
     table: 'x_2334487_lost_and_found_item',
     operation: 'read',
-    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
     adminOverrides: true,
-    description: 'Admins, desk staff, college staff, and security can read Found Items',
+    description: 'Admins, desk staff, college staff, security, and auditors can read Found Items',
 })
 
 Acl({
@@ -147,16 +150,16 @@ Acl({
 })
 
 // ════════════════════════════════════════════════════
-// MATCH SUGGESTION — visible to desk role, staff, and admin
+// MATCH SUGGESTION — visible to desk role, staff, admin, and auditor
 // ════════════════════════════════════════════════════
 Acl({
     $id: Now.ID['acl_match_read'],
     type: 'record',
     table: 'x_2334487_lost_and_match',
     operation: 'read',
-    roles: [roleAdmin, lostFoundAdmin, roleStaff],
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleAuditor],
     adminOverrides: true,
-    description: 'Admins, desk staff, and staff can read Match Suggestions',
+    description: 'Admins, desk staff, staff, and auditors can read Match Suggestions',
 })
 
 Acl({
@@ -190,16 +193,16 @@ Acl({
 })
 
 // ════════════════════════════════════════════════════
-// CLAIM — Anyone signed in can create; claimants can read their own
+// CLAIM — Students/staff/security/admin can create; claimants/ops/auditor can read
 // ════════════════════════════════════════════════════
 Acl({
     $id: Now.ID['acl_claim_create'],
     type: 'record',
     table: 'x_2334487_lost_and_claim',
     operation: 'create',
-    securityAttribute: 'user_is_authenticated',
+    roles: [roleStudent, roleStaff, roleSecurity, lostFoundAdmin, roleAdmin],
     adminOverrides: true,
-    description: 'Anyone signed in (students, staff, security, admin) can create Claims',
+    description: 'Students, staff, security, and admins can create Claims (auditor excluded)',
 })
 
 Acl({
@@ -207,14 +210,15 @@ Acl({
     type: 'record',
     table: 'x_2334487_lost_and_claim',
     operation: 'read',
-    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor, roleStudent],
     adminOverrides: true,
-    description: 'Admins, staff, and security can read all Claims; claimants can read their own',
+    description: 'Admins, staff, security, and auditors can read all Claims; claimants can read their own',
     script: `
         answer = gs.hasRole('x_2334487_lost_and.admin') ||
                  gs.hasRole('x_2334487_lost_and.lost_found_admin') ||
                  gs.hasRole('x_2334487_lost_and.staff') ||
                  gs.hasRole('x_2334487_lost_and.security') ||
+                 gs.hasRole('x_2334487_lost_and.auditor') ||
                  current.getValue('claimant') == gs.getUserID();
     `,
 })
@@ -240,26 +244,16 @@ Acl({
 })
 
 // ════════════════════════════════════════════════════
-// CUSTODY LOG — visible to desk role, security, staff, and admin
+// CUSTODY LOG — Append-only (create + read only; write & delete denied even for admin)
 // ════════════════════════════════════════════════════
 Acl({
     $id: Now.ID['acl_custody_log_read'],
     type: 'record',
     table: 'x_2334487_lost_and_custody_log',
     operation: 'read',
-    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
     adminOverrides: true,
-    description: 'Admins, desk staff, staff, and security can read Custody Logs',
-})
-
-Acl({
-    $id: Now.ID['acl_custody_log_write'],
-    type: 'record',
-    table: 'x_2334487_lost_and_custody_log',
-    operation: 'write',
-    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
-    adminOverrides: true,
-    description: 'Admins, desk staff, staff, and security can edit Custody Logs',
+    description: 'Admins, desk staff, staff, security, and auditors can read Custody Logs',
 })
 
 Acl({
@@ -273,11 +267,169 @@ Acl({
 })
 
 Acl({
-    $id: Now.ID['acl_custody_log_delete'],
+    $id: Now.ID['acl_custody_log_deny_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_custody_log',
+    operation: 'write',
+    decisionType: 'deny',
+    securityAttribute: 'user_is_authenticated',
+    adminOverrides: false,
+    description: 'Custody Log is strictly immutable: deny write for everyone including admin',
+})
+
+Acl({
+    $id: Now.ID['acl_custody_log_deny_delete'],
     type: 'record',
     table: 'x_2334487_lost_and_custody_log',
     operation: 'delete',
+    decisionType: 'deny',
+    securityAttribute: 'user_is_authenticated',
+    adminOverrides: false,
+    description: 'Custody Log is strictly immutable: deny delete for everyone including admin',
+})
+
+// ════════════════════════════════════════════════════
+// FIELD-LEVEL WRITE ACLs — Protect system & workflow-controlled fields
+// ════════════════════════════════════════════════════
+Acl({
+    $id: Now.ID['acl_lost_item_number_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_lost_item',
+    field: 'number',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'Only admin can edit auto-generated Lost Item number',
+})
+
+Acl({
+    $id: Now.ID['acl_lost_item_reporter_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_lost_item',
+    field: 'reporter',
+    operation: 'write',
     roles: [roleAdmin, lostFoundAdmin],
     adminOverrides: true,
-    description: 'Only admins can delete Custody Logs',
+    description: 'Only admins can edit Lost Item reporter',
+})
+
+Acl({
+    $id: Now.ID['acl_lost_item_state_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_lost_item',
+    field: 'state',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff],
+    adminOverrides: true,
+    description: 'Only staff and admins can change Lost Item state (reporters cannot)',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_number_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'number',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'Only admin can edit auto-generated Found Item number',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_logged_by_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'logged_by',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin],
+    adminOverrides: true,
+    description: 'Only admins can edit Found Item logged_by',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_state_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'state',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
+    adminOverrides: true,
+    description: 'Only desk staff, security, and admins can change Found Item state',
+})
+
+Acl({
+    $id: Now.ID['acl_claim_number_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_claim',
+    field: 'number',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'Only admin can edit auto-generated Claim number',
+})
+
+Acl({
+    $id: Now.ID['acl_claim_claimant_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_claim',
+    field: 'claimant',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin],
+    adminOverrides: true,
+    description: 'Only admins can edit Claim claimant',
+})
+
+Acl({
+    $id: Now.ID['acl_claim_approver_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_claim',
+    field: 'approver',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
+    adminOverrides: true,
+    description: 'Only desk staff, security, and admins can set Claim approver',
+})
+
+Acl({
+    $id: Now.ID['acl_claim_verification_state_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_claim',
+    field: 'verification_state',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
+    adminOverrides: true,
+    description: 'Only desk staff, security, and admins can transition Claim verification_state',
+})
+
+Acl({
+    $id: Now.ID['acl_match_confidence_score_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_match',
+    field: 'confidence_score',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'Only admin/system can write Match confidence_score',
+})
+
+Acl({
+    $id: Now.ID['acl_match_band_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_match',
+    field: 'band',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'Only admin/system can write Match confidence band',
+})
+
+Acl({
+    $id: Now.ID['acl_match_status_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_match',
+    field: 'status',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff],
+    adminOverrides: true,
+    description: 'Only staff and admins can accept/reject Match status',
 })
