@@ -6,6 +6,8 @@ export const x_2334487_lost_and_found_item = Table({
     label: 'Found Item',
     isExtensible: false,
     allowWebServiceAccess: true,
+    accessibleFrom: 'public',
+    actions: { read: true, create: false, update: false, delete: false },
     autoNumber: {
         prefix: 'FOUND',
         number: 1000,

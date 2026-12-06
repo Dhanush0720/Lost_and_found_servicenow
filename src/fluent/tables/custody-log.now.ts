@@ -6,6 +6,8 @@ export const x_2334487_lost_and_custody_log = Table({
     label: 'Custody Log',
     isExtensible: false,
     allowWebServiceAccess: true,
+    accessibleFrom: 'public',
+    actions: { read: true, create: false, update: false, delete: false },
     schema: {
         found_item: ReferenceColumn({
             label: 'Found item',

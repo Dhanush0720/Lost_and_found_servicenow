@@ -6,6 +6,8 @@ export const x_2334487_lost_and_claim = Table({
     label: 'Claim',
     isExtensible: false,
     allowWebServiceAccess: true,
+    accessibleFrom: 'public',
+    actions: { read: true, create: false, update: false, delete: false },
     autoNumber: {
         prefix: 'CLM',
         number: 1000,

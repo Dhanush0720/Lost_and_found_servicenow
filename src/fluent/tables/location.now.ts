@@ -6,6 +6,8 @@ export const x_2334487_lost_and_location = Table({
     label: 'Location',
     isExtensible: false,
     allowWebServiceAccess: true,
+    accessibleFrom: 'public',
+    actions: { read: true, create: false, update: false, delete: false },
     display: 'name',
     schema: {
         name: StringColumn({

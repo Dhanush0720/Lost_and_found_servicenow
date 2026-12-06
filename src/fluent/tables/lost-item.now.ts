@@ -6,6 +6,8 @@ export const x_2334487_lost_and_lost_item = Table({
     label: 'Lost Item',
     isExtensible: false,
     allowWebServiceAccess: true,
+    accessibleFrom: 'public',
+    actions: { read: true, create: false, update: false, delete: false },
     autoNumber: {
         prefix: 'LOST',
         number: 1000,

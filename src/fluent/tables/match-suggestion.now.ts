@@ -6,6 +6,8 @@ export const x_2334487_lost_and_match = Table({
     label: 'Match Suggestion',
     isExtensible: false,
     allowWebServiceAccess: true,
+    accessibleFrom: 'public',
+    actions: { read: true, create: false, update: false, delete: false },
     schema: {
         lost_item: ReferenceColumn({
             label: 'Lost item',
