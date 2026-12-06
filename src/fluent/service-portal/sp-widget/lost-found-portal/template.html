@@ -723,6 +723,23 @@
             <div class="lf-h" style="font-size:32px;margin-top:6px">{{c.data.stats.returnedItems}}</div>
             <span class="lf-s hi" style="margin-top:8px">{{c.data.stats.recoveryRate}}% recovery rate</span>
           </div>
+          <div class="lf-gl" style="padding:18px">
+            <span class="lf-m" style="font-size:13px">Avg Time to Match</span>
+            <div class="lf-h" style="font-size:28px;margin-top:6px">{{c.data.stats.avgTimeToMatchLabel}}</div>
+            <span class="lf-m" style="font-size:12px;display:block;margin-top:8px">From logged to accepted match</span>
+          </div>
+          <div class="lf-gl" style="padding:18px">
+            <span class="lf-m" style="font-size:13px">Avg Time to Recovery</span>
+            <div class="lf-h" style="font-size:28px;margin-top:6px">{{c.data.stats.avgTimeToRecoveryLabel}}</div>
+            <span class="lf-m" style="font-size:12px;display:block;margin-top:8px">From logged to returned</span>
+          </div>
+          <div class="lf-gl" style="padding:18px">
+            <span class="lf-m" style="font-size:13px">Ageing Items (&gt;30d)</span>
+            <div class="lf-h" style="font-size:32px;margin-top:6px">{{c.data.stats.ageingItemsCount}}</div>
+            <span class="lf-s" ng-class="c.data.stats.ageingItemsCount > 0 ? 'me' : 'hi'" style="margin-top:8px">
+              {{c.data.stats.ageingItemsCount > 0 ? 'Follow-up required' : 'All within 30 days'}}
+            </span>
+          </div>
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
@@ -773,13 +790,54 @@
             </div>
             <p class="lf-m" style="font-size:13px;margin:0">
               Desk WhatsApp: <b style="color:#fff">+{{c.data.integrationStatus.deskPhone}}</b><br>
-              Deduplication: <b style="color:#B3F0E6">[WA_ID] + 10-min guard enabled</b><br>
+              Deduplication: <b style="color:#B3F0E6">wa_message_id Unique Index + 5-min follow-up</b><br>
               WhatsApp-sourced items tracked: <b style="color:#fff">{{c.data.integrationStatus.whatsappRecords}}</b>
             </p>
             <div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" class="lf-p sm on" ng-click="c.openWhatsApp('found')">Open Desk WhatsApp</button>
               <button type="button" class="lf-p sm" ng-if="c.canAccess('matches')" ng-click="c.setTab('matches')">Review
                 Matches</button>
+            </div>
+          </section>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+          <!-- Location Hot Spots -->
+          <section class="lf-gl" style="padding:20px">
+            <h2 class="lf-h" style="font-size:17px;margin-bottom:4px">Location Hot Spots</h2>
+            <p class="lf-m" style="font-size:12px;margin:0 0 14px">Highest lost &amp; found incident volume by campus location</p>
+            <div ng-repeat="hs in c.data.locationHotspots" style="margin-bottom:12px">
+              <div style="display:flex;justify-content:space-between;font-size:13px">
+                <span><b>{{hs.name}}</b> <small class="lf-m" ng-if="hs.building">({{hs.building}})</small></span>
+                <span class="lf-m">{{hs.found}} found · {{hs.lost}} lost · <b style="color:#fff">{{hs.total}}</b></span>
+              </div>
+              <div class="lf-bar-track">
+                <div class="lf-bar-fill" ng-style="{'width': hs.pct + '%'}"></div>
+              </div>
+            </div>
+            <p class="lf-m" style="font-size:13px" ng-if="c.data.locationHotspots.length === 0">No campus location data recorded yet.</p>
+          </section>
+
+          <!-- Ageing Stored Items (>30 Days) -->
+          <section class="lf-gl" style="padding:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <h2 class="lf-h" style="font-size:17px">Ageing Items (Stored &gt; 30 Days)</h2>
+              <span class="lf-s" ng-class="c.data.ageingItems.length > 0 ? 'me' : 'hi'">{{c.data.ageingItems.length}} items</span>
+            </div>
+            <p class="lf-m" style="font-size:13px" ng-if="c.data.ageingItems.length === 0">No stored found items exceed 30 days in custody.</p>
+            <div class="lf-table-wrap" ng-if="c.data.ageingItems.length > 0">
+              <table class="lf-table">
+                <thead>
+                  <tr><th>Item</th><th>Location / Desk</th><th style="text-align:right">Age</th></tr>
+                </thead>
+                <tbody>
+                  <tr ng-repeat="ag in c.data.ageingItems | limitTo:8">
+                    <td><b>{{ag.number}}</b><br><small class="lf-m">{{ag.item_title}}</small></td>
+                    <td class="lf-m">{{ag.found_location}}<br><small>{{ag.storage_location}}</small></td>
+                    <td style="text-align:right"><span class="lf-s me">{{ag.days_stored}}d</span></td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
         </div>

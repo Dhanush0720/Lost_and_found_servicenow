@@ -286,7 +286,6 @@
     data.foundItems = [];
     var grF = new GlideRecordSecure('x_2334487_lost_and_found_item');
     grF.orderByDesc('sys_created_on');
-    grF.setLimit(60);
     grF.query();
 
     var foundPhotoMap = {};
@@ -395,7 +394,6 @@
         grL.addQuery('reporter', data.userId);
     }
     grL.orderByDesc('sys_created_on');
-    grL.setLimit(60);
     grL.query();
 
     var totalOpenLost = 0;
@@ -728,22 +726,296 @@
     }
     data.sourceBreakdown = sourceBreakdown;
 
-    // Platform-wide KPI counts (using GlideAggregate for Admin/Security accuracy)
-    if (roleProfile.canViewDashboard) {
-        var gaOpenLost = new GlideAggregate('x_2334487_lost_and_lost_item');
-        gaOpenLost.addQuery('state', 'open');
-        gaOpenLost.addAggregate('COUNT');
-        gaOpenLost.query();
-        if (gaOpenLost.next()) totalOpenLost = parseInt(gaOpenLost.getAggregate('COUNT') || 0, 10);
-
-        var gaReturned = new GlideAggregate('x_2334487_lost_and_found_item');
-        gaReturned.addQuery('state', 'returned');
-        gaReturned.addAggregate('COUNT');
-        gaReturned.query();
-        if (gaReturned.next()) totalReturnedFound = parseInt(gaReturned.getAggregate('COUNT') || 0, 10);
+    // Platform-wide KPIs & Analytics using GlideAggregate (no row limits)
+    var locLookup = {};
+    for (var li = 0; li < data.locations.length; li++) {
+        locLookup[data.locations[li].sys_id] = data.locations[li];
     }
 
+    var totalMatchedFound = 0;
     var totalFoundAll = totalStoredFound + totalHandoverPending + totalReturnedFound;
+    var suggestedMatchesTotal = data.matches.filter(function(m) { return m.status === 'suggested'; }).length;
+    var highMatchesCount = data.matches.filter(function(m) { return m.status === 'suggested' && m.band === 'high'; }).length;
+    var ageingItemsCount = 0;
+    data.ageingItems = [];
+    data.locationHotspots = [];
+    var avgTimeToMatchHours = null;
+    var avgTimeToRecoveryHours = null;
+    var avgTimeToMatchLabel = 'No matches yet';
+    var avgTimeToRecoveryLabel = 'No returns yet';
+
+    function formatDurationLabel(avgHrs) {
+        if (avgHrs === null || isNaN(avgHrs)) return 'No data yet';
+        if (avgHrs < 1) return Math.max(1, Math.round(avgHrs * 60)) + ' mins';
+        if (avgHrs < 48) return avgHrs.toFixed(1) + ' hrs';
+        return (avgHrs / 24).toFixed(1) + ' days';
+    }
+
+    if (roleProfile.canViewDashboard) {
+        // 1. Found Item state totals via GlideAggregate
+        totalStoredFound = 0;
+        totalMatchedFound = 0;
+        totalHandoverPending = 0;
+        totalReturnedFound = 0;
+        totalFoundAll = 0;
+        var gaFoundStates = new GlideAggregate('x_2334487_lost_and_found_item');
+        gaFoundStates.addAggregate('COUNT', 'sys_id');
+        gaFoundStates.groupBy('state');
+        gaFoundStates.query();
+        while (gaFoundStates.next()) {
+            var stVal = String(gaFoundStates.getValue('state') || '');
+            var stCnt = parseInt(gaFoundStates.getAggregate('COUNT', 'sys_id') || 0, 10);
+            totalFoundAll += stCnt;
+            if (stVal === 'stored') totalStoredFound = stCnt;
+            else if (stVal === 'matched') totalMatchedFound = stCnt;
+            else if (stVal === 'handover_pending') totalHandoverPending = stCnt;
+            else if (stVal === 'returned') totalReturnedFound = stCnt;
+        }
+
+        // 2. Open Lost Reports via GlideAggregate
+        totalOpenLost = 0;
+        var gaOpenLost = new GlideAggregate('x_2334487_lost_and_lost_item');
+        gaOpenLost.addQuery('state', 'open');
+        gaOpenLost.addAggregate('COUNT', 'sys_id');
+        gaOpenLost.query();
+        if (gaOpenLost.next()) totalOpenLost = parseInt(gaOpenLost.getAggregate('COUNT', 'sys_id') || 0, 10);
+
+        // 3. Pending Claims via GlideAggregate
+        var gaClaims = new GlideAggregate('x_2334487_lost_and_claim');
+        gaClaims.addQuery('verification_state', 'IN', 'submitted,approved');
+        gaClaims.addAggregate('COUNT', 'sys_id');
+        gaClaims.query();
+        if (gaClaims.next()) pendingClaimsCount = parseInt(gaClaims.getAggregate('COUNT', 'sys_id') || 0, 10);
+
+        // 4. Suggested & High Matches via GlideAggregate
+        suggestedMatchesTotal = 0;
+        highMatchesCount = 0;
+        var gaMatches = new GlideAggregate('x_2334487_lost_and_match');
+        gaMatches.addQuery('status', 'suggested');
+        gaMatches.addAggregate('COUNT', 'sys_id');
+        gaMatches.groupBy('band');
+        gaMatches.query();
+        while (gaMatches.next()) {
+            var mBand = String(gaMatches.getValue('band') || '');
+            var mCnt = parseInt(gaMatches.getAggregate('COUNT', 'sys_id') || 0, 10);
+            suggestedMatchesTotal += mCnt;
+            if (mBand === 'high') highMatchesCount = mCnt;
+        }
+
+        // 5. Full-table Category Breakdown via GlideAggregate
+        var gaCatAgg = {};
+        var gaCatFound = new GlideAggregate('x_2334487_lost_and_found_item');
+        gaCatFound.addAggregate('COUNT', 'sys_id');
+        gaCatFound.groupBy('category');
+        gaCatFound.query();
+        while (gaCatFound.next()) {
+            var fcKey = String(gaCatFound.getValue('category') || 'other');
+            if (!gaCatAgg[fcKey]) gaCatAgg[fcKey] = { key: fcKey, label: gaCatFound.getDisplayValue('category') || fcKey, found: 0, lost: 0 };
+            gaCatAgg[fcKey].found = parseInt(gaCatFound.getAggregate('COUNT', 'sys_id') || 0, 10);
+        }
+        var gaCatLost = new GlideAggregate('x_2334487_lost_and_lost_item');
+        gaCatLost.addAggregate('COUNT', 'sys_id');
+        gaCatLost.groupBy('category');
+        gaCatLost.query();
+        while (gaCatLost.next()) {
+            var lcKey = String(gaCatLost.getValue('category') || 'other');
+            if (!gaCatAgg[lcKey]) gaCatAgg[lcKey] = { key: lcKey, label: gaCatLost.getDisplayValue('category') || lcKey, found: 0, lost: 0 };
+            gaCatAgg[lcKey].lost = parseInt(gaCatLost.getAggregate('COUNT', 'sys_id') || 0, 10);
+        }
+        var aggCatArr = [];
+        var maxAggCat = 1;
+        for (var cKey in gaCatAgg) {
+            if (Object.prototype.hasOwnProperty.call(gaCatAgg, cKey)) {
+                var cEnt = gaCatAgg[cKey];
+                cEnt.total = cEnt.found + cEnt.lost;
+                if (cEnt.total > maxAggCat) maxAggCat = cEnt.total;
+                aggCatArr.push(cEnt);
+            }
+        }
+        aggCatArr.sort(function(a, b) { return b.total - a.total; });
+        for (var aci = 0; aci < aggCatArr.length; aci++) {
+            aggCatArr[aci].pct = Math.round((aggCatArr[aci].total / maxAggCat) * 100);
+        }
+        data.categoryBreakdown = aggCatArr;
+
+        // 6. Full-table Reporting Channel counts via GlideAggregate
+        function countChannel(tblName, encodedQuery) {
+            var gaCh = new GlideAggregate(tblName);
+            if (encodedQuery) gaCh.addEncodedQuery(encodedQuery);
+            gaCh.addAggregate('COUNT', 'sys_id');
+            gaCh.query();
+            return gaCh.next() ? parseInt(gaCh.getAggregate('COUNT', 'sys_id') || 0, 10) : 0;
+        }
+        var totalLostAll = countChannel('x_2334487_lost_and_lost_item', '');
+        var waFoundTotal = countChannel('x_2334487_lost_and_found_item', 'wa_message_idISNOTEMPTY^ORdescriptionCONTAINSReceived via WhatsApp');
+        var waLostTotal = countChannel('x_2334487_lost_and_lost_item', 'wa_message_idISNOTEMPTY^ORdescriptionCONTAINSReported via WhatsApp');
+        var qhFoundTotal = countChannel('x_2334487_lost_and_found_item', 'descriptionCONTAINS3-Click Quick Hand-In');
+        var webFoundTotal = Math.max(0, totalFoundAll - waFoundTotal - qhFoundTotal);
+        var webLostTotal = Math.max(0, totalLostAll - waLostTotal);
+        whatsappInboundCount = waFoundTotal + waLostTotal;
+
+        var aggSourceArr = [
+            { key: 'web_form', label: 'Detailed Web Form', found: webFoundTotal, lost: webLostTotal, total: webFoundTotal + webLostTotal },
+            { key: 'quick_handin', label: 'Quick Hand-In (3-Step)', found: qhFoundTotal, lost: 0, total: qhFoundTotal },
+            { key: 'whatsapp', label: 'WhatsApp Message', found: waFoundTotal, lost: waLostTotal, total: waFoundTotal + waLostTotal }
+        ];
+        var maxAggSrc = 1;
+        var sumAggSrc = 0;
+        for (var asi = 0; asi < aggSourceArr.length; asi++) {
+            sumAggSrc += aggSourceArr[asi].total;
+            if (aggSourceArr[asi].total > maxAggSrc) maxAggSrc = aggSourceArr[asi].total;
+        }
+        for (var asj = 0; asj < aggSourceArr.length; asj++) {
+            aggSourceArr[asj].pct = Math.round((aggSourceArr[asj].total / maxAggSrc) * 100);
+            aggSourceArr[asj].sharePct = sumAggSrc > 0 ? Math.round((aggSourceArr[asj].total / sumAggSrc) * 100) : 0;
+        }
+        data.sourceBreakdown = aggSourceArr;
+
+        // 7. Location Hot Spots via GlideAggregate
+        var spotMap = {};
+        var gaLocF = new GlideAggregate('x_2334487_lost_and_found_item');
+        gaLocF.addNotNullQuery('found_location');
+        gaLocF.addAggregate('COUNT', 'sys_id');
+        gaLocF.groupBy('found_location');
+        gaLocF.query();
+        while (gaLocF.next()) {
+            var fLocId = String(gaLocF.getValue('found_location') || '');
+            var fLocInfo = locLookup[fLocId] || { name: gaLocF.getDisplayValue('found_location') || 'Campus', building: '' };
+            if (!spotMap[fLocId]) spotMap[fLocId] = { sys_id: fLocId, name: fLocInfo.name, building: fLocInfo.building, found: 0, lost: 0 };
+            spotMap[fLocId].found = parseInt(gaLocF.getAggregate('COUNT', 'sys_id') || 0, 10);
+        }
+        var gaLocL = new GlideAggregate('x_2334487_lost_and_lost_item');
+        gaLocL.addNotNullQuery('last_seen_location');
+        gaLocL.addAggregate('COUNT', 'sys_id');
+        gaLocL.groupBy('last_seen_location');
+        gaLocL.query();
+        while (gaLocL.next()) {
+            var lLocId = String(gaLocL.getValue('last_seen_location') || '');
+            var lLocInfo = locLookup[lLocId] || { name: gaLocL.getDisplayValue('last_seen_location') || 'Campus', building: '' };
+            if (!spotMap[lLocId]) spotMap[lLocId] = { sys_id: lLocId, name: lLocInfo.name, building: lLocInfo.building, found: 0, lost: 0 };
+            spotMap[lLocId].lost = parseInt(gaLocL.getAggregate('COUNT', 'sys_id') || 0, 10);
+        }
+        var hotspots = [];
+        var maxSpot = 1;
+        for (var sKey in spotMap) {
+            if (Object.prototype.hasOwnProperty.call(spotMap, sKey)) {
+                var sp = spotMap[sKey];
+                sp.total = sp.found + sp.lost;
+                if (sp.total > maxSpot) maxSpot = sp.total;
+                hotspots.push(sp);
+            }
+        }
+        hotspots.sort(function(a, b) { return b.total - a.total; });
+        hotspots = hotspots.slice(0, 6);
+        for (var hsi = 0; hsi < hotspots.length; hsi++) {
+            hotspots[hsi].pct = Math.round((hotspots[hsi].total / maxSpot) * 100);
+        }
+        data.locationHotspots = hotspots;
+
+        // 8. Time to Match & Time to Recovery metrics (computed from matched_on / returned_on timestamps)
+        var matchDiffSum = 0;
+        var matchDiffCnt = 0;
+        var grMTime = new GlideRecordSecure('x_2334487_lost_and_found_item');
+        grMTime.addNotNullQuery('matched_on');
+        grMTime.query();
+        while (grMTime.next()) {
+            var startM = grMTime.getValue('found_date') || grMTime.getValue('sys_created_on');
+            var endM = grMTime.getValue('matched_on');
+            if (startM && endM) {
+                var dMsM = Math.max(0, new GlideDateTime(endM).getNumericValue() - new GlideDateTime(startM).getNumericValue());
+                matchDiffSum += dMsM / (1000 * 60 * 60);
+                matchDiffCnt++;
+            }
+        }
+        if (matchDiffCnt > 0) {
+            avgTimeToMatchHours = matchDiffSum / matchDiffCnt;
+            avgTimeToMatchLabel = formatDurationLabel(avgTimeToMatchHours);
+        }
+
+        var retDiffSum = 0;
+        var retDiffCnt = 0;
+        var grRTime = new GlideRecordSecure('x_2334487_lost_and_found_item');
+        grRTime.addNotNullQuery('returned_on');
+        grRTime.query();
+        while (grRTime.next()) {
+            var startR = grRTime.getValue('found_date') || grRTime.getValue('sys_created_on');
+            var endR = grRTime.getValue('returned_on');
+            if (startR && endR) {
+                var dMsR = Math.max(0, new GlideDateTime(endR).getNumericValue() - new GlideDateTime(startR).getNumericValue());
+                retDiffSum += dMsR / (1000 * 60 * 60);
+                retDiffCnt++;
+            }
+        }
+        if (retDiffCnt > 0) {
+            avgTimeToRecoveryHours = retDiffSum / retDiffCnt;
+            avgTimeToRecoveryLabel = formatDurationLabel(avgTimeToRecoveryHours);
+        }
+
+        // 9. Ageing Items (Found items stored > 30 days)
+        var cutoff30Gdt = new GlideDateTime();
+        cutoff30Gdt.addDaysUTC(-30);
+        var cutoff30Str = cutoff30Gdt.getValue();
+
+        var gaAgeingDated = new GlideAggregate('x_2334487_lost_and_found_item');
+        gaAgeingDated.addQuery('state', 'stored');
+        gaAgeingDated.addNotNullQuery('found_date');
+        gaAgeingDated.addQuery('found_date', '<', cutoff30Str);
+        gaAgeingDated.addAggregate('COUNT', 'sys_id');
+        gaAgeingDated.query();
+        var ageingDatedCnt = gaAgeingDated.next() ? parseInt(gaAgeingDated.getAggregate('COUNT', 'sys_id') || 0, 10) : 0;
+
+        var gaAgeingUndated = new GlideAggregate('x_2334487_lost_and_found_item');
+        gaAgeingUndated.addQuery('state', 'stored');
+        gaAgeingUndated.addNullQuery('found_date');
+        gaAgeingUndated.addQuery('sys_created_on', '<', cutoff30Str);
+        gaAgeingUndated.addAggregate('COUNT', 'sys_id');
+        gaAgeingUndated.query();
+        var ageingUndatedCnt = gaAgeingUndated.next() ? parseInt(gaAgeingUndated.getAggregate('COUNT', 'sys_id') || 0, 10) : 0;
+
+        ageingItemsCount = ageingDatedCnt + ageingUndatedCnt;
+
+        var nowMs = new GlideDateTime().getNumericValue();
+        function pushAgeingRow(grRow) {
+            var refDateStr = grRow.getValue('found_date') || grRow.getValue('sys_created_on');
+            var daysStored = 30;
+            if (refDateStr) {
+                daysStored = Math.max(30, Math.floor((nowMs - new GlideDateTime(refDateStr).getNumericValue()) / (1000 * 60 * 60 * 24)));
+            }
+            data.ageingItems.push({
+                sys_id: grRow.getUniqueValue(),
+                number: grRow.getValue('number') || '',
+                item_title: grRow.getValue('item_title') || '',
+                category: grRow.getDisplayValue('category') || '',
+                found_location: grRow.getDisplayValue('found_location') || 'Campus',
+                storage_location: grRow.getValue('storage_location') || 'Campus Desk',
+                stored_since: grRow.getDisplayValue('found_date') || grRow.getDisplayValue('sys_created_on') || '',
+                days_stored: daysStored
+            });
+        }
+
+        var grAgeingDated = new GlideRecordSecure('x_2334487_lost_and_found_item');
+        grAgeingDated.addQuery('state', 'stored');
+        grAgeingDated.addNotNullQuery('found_date');
+        grAgeingDated.addQuery('found_date', '<', cutoff30Str);
+        grAgeingDated.orderBy('found_date');
+        grAgeingDated.query();
+        while (grAgeingDated.next()) {
+            pushAgeingRow(grAgeingDated);
+        }
+
+        var grAgeingUndated = new GlideRecordSecure('x_2334487_lost_and_found_item');
+        grAgeingUndated.addQuery('state', 'stored');
+        grAgeingUndated.addNullQuery('found_date');
+        grAgeingUndated.addQuery('sys_created_on', '<', cutoff30Str);
+        grAgeingUndated.orderBy('sys_created_on');
+        grAgeingUndated.query();
+        while (grAgeingUndated.next()) {
+            pushAgeingRow(grAgeingUndated);
+        }
+
+        data.ageingItems.sort(function(a, b) { return b.days_stored - a.days_stored; });
+    }
+
     var recoveryRate = totalFoundAll > 0 ? Math.round((totalReturnedFound / totalFoundAll) * 100) : 0;
 
     data.integrationStatus = {
@@ -755,19 +1027,21 @@
         whatsappRecords: whatsappInboundCount
     };
 
-    var highMatchesCount = data.matches.filter(function(m) {
-        return m.status === 'suggested' && m.band === 'high';
-    }).length;
-
     data.stats = {
         storedFound: totalStoredFound,
+        matchedFound: totalMatchedFound,
         handoverPending: totalHandoverPending,
         returnedItems: totalReturnedFound,
         recoveryRate: recoveryRate,
         openLost: totalOpenLost,
-        matches: data.matches.filter(function(m) { return m.status === 'suggested'; }).length,
+        matches: suggestedMatchesTotal,
         highMatches: highMatchesCount,
         claims: data.myClaims.length,
-        pendingClaims: pendingClaimsCount
+        pendingClaims: pendingClaimsCount,
+        ageingItemsCount: ageingItemsCount,
+        avgTimeToMatchHours: avgTimeToMatchHours,
+        avgTimeToMatchLabel: avgTimeToMatchLabel,
+        avgTimeToRecoveryHours: avgTimeToRecoveryHours,
+        avgTimeToRecoveryLabel: avgTimeToRecoveryLabel
     };
 })();
