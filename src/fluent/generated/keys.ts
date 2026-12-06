@@ -211,6 +211,26 @@ declare global {
                         table: 'sys_security_acl'
                         id: 'fe8b7afba3b6454383fceb3c8fa9471b'
                     }
+                    act_claim_create_handover_task: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: 'de6eb9ef8aaf471da613d86e3ce0521b'
+                    }
+                    act_claim_notify_owner: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '008b0cc1919b45babd43c38da76aa541'
+                    }
+                    act_email_ageing_alert: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '3a7098186c0d406a88fac15c40bb1554'
+                    }
+                    act_log_ageing_alert: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '9862840c58394a3d9ec58d19063c2d37'
+                    }
+                    act_lookup_ageing_items: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '39ca951dbca5495e91cbec4a687c94ab'
+                    }
                     bom_json: {
                         table: 'sys_module'
                         id: '7eb2e020d95f4198b2c9459c17d63a64'
@@ -323,6 +343,18 @@ declare global {
                         table: 'x_2334487_lost_and_lost_item'
                         id: 'f3ac20d3e25041bbad26656a13e427ee'
                     }
+                    flow_claim_approved: {
+                        table: 'sys_hub_flow'
+                        id: '241eeab26dad4ea8bbd7babac5e6974c'
+                    }
+                    flow_daily_ageing_alert: {
+                        table: 'sys_hub_flow'
+                        id: 'dff261f0be1c4b778728ff4f46f5ec15'
+                    }
+                    if_has_ageing_items: {
+                        table: 'sys_hub_flow_logic_instance_v2'
+                        id: '8b7aa71fc03246cb8958fdb9be2200f6'
+                    }
                     inst_lost_found_main: {
                         table: 'sp_instance'
                         id: '49ceb520bcb04df78a66e0c0116d39b5'
@@ -406,6 +438,10 @@ declare global {
                     module_portal: {
                         table: 'sys_app_module'
                         id: '2a0054483db1409e841b85c7a449ce08'
+                    }
+                    notif_claim_approved: {
+                        table: 'sysevent_email_action'
+                        id: 'abab75ca06d84c55b5d9f5f3d06c723b'
                     }
                     notif_high_match: {
                         table: 'sysevent_email_action'
@@ -526,6 +562,14 @@ declare global {
                     'src_server_integrations_whatsapp-webhook-handler_ts': {
                         table: 'sys_module'
                         id: 'a466097a8cd34872b6108687e95caf0f'
+                    }
+                    trig_claim_approved: {
+                        table: 'sys_hub_trigger_instance_v2'
+                        id: 'f94ea369789648ef9a055520575ea798'
+                    }
+                    trig_daily_ageing: {
+                        table: 'sys_hub_trigger_instance_v2'
+                        id: 'b06704ad2b914c5eb2dceb6a671ef712'
                     }
                     whatsapp_inbound_api: {
                         table: 'sys_ws_definition'

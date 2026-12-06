@@ -52,20 +52,7 @@ export function onClaimStateChange(current: any, previous: any): void {
             logReleased.setValue('notes', 'Released for handover - Claim ' + current.getValue('number'))
             logReleased.insert()
         }
-
-        // Create a handover task (guarded so cross-scope task permissions never break claim update)
-        try {
-            var task = new GlideRecord('task')
-            task.initialize()
-            task.setValue('short_description', 'Handover: ' + current.getValue('number'))
-            task.setValue('description', 'Hand over the found item to the claimant. Claim: ' + current.getValue('number'))
-            if (current.getValue('approver')) {
-                task.setValue('assigned_to', current.getValue('approver'))
-            }
-            task.insert()
-        } catch (taskErr: any) {
-            gs.warn('Optional handover task creation skipped: ' + taskErr.message)
-        }
+        // Note: handover task creation and owner email notification are handled by Flow Designer (ClaimApprovedFlow)
     }
 
     if (newState === 'completed') {

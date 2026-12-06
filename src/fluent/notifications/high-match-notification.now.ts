@@ -38,3 +38,21 @@ EmailNotification({
         messageHtml: '<p>Desk staff have confirmed a match for your lost item report <b>${lost_item.number}</b>.</p><p>Sign in to the <b>Lost &amp; Found Portal</b> (&ldquo;My matches&rdquo;) to inspect the item photo and submit your ownership claim. Storage desk location will be shared once your claim is approved.</p>',
     },
 })
+
+export const notifClaimApproved = EmailNotification({
+    $id: Now.ID['notif_claim_approved'],
+    table: 'x_2334487_lost_and_claim',
+    name: 'Claim Approved — Ready for Pickup',
+    description: 'Notify the claimant when a claim is approved via Flow Designer',
+    active: true,
+    triggerConditions: {
+        generationType: 'triggered',
+    },
+    recipientDetails: {
+        recipientFields: ['claimant', 'lost_item.reporter'],
+    },
+    emailContent: {
+        subject: 'Lost and Found: Claim ${number} approved — ready for pickup',
+        messageHtml: '<p>Your ownership claim <b>${number}</b> has been approved.</p><p>Please visit <b>${found_item.storage_location}</b> with your college ID card to collect your item.</p>',
+    },
+})
