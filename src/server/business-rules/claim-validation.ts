@@ -121,7 +121,7 @@ export function validateClaimBeforeSave(current: GlideRecord, previous: GlideRec
         }
     }
 
-    var claimantId = String(current.getValue('claimant') || userId)
+    var claimantId = String(current.getValue('claimant') || (current.isNewRecord() ? userId : ''))
     var currentState = String(current.getValue('verification_state') || 'submitted')
 
     // Single active (submitted or approved) claim per found_item across ALL users
