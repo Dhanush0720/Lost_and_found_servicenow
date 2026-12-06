@@ -6,7 +6,7 @@ import { Role } from '@servicenow/sdk/core'
  */
 export const roleStudent = Role({
     name: 'x_2334487_lost_and.student',
-    description: 'Student role for Ramachandra College of Engineering - report lost items and submit claims',
+    description: 'Student role for the college - report lost items and submit claims',
 })
 
 /**
@@ -14,7 +14,7 @@ export const roleStudent = Role({
  */
 export const roleAuditor = Role({
     name: 'x_2334487_lost_and.auditor',
-    description: 'Read-only auditor role for Ramachandra College of Engineering Lost and Found - inspect records and custody logs without create, write, or delete access',
+    description: 'Read-only auditor role for Lost and Found - inspect records and custody logs without create, write, or delete access',
 })
 
 /**

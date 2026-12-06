@@ -42,7 +42,7 @@
     <header class="lf-mobile-only" ng-if="c.activeTab !== 'report' && c.activeTab !== 'quick_handin'"
       style="padding:8px 8px 0">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <p class="lf-m" style="margin:0;font-size:13px">Ramachandra College · Signed in as
+        <p class="lf-m" style="margin:0;font-size:13px">Signed in as
           {{c.data.roleProfile.primaryRole}}</p>
         <button type="button" class="lf-p sm" ng-click="c.refreshPortal(false)" ng-disabled="c.isRefreshing"
           style="min-height:30px;padding:0 12px;font-size:12px">
@@ -566,8 +566,7 @@
     <!-- Left Glass Sidebar matching Desk Screen verbatim -->
     <nav class="lf-gl lf-sidebar" aria-label="Lost and Found">
       <div>
-        <p class="lf-h" style="font-size:17px;padding:0 12px 4px">Lost and Found</p>
-        <p class="lf-m" style="font-size:13px;margin:0;padding:0 12px 12px">Ramachandra College of Engineering</p>
+        <p class="lf-h" style="font-size:17px;padding:0 12px 12px">Lost and Found</p>
         <div style="padding:0 12px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span class="lf-s">{{c.data.roleProfile.roleLabel}}</span>
           <span class="lf-m" style="font-size:13px">{{c.data.userName}}</span>
@@ -647,17 +646,19 @@
       <!-- ==================== MATCH SUGGESTIONS SPLIT WORKBENCH ==================== -->
       <div class="lf-split-desk" ng-if="c.activeTab === 'matches'">
         <div class="lf-gl lf-queue">
+          <div class="lf-queue-head" ng-if="c.getFilteredMatches().length">
+            <span>{{c.getFilteredMatches().length}} suggestions</span><span>Score</span>
+          </div>
           <div ng-if="c.getFilteredMatches().length === 0" style="padding:20px">
             <p class="lf-m" style="font-size:14px">No match suggestions in this filter.</p>
           </div>
           <a class="lf-q" href="javascript:void(0)" ng-repeat="m in c.getFilteredMatches()"
             ng-class="{'on': c.selectedMatch && c.selectedMatch.sys_id === m.sys_id}" ng-click="c.selectMatch(m)">
-            <span>
-              {{m.lost_title_clean}}
-              <br>
-              <small class="lf-m">{{m.lost_number || 'LOST'}} · {{m.found_number || 'FOUND'}}</small>
+            <span class="lf-q-main">
+              <span class="lf-q-title">{{m.lost_title_clean}}</span>
+              <span class="lf-q-ref">{{m.lost_number || 'LOST'}} → {{m.found_number || 'FOUND'}}</span>
             </span>
-            <span class="lf-s" ng-class="m.confidence_score >= 70 ? 'hi' : 'me'">{{m.confidence_score}}</span>
+            <span class="lf-q-score" ng-class="{'hi': m.confidence_score >= 70}" title="Match score out of 100">{{m.confidence_score}}</span>
           </a>
         </div>
 
@@ -669,7 +670,7 @@
                 {{c.selectedMatch.lost_number || 'Lost item'}} matched with {{c.selectedMatch.found_number || 'Found
                 Item'}}
               </p>
-              <h2 class="lf-h" style="font-size:24px">{{c.selectedMatch.lost_title_clean}}</h2>
+              <h2 class="lf-h lf-cap" style="font-size:24px">{{c.selectedMatch.lost_title_clean}}</h2>
               <p class="lf-m" style="font-size:13px;margin:4px 0 0" ng-if="c.selectedMatch.found_title_clean">
                 Found record: {{c.selectedMatch.found_title_clean}}
               </p>

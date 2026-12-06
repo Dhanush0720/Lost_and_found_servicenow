@@ -56,7 +56,7 @@ export function sendAsyncClaimWhatsAppNotification(current: GlideRecord, previou
         } else if (newState === 'completed') {
             sendWhatsAppMessage(
                 phone,
-                'Lost & Found Update: Handover complete for Claim ' + claimNum + '. Thank you for using Ramachandra Campus Lost & Found!'
+                'Lost & Found Update: Handover complete for Claim ' + claimNum + '. Thank you for using Campus Lost & Found.'
             )
         } else if (newState === 'rejected') {
             sendWhatsAppMessage(

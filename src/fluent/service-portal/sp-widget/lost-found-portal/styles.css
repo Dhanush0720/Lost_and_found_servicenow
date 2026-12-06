@@ -195,7 +195,6 @@ section.page > .container-fluid,
   background: var(--raised);
   color: var(--ink);
   font-weight: 500;
-  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .lf-sidebar-sep {
@@ -253,10 +252,46 @@ section.page > .container-fluid,
 
 /* Match queue (desk) */
 .lf-queue {
-  width: 320px;
+  width: 340px;
   flex-shrink: 0;
   overflow-y: auto;
   max-height: calc(100vh - 160px);
+  padding: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(31, 27, 22, 0.18) transparent;
+  scrollbar-gutter: stable;
+}
+
+.lf-queue::-webkit-scrollbar {
+  width: 8px;
+}
+
+.lf-queue::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 12px 0;
+}
+
+.lf-queue::-webkit-scrollbar-thumb {
+  background: rgba(31, 27, 22, 0.14);
+  border-radius: 4px;
+  border: 2px solid var(--card);
+}
+
+.lf-queue::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 27, 22, 0.28);
+}
+
+.lf-queue::-webkit-scrollbar-button {
+  display: none;
+  height: 0;
+}
+
+.lf-queue-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 12px 8px;
+  font-size: 12px;
+  color: var(--ink-3);
 }
 
 .lf-q {
@@ -264,8 +299,8 @@ section.page > .container-fluid,
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
+  padding: 10px 12px;
+  border-radius: 8px;
   font-size: 14px;
   color: var(--ink);
   text-decoration: none;
@@ -273,13 +308,58 @@ section.page > .container-fluid,
   transition: background-color 150ms var(--ease);
 }
 
-.lf-q:hover {
+.lf-q + .lf-q {
+  margin-top: 2px;
+}
+
+.lf-q:hover,
+.lf-q:focus {
   background: var(--bg);
+  color: var(--ink);
+  text-decoration: none;
 }
 
 .lf-q.on {
   background: var(--raised);
-  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.lf-q-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lf-q-title {
+  display: block;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lf-cap::first-letter,
+.lf-q-title::first-letter {
+  text-transform: uppercase;
+}
+
+.lf-q-ref {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.lf-q-score {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-q-score.hi {
+  color: var(--ink);
+  font-weight: 500;
 }
 
 /* Tables */

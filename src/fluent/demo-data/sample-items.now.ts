@@ -487,7 +487,7 @@ Record({
         item_title: 'RCE Student Bus Pass & ID Card',
         category: 'id_card',
         colour: 'White',
-        description: 'Ramachandra College white ID card and Route 7 bus pass in transparent sleeve.',
+        description: 'College white ID card and Route 7 bus pass in transparent sleeve.',
         last_seen_location: locMainGate,
         last_seen_date: '2026-12-05 08:50:00',
         state: 'open',
