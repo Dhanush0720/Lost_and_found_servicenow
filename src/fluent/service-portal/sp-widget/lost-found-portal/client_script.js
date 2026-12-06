@@ -205,12 +205,12 @@ api.controller = function ($scope, spUtil, $window, $interval) {
 
     c.getDeskHeading = function () {
         var map = {
-            dashboard: 'Campus Overview',
-            lost: 'Lost Items',
-            found: 'Found Items',
-            matches: 'Match Suggestions',
+            dashboard: 'Desk overview',
+            lost: 'Lost reports',
+            found: 'Found items',
+            matches: 'Match suggestions',
             claims: 'Claims',
-            custody_logs: 'Custody Log',
+            custody_logs: 'Custody log',
             locations: 'Locations',
             quick_handin: 'Hand in a found item',
             report: c.reportMode === 'found' ? 'Log a found item' : 'Report a lost item'

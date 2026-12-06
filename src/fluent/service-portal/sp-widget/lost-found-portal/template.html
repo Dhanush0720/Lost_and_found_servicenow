@@ -1,8 +1,4 @@
 <div class="lf-d">
-  <!-- Ambient Background Orbs matching Design Tokens -->
-  <div class="lf-o lf-o-teal"></div>
-  <div class="lf-o lf-o-indigo"></div>
-  <div class="lf-o lf-o-amber"></div>
 
   <!-- Hidden File Input for Quick Photo Upload -->
   <input id="lfQuickPhotoInput" type="file" accept="image/*" style="display:none"
@@ -32,7 +28,7 @@
           ng-click="c.openReportMode('lost')">Report item</a>
         <a class="lf-a" ng-if="c.data.roleProfile.canViewClaims" href="?id=lf_desk">Desk console</a>
       </div>
-      <div style="display:flex;align-items:center;gap:10px">
+      <div style="display:flex;align-items:center;gap:12px">
         <span class="lf-m" style="font-size:13px">Signed in as {{c.data.roleProfile.primaryRole}} ·
           {{c.data.userName}}</span>
         <button type="button" class="lf-p sm" ng-click="c.refreshPortal(false)" ng-disabled="c.isRefreshing"
@@ -44,12 +40,12 @@
 
     <!-- Mobile Home Header -->
     <header class="lf-mobile-only" ng-if="c.activeTab !== 'report' && c.activeTab !== 'quick_handin'"
-      style="padding:8px 6px 0">
+      style="padding:8px 8px 0">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <p class="lf-m" style="margin:0;font-size:13px">Ramachandra College · Signed in as
           {{c.data.roleProfile.primaryRole}}</p>
         <button type="button" class="lf-p sm" ng-click="c.refreshPortal(false)" ng-disabled="c.isRefreshing"
-          style="min-height:30px;padding:0 10px;font-size:12px">
+          style="min-height:30px;padding:0 12px;font-size:12px">
           {{c.isRefreshing ? '...' : 'Refresh'}}
         </button>
       </div>
@@ -73,7 +69,7 @@
     <!-- Feedback Banner -->
     <div class="lf-toast" ng-if="c.data.message" ng-class="c.data.messageType === 'error' ? 'err' : 'ok'">
       <span>{{c.data.message}}</span>
-      <button type="button" class="lf-p sm" style="min-height:30px;padding:0 10px"
+      <button type="button" class="lf-p sm" style="min-height:30px;padding:0 12px"
         ng-click="c.data.message = null">Dismiss</button>
     </div>
 
@@ -83,31 +79,31 @@
       <div class="lf-hero-grid">
         <div class="lf-gl" style="padding:28px">
           <div class="lf-desktop-only">
-            <h1 class="lf-h" style="font-size:36px">Lost something on campus?</h1>
-            <p class="lf-m" style="font-size:16px;margin:8px 0 22px;max-width:520px">
-              File a lost report in a minute or hand in a found item. Confirmed desk matches appear privately in My
-              matches.
+            <h1 class="lf-h" style="font-size:36px;line-height:1.15">Lost something on campus?</h1>
+            <p class="lf-m" style="font-size:17px;margin:12px 0 24px;max-width:560px">
+              Report it in a minute. The Lost and Found desk checks every item handed in against your report, and
+              confirmed matches appear privately in My matches.
             </p>
           </div>
           <label for="lfHeroSearch" style="position:absolute;left:-9999px">Search my matches</label>
           <input id="lfHeroSearch" class="lf-i" ng-model="c.searchQuery"
             placeholder="Search your matches by item, brand or colour" style="min-height:52px">
-          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-            <button type="button" class="lf-p" ng-class="{'on': c.selectedCategory === 'all'}"
+          <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+            <button type="button" class="lf-p lf-chip" ng-class="{'on': c.selectedCategory === 'all'}"
               ng-click="c.setCategory('all')">All</button>
-            <button type="button" class="lf-p" ng-repeat="cat in c.categories"
+            <button type="button" class="lf-p lf-chip" ng-repeat="cat in c.categories"
               ng-class="{'on': c.selectedCategory === cat.id}" ng-click="c.setCategory(cat.id)">{{cat.label}}</button>
           </div>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:12px">
           <button type="button" class="lf-p on" ng-click="c.openReportMode('lost')"
-            style="flex:1;min-height:68px;font-size:18px;flex-direction:column;gap:4px;border-radius:16px;padding:14px 18px">
+            style="flex:1;min-height:72px;font-size:18px;flex-direction:column;gap:4px;border-radius:14px;padding:16px 20px">
             I lost something
             <small style="font-weight:500;font-size:13px">Report it in about a minute</small>
           </button>
           <button type="button" class="lf-p" ng-click="c.setTab('quick_handin')"
-            style="flex:1;min-height:68px;font-size:18px;flex-direction:column;gap:4px;border-radius:16px;padding:14px 18px">
+            style="flex:1;min-height:72px;font-size:18px;flex-direction:column;gap:4px;border-radius:14px;padding:16px 20px">
             I found something
             <small class="lf-m" style="font-weight:500;font-size:13px">Hand it in using 3 quick steps</small>
           </button>
@@ -117,13 +113,14 @@
       <!-- Lower Row: Your report + Recently handed in -->
       <div class="lf-home-lower">
         <!-- Your report live 4-step tracker -->
-        <section class="lf-gl" style="padding:22px">
-          <h2 class="lf-h" style="font-size:18px">Your report</h2>
+        <section class="lf-tagcard" aria-label="Your report">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+            <h2 class="lf-h" style="font-size:18px">Your report</h2>
+            <span class="lf-no" ng-if="c.data.latestStudentReport">{{c.data.latestStudentReport.number}}</span>
+          </div>
           <div ng-if="c.data.latestStudentReport">
-            <p class="lf-m" style="font-size:14px;margin:4px 0 18px">
-              {{c.data.latestStudentReport.number}} · {{c.data.latestStudentReport.item_title}}
-            </p>
-            <div style="display:flex;flex-direction:column;gap:14px">
+            <p style="font-size:20px;font-weight:500;margin:12px 0 20px">{{c.data.latestStudentReport.item_title}}</p>
+            <div style="display:flex;flex-direction:column;gap:16px">
               <span class="lf-st dn"><b></b>Reported</span>
               <span class="lf-st"
                 ng-class="{'dn': c.data.latestStudentReport.step2_done, 'cu': c.data.latestStudentReport.step2_curr}">
@@ -140,7 +137,7 @@
                 <b></b>Returned to you
               </span>
             </div>
-            <button type="button" class="lf-p on" style="width:100%;margin-top:22px"
+            <button type="button" class="lf-p on" style="width:100%;margin-top:24px"
               ng-click="c.openStudentMatchedClaim()">
               {{c.data.latestStudentReport.claim_state ? 'View claim status' : (c.data.latestStudentReport.match_status
               === 'accepted' ? 'Claim this item' : (c.data.latestStudentReport.match_status === 'suggested' ? 'View
@@ -148,9 +145,8 @@
             </button>
           </div>
           <div ng-if="!c.data.latestStudentReport">
-            <p class="lf-m" style="font-size:14px;margin:8px 0 18px">
-              You have no active lost reports. File a report and our scoring engine checks newly found items
-              automatically.
+            <p class="lf-m" style="font-size:14px;margin:8px 0 20px">
+              No open lost reports. When you file one, every item handed in at the desk is checked against it.
             </p>
             <button type="button" class="lf-p on" style="width:100%" ng-click="c.openReportMode('lost')">
               Report a lost item
@@ -176,18 +172,18 @@
             ng-if="(c.data.studentMatches | filter:c.filterStudentMatches).length > 0">
             <article class="lf-gl lf-it"
               ng-repeat="m in (c.data.studentMatches | filter:c.filterStudentMatches) | limitTo:6">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
                 <span class="lf-s" ng-class="m.status === 'accepted' ? 'hi' : 'me'">
-                  {{m.status === 'suggested' ? 'Under Desk Review' : (m.claim_state === 'completed' ? 'Returned' :
-                  (m.claim_state === 'approved' ? 'Approved' : (m.claim_state === 'submitted' ? 'Claim Submitted' :
-                  'Match Confirmed')))}}
+                  {{m.status === 'suggested' ? 'Under desk review' : (m.claim_state === 'completed' ? 'Returned' :
+                  (m.claim_state === 'approved' ? 'Approved' : (m.claim_state === 'submitted' ? 'Claim submitted' :
+                  'Match confirmed')))}}
                 </span>
                 <span class="lf-m" style="font-size:12px">{{m.confidence_score}}%</span>
               </div>
               <img ng-if="m.status === 'accepted' && m.photo_url" ng-src="{{m.photo_url}}" alt="{{m.found_title}}"
                 class="lf-item-thumb">
               <p style="margin-top:8px">
-                <b>{{m.status === 'accepted' ? m.found_title : (m.masked_category + ' Match Preview')}}</b>
+                <b>{{m.status === 'accepted' ? m.found_title : (m.masked_category + ' match preview')}}</b>
               </p>
               <p class="lf-m" ng-if="m.status === 'suggested'" style="font-size:13px">
                 {{m.masked_colour}} · {{m.masked_location}} · {{c.formatShortDate(m.masked_date)}}
@@ -195,7 +191,7 @@
               <p class="lf-m" ng-if="m.status === 'accepted'" style="font-size:13px">
                 {{m.found_location}} · {{c.formatShortDate(m.found_date)}}
               </p>
-              <div style="margin-top:auto;padding-top:10px">
+              <div style="margin-top:auto;padding-top:12px">
                 <span class="lf-m" style="font-size:12px" ng-if="m.status === 'suggested'">Details locked until desk
                   accepts match</span>
                 <button type="button" class="lf-p on" style="width:100%"
@@ -214,13 +210,13 @@
 
           <!-- Mobile compact list cards -->
           <div class="lf-mobile-only" ng-if="(c.data.studentMatches | filter:c.filterStudentMatches).length > 0"
-            style="display:flex;flex-direction:column;gap:10px">
+            style="display:flex;flex-direction:column;gap:12px">
             <article class="lf-gl lf-it"
               ng-repeat="m in (c.data.studentMatches | filter:c.filterStudentMatches) | limitTo:5"
-              style="flex-direction:row;justify-content:space-between;align-items:center;gap:10px;cursor:pointer"
+              style="flex-direction:row;justify-content:space-between;align-items:center;gap:12px;cursor:pointer"
               ng-click="c.setTab('my_matches')">
               <span>
-                <b>{{m.status === 'accepted' ? m.found_title : (m.masked_category + ' Match Preview')}}</b>
+                <b>{{m.status === 'accepted' ? m.found_title : (m.masked_category + ' match preview')}}</b>
                 <p class="lf-m">{{m.lost_number}} · {{m.confidence_score}}%</p>
               </span>
               <span class="lf-s" ng-class="m.status === 'accepted' ? 'hi' : 'me'">
@@ -236,23 +232,23 @@
     <div ng-if="c.activeTab === 'my_matches'" style="display:flex;flex-direction:column;gap:16px">
       <div class="lf-gl" style="padding:20px">
         <div
-          style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+          style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
           <div>
-            <h2 class="lf-h" style="font-size:22px">My Matches</h2>
+            <h2 class="lf-h" style="font-size:22px">My matches</h2>
             <p class="lf-m" style="font-size:14px;margin:4px 0 0">Candidate matches are masked until Desk Staff verify
               them; confirmed matches unlock item photos and claim submission.</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="lf-p" ng-click="c.setTab('quick_handin')">3-Step Hand-In</button>
-            <button type="button" class="lf-p on" ng-click="c.openReportMode('lost')">+ Report Lost Item</button>
+            <button type="button" class="lf-p" ng-click="c.setTab('quick_handin')">Quick hand-in</button>
+            <button type="button" class="lf-p on" ng-click="c.openReportMode('lost')">Report a lost item</button>
           </div>
         </div>
         <input class="lf-i" ng-model="c.searchQuery"
           placeholder="Search my matches by report, category, brand or colour">
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-          <button type="button" class="lf-p sm" ng-class="{'on': c.selectedCategory === 'all'}"
+          <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.selectedCategory === 'all'}"
             ng-click="c.setCategory('all')">All</button>
-          <button type="button" class="lf-p sm" ng-repeat="cat in c.categories"
+          <button type="button" class="lf-p sm lf-chip" ng-repeat="cat in c.categories"
             ng-class="{'on': c.selectedCategory === cat.id}" ng-click="c.setCategory(cat.id)">{{cat.label}}</button>
         </div>
       </div>
@@ -266,15 +262,15 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <span class="lf-s" ng-class="m.status === 'accepted' ? 'hi' : 'me'">
               {{m.status === 'suggested' ? 'Suggested (Masked)' : (m.claim_state === 'completed' ? 'Returned' :
-              (m.claim_state === 'approved' ? 'Claim Approved' : (m.claim_state === 'submitted' ? 'Claim Submitted' :
-              'Match Accepted')))}}
+              (m.claim_state === 'approved' ? 'Claim approved' : (m.claim_state === 'submitted' ? 'Claim submitted' :
+              'Match accepted')))}}
             </span>
             <span class="lf-m" style="font-size:12px">{{m.lost_number}} · {{m.confidence_score}}%
               ({{m.band_label}})</span>
           </div>
 
           <!-- SUGGESTED: Masked card only -->
-          <div ng-if="m.status === 'suggested'" style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+          <div ng-if="m.status === 'suggested'" style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
             <p><b>{{m.masked_category}} Match Candidate</b></p>
             <p class="lf-m" style="font-size:13px">For report: {{m.lost_title}}</p>
             <p class="lf-m" style="font-size:13px">Colour: {{m.masked_colour}}</p>
@@ -286,9 +282,9 @@
 
           <!-- ACCEPTED / APPROVED / COMPLETED: Full matched item details + gated storage -->
           <div ng-if="m.status === 'accepted'"
-            style="margin-top:10px;display:flex;flex-direction:column;gap:6px;flex:1">
+            style="margin-top:12px;display:flex;flex-direction:column;gap:8px;flex:1">
             <img ng-if="m.photo_url" ng-src="{{m.photo_url}}" alt="{{m.found_title}}" class="lf-item-thumb">
-            <p style="margin-top:6px"><b style="font-size:16px">{{m.found_title}}</b></p>
+            <p style="margin-top:8px"><b style="font-size:16px">{{m.found_title}}</b></p>
             <p class="lf-m" style="font-size:13px">{{m.found_number}} · {{m.category}} <span ng-if="m.brand">·
                 {{m.brand}}</span> <span ng-if="m.colour">· {{m.colour}}</span></p>
             <p class="lf-m" style="font-size:13px" ng-if="m.description">{{m.description}}</p>
@@ -303,8 +299,8 @@
                 this item</button>
               <span class="lf-m" style="font-size:13px" ng-if="m.claim_state === 'submitted'">Claim {{m.claim_number}}
                 submitted — awaiting desk verification.</span>
-              <div class="lf-s hi" style="white-space:normal;padding:10px" ng-if="m.claim_state === 'approved'">
-                <b>Pickup Instructions ({{m.claim_number}}):</b> Collect at <b>{{m.storage_location}}</b> with your
+              <div class="lf-s hi" style="white-space:normal;padding:12px" ng-if="m.claim_state === 'approved'">
+                <b>Pickup instructions ({{m.claim_number}}):</b> Collect at <b>{{m.storage_location}}</b> with your
                 college ID card.
               </div>
               <div class="lf-m" style="font-size:13px" ng-if="m.claim_state === 'completed'">
@@ -322,7 +318,7 @@
       <div class="lf-gl"
         style="padding:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
         <div>
-          <h2 class="lf-h" style="font-size:22px">My Lost Reports</h2>
+          <h2 class="lf-h" style="font-size:22px">My lost reports</h2>
           <p class="lf-m" style="font-size:14px;margin:4px 0 0">Track lost property reports you have filed on campus.
           </p>
         </div>
@@ -337,9 +333,9 @@
         <article class="lf-gl lf-it" ng-repeat="item in c.data.myLostItems">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span class="lf-s" ng-class="item.state_val === 'returned' ? 'hi' : 'me'">{{item.state}}</span>
-            <span class="lf-m" style="font-size:12px">{{item.number}}</span>
+            <span class="lf-no">{{item.number}}</span>
           </div>
-          <p style="margin-top:10px"><b style="font-size:16px">{{item.item_title}}</b></p>
+          <p style="margin-top:12px"><b style="font-size:16px">{{item.item_title}}</b></p>
           <p class="lf-m">{{item.category}} <span ng-if="item.brand">· {{item.brand}}</span> <span ng-if="item.colour">·
               {{item.colour}}</span></p>
           <p class="lf-m" style="font-size:13px" ng-if="item.description">{{item.description}}</p>
@@ -355,13 +351,13 @@
     <!-- ==================== STUDENT MY CLAIMS TAB ==================== -->
     <div ng-if="c.activeTab === 'claims'" style="display:flex;flex-direction:column;gap:16px">
       <div class="lf-gl" style="padding:20px">
-        <h2 class="lf-h" style="font-size:22px">My Claims</h2>
+        <h2 class="lf-h" style="font-size:22px">My claims</h2>
         <p class="lf-m" style="font-size:14px;margin:4px 0 0">Ownership claims you submitted for verification by Campus
           Security or Staff.</p>
       </div>
 
       <div ng-if="c.data.myClaims.length === 0" class="lf-gl lf-it">
-        <p class="lf-m">You have no submitted claims yet. Browse Found items to claim an item.</p>
+        <p class="lf-m">You have no submitted claims yet. Browse found items to claim one.</p>
       </div>
 
       <div class="lf-gl" style="padding:16px" ng-if="c.data.myClaims.length > 0">
@@ -370,8 +366,8 @@
             <thead>
               <tr>
                 <th>Claim</th>
-                <th>Found Item</th>
-                <th>Proof Provided</th>
+                <th>Found item</th>
+                <th>Proof provided</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -397,18 +393,18 @@
     <div ng-if="c.activeTab === 'quick_handin'" class="lf-form-wrap"
       style="display:flex;flex-direction:column;gap:12px">
       <header class="lf-desktop-only"
-        style="padding:4px 6px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+        style="padding:4px 8px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
         <div>
           <h1 class="lf-h" style="font-size:24px">Hand in a found item</h1>
           <p class="lf-m" style="margin:4px 0 0;font-size:14px">Three quick steps. The owner is notified automatically.
           </p>
         </div>
-        <button type="button" class="lf-p sm" ng-click="c.openReportMode('found')">Detailed Found Form</button>
+        <button type="button" class="lf-p sm" ng-click="c.openReportMode('found')">Detailed found form</button>
       </header>
-      <p class="lf-m lf-mobile-only" style="margin:0 6px;font-size:14px">Three quick steps. The owner is notified
+      <p class="lf-m lf-mobile-only" style="margin:0 8px;font-size:14px">Three quick steps. The owner is notified
         automatically.</p>
 
-      <section class="lf-gl" style="padding:18px">
+      <section class="lf-gl" style="padding:20px">
         <h2 class="lf-h" style="font-size:16px">1. Add a photo</h2>
         <button type="button" class="lf-p" ng-click="c.triggerPhotoInput()"
           style="width:100%;min-height:72px;margin-top:12px;border-style:dashed">
@@ -416,14 +412,14 @@
         </button>
         <div ng-if="c.quickItem.photo_preview" style="margin-top:12px;display:flex;align-items:center;gap:12px">
           <img ng-src="{{c.quickItem.photo_preview}}" alt="Preview"
-            style="height:64px;width:64px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.2)">
+            style="height:64px;width:64px;object-fit:cover;border-radius:10px;border:1px solid rgba(31,27,22,.12)">
           <button type="button" class="lf-p sm" ng-click="c.clearPhoto($event)">Remove photo</button>
         </div>
       </section>
 
-      <section class="lf-gl" style="padding:18px">
+      <section class="lf-gl" style="padding:20px">
         <h2 class="lf-h" style="font-size:16px">2. What is it?</h2>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px">
           <button type="button" class="lf-tl" ng-repeat="cat in c.handinCategories"
             ng-class="{'on': c.quickItem.category === cat.id}" ng-click="c.setQuickCategory(cat)">
             <span>{{cat.label}}</span>
@@ -434,10 +430,10 @@
           placeholder="e.g. Black HP laptop, sticker on lid">
       </section>
 
-      <section class="lf-gl" style="padding:18px">
+      <section class="lf-gl" style="padding:20px">
         <h2 class="lf-h" style="font-size:16px">3. Where did you leave it?</h2>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
-          <button type="button" class="lf-p" ng-repeat="desk in c.desks"
+          <button type="button" class="lf-p lf-chip" ng-repeat="desk in c.desks"
             ng-class="{'on': c.quickItem.drop_desk === desk.name}" ng-click="c.setQuickDesk(desk)"
             style="justify-content:flex-start">{{desk.name}}</button>
         </div>
@@ -450,7 +446,7 @@
           {{c.isSubmitting ? 'Submitting...' : 'Hand in and notify owner'}}
         </button>
         <button type="button" class="lf-p" ng-click="c.openWhatsApp('found')"
-          style="border:0;background:none;color:rgba(238,244,245,.85)">Report on WhatsApp instead</button>
+          style="border:0;background:none">Report on WhatsApp instead</button>
       </div>
     </div>
 
@@ -460,29 +456,29 @@
         <h1 class="lf-h" style="font-size:24px">{{c.reportMode === 'found' ? 'Log a found item' : 'Report a lost item'}}
         </h1>
         <div style="display:flex;gap:8px">
-          <button type="button" class="lf-p sm" ng-class="{'on': c.reportMode === 'lost'}"
-            ng-click="c.reportMode = 'lost'">I Lost Something</button>
-          <button type="button" class="lf-p sm" ng-class="{'on': c.reportMode === 'found'}"
-            ng-click="c.reportMode = 'found'">I Found Something</button>
+          <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.reportMode === 'lost'}"
+            ng-click="c.reportMode = 'lost'">I lost something</button>
+          <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.reportMode === 'found'}"
+            ng-click="c.reportMode = 'found'">I found something</button>
         </div>
       </div>
 
       <div class="lf-mobile-only" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <button type="button" class="lf-p sm" ng-class="{'on': c.reportMode === 'lost'}"
-          ng-click="c.reportMode = 'lost'">Lost Item</button>
-        <button type="button" class="lf-p sm" ng-class="{'on': c.reportMode === 'found'}"
-          ng-click="c.reportMode = 'found'">Found Item</button>
+        <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.reportMode === 'lost'}"
+          ng-click="c.reportMode = 'lost'">Lost item</button>
+        <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.reportMode === 'found'}"
+          ng-click="c.reportMode = 'found'">Found item</button>
       </div>
 
       <form ng-submit="c.submitReport()" style="display:flex;flex-direction:column;gap:12px">
-        <section class="lf-gl" style="padding:4px 18px 20px">
+        <section class="lf-gl" style="padding:4px 20px 20px">
           <h2 class="lf-h" style="font-size:17px;margin-top:16px">Item details</h2>
           <label class="lf-f" for="lfItemTitle">Item title</label>
           <input id="lfItemTitle" class="lf-i" ng-model="c.newReport.item_title" required placeholder="Black HP laptop">
 
           <span class="lf-f">Category</span>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
-            <button type="button" class="lf-p sm" ng-repeat="cat in c.categories"
+            <button type="button" class="lf-p sm lf-chip" ng-repeat="cat in c.categories"
               ng-class="{'on': c.newReport.category === cat.id}"
               ng-click="c.newReport.category = cat.id">{{cat.label}}</button>
           </div>
@@ -503,7 +499,7 @@
             placeholder="Sticker on the lid, scratch near the left hinge."></textarea>
         </section>
 
-        <section class="lf-gl" style="padding:4px 18px 20px">
+        <section class="lf-gl" style="padding:4px 20px 20px">
           <h2 class="lf-h" style="font-size:17px;margin-top:16px">Location and time</h2>
           <label class="lf-f" for="lfLoc">{{c.reportMode === 'found' ? 'Found location *' : 'Last seen location *'}}</label>
           <select id="lfLoc" class="lf-i" ng-model="c.newReport.location" required>
@@ -524,20 +520,20 @@
           </div>
         </section>
 
-        <section class="lf-gl" style="padding:18px">
+        <section class="lf-gl" style="padding:20px">
           <h2 class="lf-h" style="font-size:16px">Photo (optional)</h2>
           <button type="button" class="lf-p" ng-click="c.triggerPhotoInput()"
-            style="width:100%;min-height:60px;margin-top:10px;border-style:dashed">
+            style="width:100%;min-height:60px;margin-top:12px;border-style:dashed">
             {{c.newReport.photo_preview ? 'Replace photo' : 'Take or choose a photo'}}
           </button>
           <div ng-if="c.newReport.photo_preview" style="margin-top:12px;display:flex;align-items:center;gap:12px">
             <img ng-src="{{c.newReport.photo_preview}}" alt="Report photo preview"
-              style="height:64px;width:64px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.2)">
+              style="height:64px;width:64px;object-fit:cover;border-radius:10px;border:1px solid rgba(31,27,22,.12)">
             <button type="button" class="lf-p sm" ng-click="c.clearPhoto($event)">Remove photo</button>
           </div>
         </section>
 
-        <p class="lf-m" style="font-size:13px;margin:2px 6px">The desk gets match suggestions as soon as you report.</p>
+        <p class="lf-m" style="font-size:13px;margin:2px 8px">The desk gets match suggestions as soon as you report.</p>
 
         <div class="lf-gl" style="padding:12px">
           <button type="submit" class="lf-p on" ng-disabled="c.isSubmitting"
@@ -570,29 +566,29 @@
     <!-- Left Glass Sidebar matching Desk Screen verbatim -->
     <nav class="lf-gl lf-sidebar" aria-label="Lost and Found">
       <div>
-        <p class="lf-h" style="font-size:19px;padding:0 14px 4px">Lost and Found</p>
-        <p class="lf-m" style="font-size:13px;margin:0;padding:0 14px 12px">Ramachandra College of Engineering</p>
-        <div style="padding:0 14px 18px">
-          <span class="lf-s hi">{{c.data.roleProfile.roleLabel}}</span>
-          <p class="lf-m" style="font-size:12px;margin:6px 0 0">{{c.data.userName}}</p>
+        <p class="lf-h" style="font-size:17px;padding:0 12px 4px">Lost and Found</p>
+        <p class="lf-m" style="font-size:13px;margin:0;padding:0 12px 12px">Ramachandra College of Engineering</p>
+        <div style="padding:0 12px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="lf-s">{{c.data.roleProfile.roleLabel}}</span>
+          <span class="lf-m" style="font-size:13px">{{c.data.userName}}</span>
         </div>
       </div>
 
       <div class="lf-sidebar-nav-list">
         <a class="lf-n" ng-if="c.canAccess('dashboard')" ng-class="{'on': c.activeTab === 'dashboard'}"
           href="javascript:void(0)" ng-click="c.setTab('dashboard')">
-          <span>Dashboard</span><span class="lf-m">Live</span>
+          <span>Dashboard</span><span></span>
         </a>
         <a class="lf-n" ng-class="{'on': c.activeTab === 'lost'}" href="javascript:void(0)" ng-click="c.setTab('lost')">
-          <span>Lost Items</span><span>{{c.data.lostItems.length}}</span>
+          <span>Lost reports</span><span>{{c.data.lostItems.length}}</span>
         </a>
         <a class="lf-n" ng-class="{'on': c.activeTab === 'found'}" href="javascript:void(0)"
           ng-click="c.setTab('found')">
-          <span>Found Items</span><span>{{c.data.foundItems.length}}</span>
+          <span>Found items</span><span>{{c.data.foundItems.length}}</span>
         </a>
         <a class="lf-n" ng-if="c.canAccess('matches')" ng-class="{'on': c.activeTab === 'matches'}"
           href="javascript:void(0)" ng-click="c.setTab('matches')">
-          <span>Match Suggestions</span><span>{{c.data.stats.matches}}</span>
+          <span>Match suggestions</span><span>{{c.data.stats.matches}}</span>
         </a>
         <a class="lf-n" ng-if="c.canAccess('claims')" ng-class="{'on': c.activeTab === 'claims'}"
           href="javascript:void(0)" ng-click="c.setTab('claims')">
@@ -600,18 +596,19 @@
         </a>
         <a class="lf-n" ng-if="c.canAccess('custody_logs')" ng-class="{'on': c.activeTab === 'custody_logs'}"
           href="javascript:void(0)" ng-click="c.setTab('custody_logs')">
-          <span>Custody Log</span><span>{{c.data.custodyLogs.length}}</span>
+          <span>Custody log</span><span>{{c.data.custodyLogs.length}}</span>
         </a>
         <a class="lf-n" ng-if="c.canAccess('locations')" ng-class="{'on': c.activeTab === 'locations'}"
           href="javascript:void(0)" ng-click="c.setTab('locations')">
           <span>Locations</span><span>{{c.data.locations.length}}</span>
         </a>
+        <div class="lf-sidebar-sep" role="presentation"></div>
         <a class="lf-n" href="?id=lf_desk">
-          <span>Desk console</span><span class="lf-m">KPIs · approvals</span>
+          <span>Desk console</span><span>Approvals</span>
         </a>
       </div>
 
-      <div style="margin-top:auto;padding:16px 6px 0;display:flex;flex-direction:column;gap:8px"
+      <div style="margin-top:auto;padding:16px 8px 0;display:flex;flex-direction:column;gap:8px"
         ng-if="!c.data.roleProfile.isAuditor">
         <button type="button" class="lf-p sm on" ng-click="c.setTab('quick_handin')">+ Quick hand-in</button>
         <button type="button" class="lf-p sm" ng-click="c.openReportMode('found')">Log found / lost</button>
@@ -628,9 +625,9 @@
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <div style="display:flex;align-items:center;gap:8px" ng-if="c.activeTab === 'matches'">
             <span class="lf-m" style="font-size:14px">Status:</span>
-            <button type="button" class="lf-p sm" ng-class="{'on': c.matchStatusFilter === 'suggested'}"
+            <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.matchStatusFilter === 'suggested'}"
               ng-click="c.setMatchFilter('suggested')">Suggested</button>
-            <button type="button" class="lf-p sm" ng-class="{'on': c.matchStatusFilter === 'all'}"
+            <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.matchStatusFilter === 'all'}"
               ng-click="c.setMatchFilter('all')">All ({{c.data.matches.length}})</button>
           </div>
           <span class="lf-m" style="font-size:12px">{{c.lastRefreshedText}}</span>
@@ -643,7 +640,7 @@
       <!-- Toast Banner -->
       <div class="lf-toast" ng-if="c.data.message" ng-class="c.data.messageType === 'error' ? 'err' : 'ok'">
         <span>{{c.data.message}}</span>
-        <button type="button" class="lf-p sm" style="min-height:30px;padding:0 10px"
+        <button type="button" class="lf-p sm" style="min-height:30px;padding:0 12px"
           ng-click="c.data.message = null">Dismiss</button>
       </div>
 
@@ -669,7 +666,7 @@
           <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px">
             <div>
               <p class="lf-m" style="margin:0 0 4px;font-size:13px">
-                {{c.selectedMatch.lost_number || 'Lost Item'}} matched with {{c.selectedMatch.found_number || 'Found
+                {{c.selectedMatch.lost_number || 'Lost item'}} matched with {{c.selectedMatch.found_number || 'Found
                 Item'}}
               </p>
               <h2 class="lf-h" style="font-size:24px">{{c.selectedMatch.lost_title_clean}}</h2>
@@ -687,7 +684,7 @@
             </div>
           </div>
 
-          <div class="lf-table-wrap" style="margin-top:22px">
+          <div class="lf-table-wrap" style="margin-top:24px">
             <table class="lf-table">
               <thead>
                 <tr>
@@ -738,10 +735,10 @@
             </table>
           </div>
 
-          <div class="lf-gl" style="margin-top:16px;padding:14px 16px" ng-if="c.selectedMatch.scoring_method === 'rules_ai'">
+          <div class="lf-gl" style="margin-top:16px;padding:16px 16px" ng-if="c.selectedMatch.scoring_method === 'rules_ai'">
             <p style="margin:0;font-weight:600">AI similarity: {{c.selectedMatch.ai_score}} / 100</p>
             <p class="lf-m" style="font-size:13px;margin:4px 0 0" ng-if="c.selectedMatch.ai_reason">{{c.selectedMatch.ai_reason}}</p>
-            <p class="lf-m" style="font-size:12px;margin:6px 0 0">
+            <p class="lf-m" style="font-size:12px;margin:8px 0 0">
               Final score blends the rule-based points above ({{c.selectedMatch.rule_score}}) with the AI similarity. Staff still decide.
             </p>
           </div>
@@ -754,7 +751,7 @@
             <span class="lf-m" style="font-size:13px;max-width:380px">
               Accepting marks both items as Matched and rejects other open suggestions for them.
             </span>
-            <span style="display:flex;gap:10px"
+            <span style="display:flex;gap:12px"
               ng-if="c.selectedMatch.status === 'suggested' && c.data.roleProfile.canManageMatches">
               <button type="button" class="lf-p" ng-disabled="c.isSubmitting"
                 ng-click="c.updateMatch(c.selectedMatch.sys_id, 'rejected')">Reject match</button>
@@ -777,83 +774,112 @@
       <!-- ==================== DASHBOARD TAB (Admin / Security) ==================== -->
       <div ng-if="c.activeTab === 'dashboard'" style="display:flex;flex-direction:column;gap:16px">
         <div class="lf-kpi-grid">
-          <div class="lf-gl" style="padding:18px">
-            <span class="lf-m" style="font-size:13px">Stored in Custody</span>
-            <div class="lf-h" style="font-size:32px;margin-top:6px">{{c.data.stats.storedFound}}</div>
-            <span class="lf-s hi" style="margin-top:8px">{{c.data.stats.handoverPending}} handover pending</span>
+          <div class="lf-gl lf-kpi">
+            <span class="lf-kpi-label">Stored in custody</span>
+            <span class="lf-kpi-num">{{c.data.stats.storedFound}}</span>
+            <span class="lf-kpi-note">{{c.data.stats.handoverPending}} awaiting handover</span>
           </div>
-          <div class="lf-gl" style="padding:18px">
-            <span class="lf-m" style="font-size:13px">Open Lost Reports</span>
-            <div class="lf-h" style="font-size:32px;margin-top:6px">{{c.data.stats.openLost}}</div>
-            <span class="lf-m" style="font-size:12px;display:block;margin-top:8px">Active campus searches</span>
+          <div class="lf-gl lf-kpi">
+            <span class="lf-kpi-label">Open lost reports</span>
+            <span class="lf-kpi-num">{{c.data.stats.openLost}}</span>
+            <span class="lf-kpi-note">still being searched for</span>
           </div>
-          <div class="lf-gl" style="padding:18px">
-            <span class="lf-m" style="font-size:13px">Pending Claims</span>
-            <div class="lf-h" style="font-size:32px;margin-top:6px">{{c.data.stats.pendingClaims}}</div>
-            <span class="lf-s me" style="margin-top:8px">Verification queue</span>
+          <div class="lf-gl lf-kpi">
+            <span class="lf-kpi-label">Claims to verify</span>
+            <span class="lf-kpi-num">{{c.data.stats.pendingClaims}}</span>
+            <span class="lf-kpi-note">submitted, not yet decided</span>
           </div>
-          <div class="lf-gl" style="padding:18px">
-            <span class="lf-m" style="font-size:13px">Recovered Items</span>
-            <div class="lf-h" style="font-size:32px;margin-top:6px">{{c.data.stats.returnedItems}}</div>
-            <span class="lf-s hi" style="margin-top:8px">{{c.data.stats.recoveryRate}}% recovery rate</span>
+          <div class="lf-gl lf-kpi">
+            <span class="lf-kpi-label">Report to first match</span>
+            <span class="lf-kpi-num">{{c.data.stats.avgTimeToMatchHours !== null ? c.data.stats.avgTimeToMatchLabel : '—'}}</span>
+            <span class="lf-kpi-note">{{c.data.stats.avgTimeToMatchHours !== null ? 'average across accepted matches' : 'no accepted matches yet'}}</span>
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
-          <!-- Reporting Source / Channel Breakdown (Form vs Quick Hand-In vs WhatsApp) -->
+        <div class="lf-dash-lower">
+          <!-- Return path: the main chart -->
+          <section class="lf-gl lf-path" ng-if="c.data.returnPath">
+            <div class="lf-path-head">
+              <div>
+                <h2 class="lf-h" style="font-size:18px">Return path</h2>
+                <p class="lf-m" style="font-size:14px;margin:4px 0 0">Lost reports and how far they got, withdrawn reports excluded</p>
+              </div>
+              <div style="text-align:right">
+                <div class="lf-path-rate">{{c.data.stats.recoveryRate}}<small>%</small></div>
+                <span class="lf-m" style="font-size:13px">returned to their owner</span>
+              </div>
+            </div>
+            <div class="lf-path-row">
+              <span class="lf-path-label">Reported</span>
+              <div class="lf-path-track"><div class="lf-path-bar" style="width:100%"></div></div>
+              <span class="lf-path-val">{{c.data.returnPath.total}}</span>
+            </div>
+            <div class="lf-path-row">
+              <span class="lf-path-label">Matched to an item</span>
+              <div class="lf-path-track"><div class="lf-path-bar" ng-style="{'width': c.data.returnPath.matchedPct + '%'}"></div></div>
+              <span class="lf-path-val">{{c.data.returnPath.matched}}</span>
+            </div>
+            <div class="lf-path-row lead">
+              <span class="lf-path-label">Returned</span>
+              <div class="lf-path-track"><div class="lf-path-bar" ng-style="{'width': c.data.returnPath.returnedPct + '%'}"></div></div>
+              <span class="lf-path-val">{{c.data.returnPath.returned}}</span>
+            </div>
+            <p class="lf-path-foot">{{c.data.returnPath.open}} still open · {{c.data.returnPath.closed}} closed without a return · average {{c.data.stats.avgTimeToRecoveryHours !== null ? c.data.stats.avgTimeToRecoveryLabel : 'not available'}} from report to return</p>
+          </section>
+
+          <!-- Reporting channels -->
           <section class="lf-gl" style="padding:20px">
-            <h2 class="lf-h" style="font-size:17px;margin-bottom:4px">Reporting Channel Breakdown</h2>
-            <p class="lf-m" style="font-size:12px;margin:0 0 14px">Compare submissions by Portal Form, 3-Step Quick
-              Hand-In, and WhatsApp</p>
-            <div ng-repeat="sb in c.data.sourceBreakdown" style="margin-bottom:14px;cursor:pointer"
+            <h2 class="lf-h" style="font-size:16px">How items are reported</h2>
+            <p class="lf-m" style="font-size:13px;margin:4px 0 12px">Found and lost items by channel</p>
+            <div class="lf-rank-row" ng-repeat="sb in c.data.sourceBreakdown" style="cursor:pointer"
               ng-click="c.viewItemsBySource(sb.key, 'found')">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:8px">
-                <span><b>{{sb.label}}</b> <span class="lf-m">({{sb.sharePct}}%)</span></span>
-                <span class="lf-m">{{sb.found}} found · {{sb.lost}} lost · <b style="color:#fff">{{sb.total}}</b></span>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px">
+                <span>{{sb.label}}</span>
+                <span class="lf-rank-meta">{{sb.total}} · {{sb.sharePct}}%</span>
               </div>
-              <div class="lf-bar-track">
-                <div class="lf-bar-fill" ng-style="{'width': sb.pct + '%'}"></div>
-              </div>
+              <div class="lf-bar-track"><div class="lf-bar-fill" ng-style="{'width': sb.pct + '%'}"></div></div>
+              <span class="lf-rank-meta">{{sb.found}} found · {{sb.lost}} lost</span>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-              <button type="button" class="lf-p sm" ng-click="c.viewItemsBySource('web_form', 'lost')">Lost via
-                Form</button>
-              <button type="button" class="lf-p sm" ng-click="c.viewItemsBySource('whatsapp', 'found')">Found via
-                WhatsApp</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+              <button type="button" class="lf-p sm" ng-click="c.viewItemsBySource('web_form', 'lost')">Lost via form</button>
+              <button type="button" class="lf-p sm" ng-click="c.viewItemsBySource('whatsapp', 'found')">Found via WhatsApp</button>
             </div>
           </section>
+        </div>
 
-          <!-- Category Volume -->
+        <div class="lf-dash-lower">
+          <!-- Category volume -->
           <section class="lf-gl" style="padding:20px">
-            <h2 class="lf-h" style="font-size:17px;margin-bottom:14px">Category Activity</h2>
-            <div ng-repeat="cb in c.data.categoryBreakdown" style="margin-bottom:12px">
-              <div style="display:flex;justify-content:space-between;font-size:13px">
-                <span>{{cb.label}}</span>
-                <span class="lf-m">{{cb.found}} found · {{cb.lost}} lost</span>
-              </div>
-              <div class="lf-bar-track">
-                <div class="lf-bar-fill" ng-style="{'width': cb.pct + '%'}"></div>
+            <h2 class="lf-h" style="font-size:16px;margin-bottom:8px">Items by category</h2>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));column-gap:32px">
+              <div class="lf-rank-row" ng-repeat="cb in c.data.categoryBreakdown">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px">
+                  <span>{{cb.label}}</span>
+                  <span class="lf-rank-meta">{{cb.found}} found · {{cb.lost}} lost</span>
+                </div>
+                <div class="lf-bar-track"><div class="lf-bar-fill" ng-style="{'width': cb.pct + '%'}"></div></div>
               </div>
             </div>
-            <p class="lf-m" style="font-size:13px" ng-if="c.data.categoryBreakdown.length === 0">No item volume recorded
-              yet.</p>
+            <p class="lf-m" style="font-size:13px" ng-if="c.data.categoryBreakdown.length === 0">No items recorded yet.</p>
           </section>
 
-          <!-- WhatsApp Integration Monitor -->
+          <!-- WhatsApp integration -->
           <section class="lf-gl" ng-if="c.data.integrationStatus" style="padding:20px;display:flex;flex-direction:column;gap:12px">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <h2 class="lf-h" style="font-size:17px">WhatsApp Inbound Bridge</h2>
-              <span class="lf-s hi">{{c.data.integrationStatus.provider}} ACTIVE</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <h2 class="lf-h" style="font-size:16px">WhatsApp reports</h2>
+              <span class="lf-rank-meta">via {{c.data.integrationStatus.provider | lowercase}}</span>
             </div>
-            <p class="lf-m" style="font-size:13px;margin:0">
-              Desk WhatsApp: <b style="color:#fff">+{{c.data.integrationStatus.deskPhone}}</b><br>
-              Deduplication: <b style="color:#B3F0E6">[WA_ID] + 10-min guard enabled</b><br>
-              WhatsApp-sourced items tracked: <b style="color:#fff">{{c.data.integrationStatus.whatsappRecords}}</b>
-            </p>
+            <dl style="margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px">
+              <dt class="lf-m" style="font-weight:400">Desk number</dt>
+              <dd style="margin:0">{{c.data.integrationStatus.deskPhone ? ('+' + c.data.integrationStatus.deskPhone) : 'Not set'}}</dd>
+              <dt class="lf-m" style="font-weight:400">Items from WhatsApp</dt>
+              <dd style="margin:0;font-variant-numeric:tabular-nums">{{c.data.integrationStatus.whatsappRecords}}</dd>
+              <dt class="lf-m" style="font-weight:400">Duplicates</dt>
+              <dd style="margin:0">Repeat messages within 10 minutes are ignored</dd>
+            </dl>
             <div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="lf-p sm on" ng-click="c.openWhatsApp('found')">Open Desk WhatsApp</button>
-              <button type="button" class="lf-p sm" ng-if="c.canAccess('matches')" ng-click="c.setTab('matches')">Review
-                Matches</button>
+              <button type="button" class="lf-p sm" ng-click="c.openWhatsApp('found')" ng-disabled="!c.data.integrationStatus.deskPhone">Open desk WhatsApp</button>
+              <button type="button" class="lf-p sm" ng-if="c.canAccess('matches')" ng-click="c.setTab('matches')">Review matches</button>
             </div>
           </section>
         </div>
@@ -861,7 +887,7 @@
         <!-- Recent Custody Audit -->
         <section class="lf-gl" style="padding:20px" ng-if="c.canAccess('custody_logs')">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-            <h2 class="lf-h" style="font-size:17px">Recent Custody Events</h2>
+            <h2 class="lf-h" style="font-size:16px">Recent custody events</h2>
             <a href="javascript:void(0)" class="lf-m" style="font-size:13px;text-decoration:none"
               ng-click="c.setTab('custody_logs')">Full log</a>
           </div>
@@ -871,14 +897,14 @@
                 <tr>
                   <th>Item</th>
                   <th>Event</th>
-                  <th>Handled By</th>
+                  <th>Handled by</th>
                   <th>Timestamp</th>
                 </tr>
               </thead>
               <tbody>
                 <tr ng-repeat="log in c.data.custodyLogs | limitTo:6">
-                  <td>{{log.found_item}}</td>
-                  <td><span class="lf-s hi">{{log.event}}</span></td>
+                  <td><span class="lf-no">{{log.found_item}}</span></td>
+                  <td>{{log.event}}</td>
                   <td>{{log.handled_by}}</td>
                   <td class="lf-m">{{log.timestamp}}</td>
                 </tr>
@@ -890,24 +916,24 @@
 
       <!-- ==================== FOUND ITEMS TAB (Desk) ==================== -->
       <div ng-if="c.activeTab === 'found'" style="display:flex;flex-direction:column;gap:16px">
-        <div class="lf-gl" style="padding:18px">
+        <div class="lf-gl" style="padding:20px">
           <input class="lf-i" ng-model="c.searchQuery"
             placeholder="Search found items by title, brand, colour or location">
           <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedCategory === 'all'}"
-              ng-click="c.setCategory('all')">All Categories</button>
-            <button type="button" class="lf-p sm" ng-repeat="cat in c.categories"
+            <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.selectedCategory === 'all'}"
+              ng-click="c.setCategory('all')">All categories</button>
+            <button type="button" class="lf-p sm lf-chip" ng-repeat="cat in c.categories"
               ng-class="{'on': c.selectedCategory === cat.id}" ng-click="c.setCategory(cat.id)">{{cat.label}}</button>
           </div>
-          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center">
             <span class="lf-m" style="font-size:12px">Source:</span>
-            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'all'}"
-              ng-click="c.setSource('all')">All Sources</button>
-            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'web_form'}"
-              ng-click="c.setSource('web_form')">Web Form</button>
-            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'quick_handin'}"
-              ng-click="c.setSource('quick_handin')">Quick Hand-In</button>
-            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'whatsapp'}"
+            <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.selectedSource === 'all'}"
+              ng-click="c.setSource('all')">All sources</button>
+            <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.selectedSource === 'web_form'}"
+              ng-click="c.setSource('web_form')">Portal form</button>
+            <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.selectedSource === 'quick_handin'}"
+              ng-click="c.setSource('quick_handin')">Quick hand-in</button>
+            <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.selectedSource === 'whatsapp'}"
               ng-click="c.setSource('whatsapp')">WhatsApp</button>
           </div>
         </div>
@@ -919,21 +945,21 @@
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
               <span class="lf-s"
                 ng-class="item.state_val === 'stored' ? 'hi' : (item.state_val === 'returned' ? 'hi' : 'me')">{{item.state}}</span>
-              <span class="lf-m" style="font-size:12px">{{item.number}}</span>
+              <span class="lf-no">{{item.number}}</span>
             </div>
             <img ng-if="item.photo_url" ng-src="{{item.photo_url}}" alt="{{item.item_title}}" class="lf-item-thumb">
-            <p style="margin-top:10px"><b style="font-size:16px">{{item.item_title}}</b></p>
+            <p style="margin-top:12px"><b style="font-size:16px">{{item.item_title}}</b></p>
             <p class="lf-m">{{item.category}} <span ng-if="item.brand">· {{item.brand}}</span> <span
                 ng-if="item.colour">· {{item.colour}}</span></p>
             <p class="lf-m" style="font-size:13px" ng-if="item.description">{{item.description}}</p>
-            <p class="lf-m" style="font-size:13px">{{item.found_location}} · {{item.storage_location || 'Campus Desk'}}
+            <p class="lf-m" style="font-size:13px">{{item.found_location}} · {{item.storage_location || 'Lost and Found desk'}}
               · {{c.formatShortDate(item.found_date)}}</p>
-            <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
-              <span class="lf-s" ng-class="item.is_whatsapp ? 'me' : 'hi'">{{item.source_label || 'Web Form'}}</span>
+            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+              <span class="lf-s">{{item.source_label || 'Portal form'}}</span>
             </div>
             <div style="margin-top:auto;padding-top:12px"
               ng-if="item.state_val === 'pending_dropoff' && c.data.roleProfile.canManageClaims">
-              <p class="lf-m" style="font-size:12px;margin:0 0 6px">Reported by finder, not yet received at the desk.</p>
+              <p class="lf-m" style="font-size:12px;margin:0 0 8px">Reported by finder, not yet received at the desk.</p>
               <button type="button" class="lf-p sm on" style="width:100%" ng-disabled="c.isSubmitting"
                 ng-click="c.confirmDropoff(item)">Confirm received at desk</button>
             </div>
@@ -948,16 +974,16 @@
 
       <!-- ==================== LOST ITEMS TAB (Desk) ==================== -->
       <div ng-if="c.activeTab === 'lost'" style="display:flex;flex-direction:column;gap:16px">
-        <div class="lf-gl" style="padding:18px">
+        <div class="lf-gl" style="padding:20px">
           <input class="lf-i" ng-model="c.searchQuery"
             placeholder="Search lost reports by item, brand, colour or location">
-          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center">
             <span class="lf-m" style="font-size:12px">Source:</span>
-            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'all'}"
-              ng-click="c.setSource('all')">All Sources</button>
-            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'web_form'}"
-              ng-click="c.setSource('web_form')">Web Form</button>
-            <button type="button" class="lf-p sm" ng-class="{'on': c.selectedSource === 'whatsapp'}"
+            <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.selectedSource === 'all'}"
+              ng-click="c.setSource('all')">All sources</button>
+            <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.selectedSource === 'web_form'}"
+              ng-click="c.setSource('web_form')">Portal form</button>
+            <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.selectedSource === 'whatsapp'}"
               ng-click="c.setSource('whatsapp')">WhatsApp</button>
           </div>
         </div>
@@ -973,18 +999,18 @@
                   <th>Item</th>
                   <th>Category</th>
                   <th>Source</th>
-                  <th>Last Seen</th>
+                  <th>Last seen</th>
                   <th>Reporter</th>
                   <th>State</th>
                 </tr>
               </thead>
               <tbody>
                 <tr ng-repeat="item in c.data.lostItems | filter:c.filterItems">
-                  <td><b>{{item.number}}</b></td>
+                  <td><span class="lf-no">{{item.number}}</span></td>
                   <td>{{item.item_title}}<br><small class="lf-m" ng-if="item.brand || item.colour">{{item.brand}}
                       {{item.colour}}</small></td>
                   <td>{{item.category}}</td>
-                  <td><span class="lf-s" ng-class="item.is_whatsapp ? 'me' : 'hi'">{{item.source_label || 'Web
+                  <td><span class="lf-s">{{item.source_label || 'Web
                       Form'}}</span></td>
                   <td>{{item.last_seen_location}}<br><small
                       class="lf-m">{{c.formatShortDate(item.last_seen_date)}}</small></td>
@@ -1000,7 +1026,7 @@
 
       <!-- ==================== CLAIMS TAB (Desk) ==================== -->
       <div ng-if="c.activeTab === 'claims'" style="display:flex;flex-direction:column;gap:16px">
-        <div class="lf-gl" style="padding:14px 18px;display:flex;gap:8px;flex-wrap:wrap">
+        <div class="lf-gl" style="padding:16px 20px;display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="lf-p sm" ng-class="{'on': c.claimStatusFilter === 'all'}"
             ng-click="c.claimStatusFilter = 'all'">All</button>
           <button type="button" class="lf-p sm" ng-class="{'on': c.claimStatusFilter === 'submitted'}"
@@ -1020,7 +1046,7 @@
                 <tr>
                   <th>Claim</th>
                   <th>Claimant</th>
-                  <th>Found Item</th>
+                  <th>Found item</th>
                   <th>Proof of Ownership</th>
                   <th>State</th>
                   <th style="text-align:right">Actions</th>
@@ -1040,7 +1066,7 @@
                   </td>
                   <td style="text-align:right;white-space:nowrap">
                     <span ng-if="cl.verification_state_val === 'submitted' && c.data.roleProfile.canManageClaims"
-                      style="display:inline-flex;gap:6px">
+                      style="display:inline-flex;gap:8px">
                       <button type="button" class="lf-p sm on" ng-disabled="c.isSubmitting"
                         ng-click="c.updateClaimState(cl.sys_id, 'approved')">Approve</button>
                       <button type="button" class="lf-p sm" ng-disabled="c.isSubmitting"
@@ -1065,7 +1091,7 @@
 
       <!-- ==================== CUSTODY LOG TAB (Desk) ==================== -->
       <div ng-if="c.activeTab === 'custody_logs'" style="display:flex;flex-direction:column;gap:16px">
-        <div class="lf-gl" style="padding:18px">
+        <div class="lf-gl" style="padding:20px">
           <input class="lf-i" ng-model="c.custodyQuery"
             placeholder="Filter custody logs by item, event, handler or notes">
         </div>
@@ -1077,17 +1103,17 @@
             <table class="lf-table">
               <thead>
                 <tr>
-                  <th>Found Item</th>
+                  <th>Found item</th>
                   <th>Event</th>
-                  <th>Handled By</th>
+                  <th>Handled by</th>
                   <th>Timestamp</th>
                   <th>Notes</th>
                 </tr>
               </thead>
               <tbody>
                 <tr ng-repeat="log in c.data.custodyLogs | filter:c.filterCustodyLogs">
-                  <td><b>{{log.found_item}}</b></td>
-                  <td><span class="lf-s hi">{{log.event}}</span></td>
+                  <td><span class="lf-no">{{log.found_item}}</span></td>
+                  <td>{{log.event}}</td>
                   <td>{{log.handled_by}}</td>
                   <td class="lf-m">{{log.timestamp}}</td>
                   <td class="lf-m">{{log.notes}}</td>
@@ -1101,16 +1127,16 @@
       <!-- ==================== LOCATIONS TAB (Desk) ==================== -->
       <div ng-if="c.activeTab === 'locations'" class="lf-cards-grid">
         <article class="lf-gl lf-it" ng-repeat="loc in c.data.locations">
-          <div><span class="lf-s hi">{{loc.campus_zone || 'Campus Zone'}}</span></div>
-          <p style="margin-top:10px"><b style="font-size:16px">{{loc.name}}</b></p>
-          <p class="lf-m">{{loc.building || 'Campus Building'}}</p>
+          <div><span class="lf-s" ng-if="loc.campus_zone">{{loc.campus_zone}}</span></div>
+          <p style="margin-top:12px"><b style="font-size:16px">{{loc.name}}</b></p>
+          <p class="lf-m" ng-if="loc.building">{{loc.building}}</p>
         </article>
       </div>
 
       <!-- ==================== DESK QUICK HAND-IN / DETAILED FORM ==================== -->
       <div ng-if="c.activeTab === 'quick_handin'" class="lf-form-wrap"
         style="display:flex;flex-direction:column;gap:12px">
-        <section class="lf-gl" style="padding:18px">
+        <section class="lf-gl" style="padding:20px">
           <h2 class="lf-h" style="font-size:16px">1. Add a photo</h2>
           <button type="button" class="lf-p" ng-click="c.triggerPhotoInput()"
             style="width:100%;min-height:72px;margin-top:12px;border-style:dashed">
@@ -1123,9 +1149,9 @@
           </div>
         </section>
 
-        <section class="lf-gl" style="padding:18px">
+        <section class="lf-gl" style="padding:20px">
           <h2 class="lf-h" style="font-size:16px">2. What is it?</h2>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px">
             <button type="button" class="lf-tl" ng-repeat="cat in c.handinCategories"
               ng-class="{'on': c.quickItem.category === cat.id}" ng-click="c.setQuickCategory(cat)">
               <span>{{cat.label}}</span>
@@ -1135,10 +1161,10 @@
           <input id="lfDeskQuickNote" class="lf-i" ng-model="c.quickItem.note" placeholder="e.g. Brown leather wallet">
         </section>
 
-        <section class="lf-gl" style="padding:18px">
+        <section class="lf-gl" style="padding:20px">
           <h2 class="lf-h" style="font-size:16px">3. Where did you leave it?</h2>
           <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
-            <button type="button" class="lf-p" ng-repeat="desk in c.desks"
+            <button type="button" class="lf-p lf-chip" ng-repeat="desk in c.desks"
               ng-class="{'on': c.quickItem.drop_desk === desk.name}" ng-click="c.setQuickDesk(desk)"
               style="justify-content:flex-start">{{desk.name}}</button>
           </div>
@@ -1151,19 +1177,19 @@
             {{c.isSubmitting ? 'Submitting...' : 'Hand in and notify owner'}}
           </button>
           <button type="button" class="lf-p" ng-click="c.openWhatsApp('found')"
-            style="border:0;background:none;color:rgba(238,244,245,.85)">Report on WhatsApp instead</button>
+            style="border:0;background:none">Report on WhatsApp instead</button>
         </div>
       </div>
 
       <div ng-if="c.activeTab === 'report'" class="lf-form-wrap" style="display:flex;flex-direction:column;gap:12px">
         <div style="display:flex;gap:8px">
-          <button type="button" class="lf-p sm" ng-class="{'on': c.reportMode === 'lost'}"
-            ng-click="c.reportMode = 'lost'">Lost Item Form</button>
-          <button type="button" class="lf-p sm" ng-class="{'on': c.reportMode === 'found'}"
-            ng-click="c.reportMode = 'found'">Found Item Form</button>
+          <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.reportMode === 'lost'}"
+            ng-click="c.reportMode = 'lost'">Lost item form</button>
+          <button type="button" class="lf-p sm lf-chip" ng-class="{'on': c.reportMode === 'found'}"
+            ng-click="c.reportMode = 'found'">Found item form</button>
         </div>
         <form ng-submit="c.submitReport()" style="display:flex;flex-direction:column;gap:12px">
-          <section class="lf-gl" style="padding:4px 18px 20px">
+          <section class="lf-gl" style="padding:4px 20px 20px">
             <h2 class="lf-h" style="font-size:17px;margin-top:16px">Item details</h2>
             <label class="lf-f" for="lfDeskTitle">Item title</label>
             <input id="lfDeskTitle" class="lf-i" ng-model="c.newReport.item_title" required
@@ -1171,7 +1197,7 @@
 
             <span class="lf-f">Category</span>
             <div style="display:flex;flex-wrap:wrap;gap:8px">
-              <button type="button" class="lf-p sm" ng-repeat="cat in c.categories"
+              <button type="button" class="lf-p sm lf-chip" ng-repeat="cat in c.categories"
                 ng-class="{'on': c.newReport.category === cat.id}"
                 ng-click="c.newReport.category = cat.id">{{cat.label}}</button>
             </div>
@@ -1192,7 +1218,7 @@
               placeholder="Distinctive stickers, serial markings, contents"></textarea>
           </section>
 
-          <section class="lf-gl" style="padding:4px 18px 20px">
+          <section class="lf-gl" style="padding:4px 20px 20px">
             <h2 class="lf-h" style="font-size:17px;margin-top:16px">Location and time</h2>
             <label class="lf-f" for="lfDeskLoc">{{c.reportMode === 'found' ? 'Found location *' : 'Last seen
               location *'}}</label>
@@ -1214,15 +1240,15 @@
             </div>
           </section>
 
-          <section class="lf-gl" style="padding:18px">
+          <section class="lf-gl" style="padding:20px">
             <h2 class="lf-h" style="font-size:16px">Photo (optional)</h2>
             <button type="button" class="lf-p" ng-click="c.triggerPhotoInput()"
-              style="width:100%;min-height:60px;margin-top:10px;border-style:dashed">
+              style="width:100%;min-height:60px;margin-top:12px;border-style:dashed">
               {{c.newReport.photo_preview ? 'Replace photo' : 'Take or choose a photo'}}
             </button>
             <div ng-if="c.newReport.photo_preview" style="margin-top:12px;display:flex;align-items:center;gap:12px">
               <img ng-src="{{c.newReport.photo_preview}}" alt="Report photo preview"
-                style="height:64px;width:64px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.2)">
+                style="height:64px;width:64px;object-fit:cover;border-radius:10px;border:1px solid rgba(31,27,22,.12)">
               <button type="button" class="lf-p sm" ng-click="c.clearPhoto($event)">Remove photo</button>
             </div>
           </section>
@@ -1248,7 +1274,7 @@
         <button type="button" class="lf-p sm" ng-click="c.closeClaimModal()">Close</button>
       </div>
       <p class="lf-m" style="font-size:14px;margin:0 0 12px">
-        Item: <b style="color:#fff">{{c.claimData.found_item_title}}</b>
+        Item: <b>{{c.claimData.found_item_title}}</b>
       </p>
 
       <label class="lf-f" for="lfClaimLostSelect" ng-if="c.data.myLostItems.length > 0">Link your lost report</label>
@@ -1263,7 +1289,7 @@
       <div ng-if="c.data.roleProfile.canManageClaims" style="margin-top:12px">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px">
           <input type="checkbox" ng-model="c.claimData.desk_override">
-          <span>Desk Walk-In Override (logged to Custody Log)</span>
+          <span>Desk walk-in override (logged to the custody log)</span>
         </label>
         <div ng-if="c.claimData.desk_override" style="margin-top:8px">
           <label class="lf-f" for="lfClaimOverrideReason">Override reason (mandatory)</label>
@@ -1276,7 +1302,7 @@
       <textarea id="lfClaimProof" class="lf-i" rows="4" ng-model="c.claimData.proof_of_ownership"
         placeholder="Describe things only the owner would know: serial number, lock screen, unique marks, items inside... (min. 20 characters)"></textarea>
 
-      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px">
         <button type="button" class="lf-p" ng-click="c.closeClaimModal()">Cancel</button>
         <button type="button" class="lf-p on"
           ng-disabled="c.isSubmitting || !c.claimData.proof_of_ownership || c.claimData.proof_of_ownership.trim().length < 20 || (!c.claimData.lost_item_id && !c.claimData.desk_override)"

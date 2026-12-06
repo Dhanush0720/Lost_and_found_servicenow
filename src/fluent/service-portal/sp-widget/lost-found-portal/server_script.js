@@ -468,9 +468,9 @@
     var whatsappInboundCount = 0;
     var categoryCounts = {};
     var sourceCounts = {
-        web_form: { key: 'web_form', label: 'Detailed Web Form', found: 0, lost: 0 },
-        quick_handin: { key: 'quick_handin', label: 'Quick Hand-In (3-Step)', found: 0, lost: 0 },
-        whatsapp: { key: 'whatsapp', label: 'WhatsApp Message', found: 0, lost: 0 }
+        web_form: { key: 'web_form', label: 'Portal form', found: 0, lost: 0 },
+        quick_handin: { key: 'quick_handin', label: 'Quick hand-in', found: 0, lost: 0 },
+        whatsapp: { key: 'whatsapp', label: 'WhatsApp', found: 0, lost: 0 }
     };
 
     function detectReportSource(desc, waMsgId) {
@@ -479,9 +479,9 @@
             return { key: 'whatsapp', label: 'WhatsApp' };
         }
         if (d.indexOf('3-Click Quick Hand-In') !== -1) {
-            return { key: 'quick_handin', label: 'Quick Hand-In' };
+            return { key: 'quick_handin', label: 'Quick hand-in' };
         }
-        return { key: 'web_form', label: 'Web Form' };
+        return { key: 'web_form', label: 'Portal form' };
     }
 
     while (grF.next()) {
@@ -1007,9 +1007,9 @@
         whatsappInboundCount = waFoundTotal + waLostTotal;
 
         var aggSourceArr = [
-            { key: 'web_form', label: 'Detailed Web Form', found: webFoundTotal, lost: webLostTotal, total: webFoundTotal + webLostTotal },
-            { key: 'quick_handin', label: 'Quick Hand-In (3-Step)', found: qhFoundTotal, lost: 0, total: qhFoundTotal },
-            { key: 'whatsapp', label: 'WhatsApp Message', found: waFoundTotal, lost: waLostTotal, total: waFoundTotal + waLostTotal }
+            { key: 'web_form', label: 'Portal form', found: webFoundTotal, lost: webLostTotal, total: webFoundTotal + webLostTotal },
+            { key: 'quick_handin', label: 'Quick hand-in', found: qhFoundTotal, lost: 0, total: qhFoundTotal },
+            { key: 'whatsapp', label: 'WhatsApp', found: waFoundTotal, lost: waLostTotal, total: waFoundTotal + waLostTotal }
         ];
         var maxAggSrc = 1;
         var sumAggSrc = 0;
@@ -1180,6 +1180,28 @@
     gaRecRet.query();
     var recRet = gaRecRet.next() ? parseInt(gaRecRet.getAggregate('COUNT'), 10) : 0;
     var recoveryRate = recAll > 0 ? Math.round((recRet / recAll) * 100) : 0;
+
+    // Return path for the desk dashboard: lost reports (withdrawn excluded) -> matched -> returned
+    function countLost(q) {
+        var ga = new GlideAggregate('x_2334487_lost_and_lost_item');
+        ga.addEncodedQuery(q);
+        ga.addAggregate('COUNT');
+        ga.query();
+        return ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;
+    }
+    var pathMatched = countLost('stateINmatched,returned');
+    var pathOpen = countLost('state=open');
+    var pathClosed = countLost('state=closed');
+    function pathPct(n) { return recAll > 0 ? Math.round((n / recAll) * 100) : 0; }
+    data.returnPath = {
+        total: recAll,
+        matched: pathMatched,
+        returned: recRet,
+        open: pathOpen,
+        closed: pathClosed,
+        matchedPct: pathPct(pathMatched),
+        returnedPct: pathPct(recRet)
+    };
 
     // Integration details are admin-only and never include endpoint URLs or keys (LF-02)
     data.integrationStatus = null;

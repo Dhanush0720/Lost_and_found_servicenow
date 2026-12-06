@@ -1,58 +1,62 @@
-@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
-/* Same dark glass theme as the main Lost & Found portal widget */
+/* Registration: same paper palette as the main Lost and Found portal. Design pass after unslop by @heydamir (CC BY 4.0). */
 section.page, section.page > .container-fluid, .sp-row-content { padding-left: 0 !important; padding-right: 0 !important; }
-.lfr { position: relative; overflow: hidden; min-height: calc(100vh - 50px); display: flex; align-items: flex-start; justify-content: center;
-  padding: 48px 16px; background: #091A24; color: #EEF4F5; font-family: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: -0.005em; }
+.lfr {
+  --bg: #f7f4ee; --card: #fdfbf7; --raised: #efe9df; --line: rgba(31,27,22,.09); --line-strong: rgba(31,27,22,.16);
+  --ink: #1f1b16; --ink-2: #5e554a; --ink-3: #766d61; --accent: #f2b35e; --accent-hover: #eda64a; --accent-ink: #8a5a14;
+  --pos: #2f7a45; --pos-bg: #e6efe4; --neg: #b42318; --neg-bg: #f7e4df;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  min-height: calc(100vh - 50px); display: flex; align-items: flex-start; justify-content: center; padding: 64px 16px;
+  background: var(--bg); color: var(--ink); font-family: 'Figtree', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 15px; line-height: 1.45; }
 .lfr *, .lfr *::before, .lfr *::after { box-sizing: border-box; }
-.lfr-orb { position: absolute; border-radius: 50%; pointer-events: none; }
-.lfr-orb.t { width: 680px; height: 680px; left: -160px; top: -180px; background: radial-gradient(circle, rgba(30,122,130,.58) 0%, rgba(30,122,130,.2) 38%, rgba(30,122,130,0) 70%); }
-.lfr-orb.i { width: 640px; height: 640px; right: -140px; top: 80px; background: radial-gradient(circle, rgba(58,71,168,.55) 0%, rgba(58,71,168,.16) 40%, rgba(58,71,168,0) 70%); }
-.lfr-orb.a { width: 460px; height: 460px; left: 36%; bottom: -140px; background: radial-gradient(circle, rgba(201,130,47,.42) 0%, rgba(201,130,47,.12) 42%, rgba(201,130,47,0) 70%); }
+.lfr :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 
-.lfr-card { position: relative; z-index: 1; width: 100%; max-width: 580px; padding: 32px; border-radius: 16px;
-  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.26), 0 14px 40px rgba(0,0,0,.28); backdrop-filter: blur(20px); }
-.lfr-eyebrow { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: rgba(238,244,245,.66); }
-.lfr-title { margin: 6px 0 22px; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; color: #fff; }
+.lfr-card { width: 100%; max-width: 560px; padding: 32px; border-radius: 16px; background: var(--card);
+  border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(31,27,22,.06); }
+.lfr-eyebrow { margin: 0; font-size: 13px; color: var(--ink-3); }
+.lfr-title { margin: 4px 0 24px; font-size: 28px; line-height: 1.15; font-weight: 500; color: var(--ink); }
 
-.lfr label { display: block; margin-bottom: 14px; font-size: 13px; font-weight: 500; color: rgba(238,244,245,.85); }
+.lfr label { display: block; margin-bottom: 16px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
 .lfr input[type=text], .lfr input[type=email], .lfr input[type=tel], .lfr input[type=password] {
-  display: block; width: 100%; min-height: 46px; margin-top: 6px; padding: 11px 14px; font: inherit; font-size: 15px;
-  border: 1px solid rgba(255,255,255,.26); border-radius: 10px; background: rgba(255,255,255,.08); color: #fff; outline: none;
-  transition: border-color .15s ease, background .15s ease; }
-.lfr input::placeholder { color: rgba(238,244,245,.5); }
-.lfr input[type=text]:focus, .lfr input[type=email]:focus, .lfr input[type=tel]:focus, .lfr input[type=password]:focus { border-color: #F2B35E; background: rgba(255,255,255,.12); }
-.lfr input[type=radio], .lfr input[type=checkbox] { accent-color: #F2B35E; width: 16px; height: 16px; }
-.lfr small { display: block; margin-top: 5px; font-weight: 400; font-size: 12px; color: rgba(238,244,245,.62); }
-.lfr .lfr-good { color: #B3F0E6; }
-.lfr .lfr-bad { color: #FFB4B4; }
+  display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 10px 12px; font: inherit; font-size: 15px; font-weight: 400;
+  border: 1px solid var(--line-strong); border-radius: 10px; background: var(--card); color: var(--ink); outline: none;
+  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease); }
+.lfr input::placeholder { color: var(--ink-3); }
+.lfr input[type=text]:focus, .lfr input[type=email]:focus, .lfr input[type=tel]:focus, .lfr input[type=password]:focus {
+  border-color: var(--accent-ink); box-shadow: 0 0 0 3px rgba(242,179,94,.28); }
+.lfr input[type=radio], .lfr input[type=checkbox] { accent-color: var(--accent-ink); width: 16px; height: 16px; margin: 0; }
+.lfr small { display: block; margin-top: 4px; font-weight: 400; font-size: 12px; color: var(--ink-3); }
+.lfr .lfr-good { color: var(--pos); }
+.lfr .lfr-bad { color: var(--neg); }
 .lfr-row { display: flex; gap: 12px; }
 .lfr-row > label { flex: 1; }
-.lfr-type { border: 0; padding: 0; margin: 0 0 14px; }
-.lfr-type legend { border: 0; margin-bottom: 8px; font-size: 13px; font-weight: 500; color: rgba(238,244,245,.85); }
-.lfr .lfr-inline { display: inline-flex; gap: 8px; align-items: center; margin-right: 10px; padding: 8px 14px; border-radius: 10px;
-  border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #fff; font-size: 14px; cursor: pointer; }
-.lfr .lfr-consent { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; line-height: 1.55; color: rgba(238,244,245,.78); }
+.lfr-type { border: 0; padding: 0; margin: 0 0 16px; }
+.lfr-type legend { border: 0; margin-bottom: 8px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.lfr .lfr-inline { display: inline-flex; gap: 8px; align-items: center; margin: 0 8px 0 0; min-height: 36px; padding: 0 12px; border-radius: 8px;
+  border: 1px solid var(--line-strong); background: var(--card); color: var(--ink); font-size: 14px; font-weight: 400; cursor: pointer; }
+.lfr .lfr-consent { display: flex; gap: 12px; align-items: flex-start; font-size: 13px; font-weight: 400; line-height: 1.5; color: var(--ink-2); }
 .lfr .lfr-consent input { margin-top: 2px; flex-shrink: 0; }
 .lfr-hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
 
-.lfr-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 18px;
-  border: 1px solid #F2B35E; border-radius: 10px; background: #F2B35E; color: #1A1206; font: inherit; font-size: 15px; font-weight: 600;
-  text-align: center; text-decoration: none; cursor: pointer; transition: background .15s ease; }
-.lfr-btn:hover:not([disabled]), .lfr-btn:focus { background: #F6C174; border-color: #F6C174; color: #1A1206; text-decoration: none; }
-.lfr-btn[disabled] { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.2); color: rgba(238,244,245,.5); cursor: not-allowed; }
+.lfr-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 16px;
+  border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: var(--ink); font: inherit; font-size: 15px; font-weight: 500;
+  text-align: center; text-decoration: none; cursor: pointer; transition: background-color 150ms var(--ease), transform 120ms var(--ease); }
+.lfr-btn:hover:not([disabled]), .lfr-btn:focus { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--ink); text-decoration: none; }
+.lfr-btn:active:not([disabled]) { transform: scale(0.98); }
+.lfr-btn[disabled] { background: var(--raised); border-color: var(--line); color: var(--ink-3); cursor: not-allowed; }
 
-.lfr-msg { margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 500;
-  background: rgba(239,108,108,.2); border: 1px solid rgba(239,108,108,.45); color: #FFB4B4; }
-.lfr-ok p { margin: 0 0 16px; padding: 14px 16px; border-radius: 12px; font-weight: 500;
-  background: rgba(127,214,200,.18); border: 1px solid rgba(127,214,200,.45); color: #B3F0E6; }
-.lfr-facts { margin: 0 0 18px; padding: 14px 16px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
-  display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; font-size: 14px; }
-.lfr-facts dt { font-weight: 500; color: rgba(238,244,245,.66); }
-.lfr-facts dd { margin: 0; color: #fff; font-weight: 600; word-break: break-all; }
-.lfr-note { padding: 12px 16px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); }
-.lfr a { color: #F9D69A; }
-.lfr a.lfr-btn { color: #1A1206; }
-.lfr-foot { margin: 16px 0 0; font-size: 13px; color: rgba(238,244,245,.66); text-align: center; }
-@media (max-width: 520px) { .lfr-row { flex-direction: column; gap: 0; } .lfr-card { padding: 22px; } .lfr-facts { grid-template-columns: 1fr; } }
+.lfr-msg { margin-bottom: 16px; padding: 12px 16px; border-radius: 10px; font-size: 14px; font-weight: 500;
+  background: var(--neg-bg); border: 1px solid rgba(180,35,24,.25); color: var(--neg); }
+.lfr-ok p { margin: 0 0 16px; padding: 12px 16px; border-radius: 10px; font-weight: 500;
+  background: var(--pos-bg); border: 1px solid rgba(47,122,69,.25); color: var(--pos); }
+.lfr-facts { margin: 0 0 20px; padding: 16px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line);
+  display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; font-size: 14px; }
+.lfr-facts dt { font-weight: 400; color: var(--ink-3); }
+.lfr-facts dd { margin: 0; color: var(--ink); font-weight: 500; word-break: break-all; }
+.lfr-facts dd:first-of-type, .lfr-facts dd:nth-of-type(2) { font-family: var(--mono); font-size: 13px; }
+.lfr-note { padding: 12px 16px; border-radius: 10px; background: var(--raised); border: 1px solid var(--line); }
+.lfr a { color: var(--accent-ink); }
+.lfr a.lfr-btn { color: var(--ink); }
+.lfr-foot { margin: 16px 0 0; font-size: 13px; color: var(--ink-3); text-align: center; }
+@media (max-width: 520px) { .lfr { padding: 24px 12px; } .lfr-row { flex-direction: column; gap: 0; } .lfr-card { padding: 24px; } .lfr-facts { grid-template-columns: 1fr; } }

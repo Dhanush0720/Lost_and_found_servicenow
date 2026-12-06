@@ -245,7 +245,7 @@
         rtN++;
     }
     function dur(ms) {
-        if (ms === null) return 'No data yet';
+        if (ms === null) return '—';
         var h = ms / 3600000;
         if (h < 1) return Math.max(1, Math.round(h * 60)) + ' min';
         if (h < 48) return h.toFixed(1) + ' h';

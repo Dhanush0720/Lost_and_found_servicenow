@@ -1,11 +1,10 @@
 <div class="lfd">
-  <div class="lfd-orb t"></div><div class="lfd-orb i"></div><div class="lfd-orb a"></div>
   <div class="lfd-wrap">
   <div ng-if="c.data.denied" class="lfd-panel">You do not have access to the desk console.</div>
   <div ng-if="!c.data.denied">
     <header class="lfd-head">
       <div>
-        <p class="lfd-eyebrow">Lost &amp; Found</p>
+        <p class="lfd-eyebrow">Lost and Found · Ramachandra College of Engineering</p>
         <h1>Desk console</h1>
       </div>
       <nav class="lfd-nav">
@@ -19,9 +18,9 @@
 
     <!-- KPIs -->
     <section class="lfd-kpis" aria-label="Key figures">
-      <div class="lfd-kpi"><b>{{c.data.kpi.recoveryRate}}%</b><span>Recovery rate</span><small>{{c.data.kpi.lostReturned}} of {{c.data.kpi.lostTotal}} lost reports returned</small></div>
-      <div class="lfd-kpi"><b>{{c.data.kpi.timeToSuggestion}}</b><span>Report → first match</span><small>average, all lost reports with a suggestion</small></div>
-      <div class="lfd-kpi"><b>{{c.data.kpi.timeToReturn}}</b><span>Report → returned</span><small>average for returned items</small></div>
+      <div class="lfd-kpi lead"><b>{{c.data.kpi.recoveryRate}}%</b><span>Recovery rate</span><small>{{c.data.kpi.lostReturned}} of {{c.data.kpi.lostTotal}} lost reports returned to their owner</small><span class="lfd-meter" aria-hidden="true"><i ng-style="{width: c.data.kpi.recoveryRate + '%'}"></i></span></div>
+      <div class="lfd-kpi"><b>{{c.data.kpi.timeToSuggestion}}</b><span>Report to first match</span><small>average, all lost reports with a suggestion</small></div>
+      <div class="lfd-kpi"><b>{{c.data.kpi.timeToReturn}}</b><span>Report to return</span><small>average for returned items</small></div>
       <div class="lfd-kpi"><b>{{c.pct(c.data.kpi.precisionAi)}}</b><span>Match precision (rules + AI)</span><small>{{c.data.kpi.precisionAi.accepted}} accepted / {{c.data.kpi.precisionAi.rejected}} rejected by staff</small></div>
       <div class="lfd-kpi"><b>{{c.pct(c.data.kpi.precisionRules)}}</b><span>Match precision (rules only)</span><small>{{c.data.kpi.precisionRules.accepted}} accepted / {{c.data.kpi.precisionRules.rejected}} rejected</small></div>
       <div class="lfd-kpi"><b>{{c.data.kpi.aiCoverage}}%</b><span>Suggestions with AI opinion</span><small>share of open and decided matches</small></div>
@@ -42,7 +41,7 @@
         </form>
         <p class="lfd-hint">A barcode scanner works as a keyboard: scan the label into this box.</p>
         <div ng-if="c.data.lookup" class="lfd-item">
-          <p><b>{{c.data.lookup.number}}</b> · {{c.data.lookup.title}}</p>
+          <p><span class="lfd-no">{{c.data.lookup.number}}</span> {{c.data.lookup.title}}</p>
           <p class="lfd-hint">{{c.data.lookup.category}} · {{c.data.lookup.colour}} · {{c.data.lookup.state}} · {{c.data.lookup.location}} · {{c.data.lookup.date}}</p>
           <p class="lfd-hint" ng-if="c.data.lookup.storage">Storage: {{c.data.lookup.storage}}</p>
           <div class="lfd-row">
@@ -72,7 +71,7 @@
         <thead><tr><th scope="col">Request</th><th scope="col">Name</th><th scope="col">College ID</th><th scope="col">Email / phone</th><th scope="col">As</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
         <tbody>
           <tr ng-repeat="r in c.data.registrations">
-            <td>{{r.number}}<br><small>{{r.created}}</small></td>
+            <td><span class="lfd-no">{{r.number}}</span><br><small>{{r.created}}</small></td>
             <td>{{r.name}}<br><small>{{r.department}}</small></td>
             <td>{{r.college_id}}</td>
             <td>{{r.email}}<br><small>{{r.phone}}</small></td>
@@ -95,7 +94,7 @@
         <thead><tr><th scope="col">Item</th><th scope="col">Found</th><th scope="col">Method</th><th scope="col">Requested</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
         <tbody>
           <tr ng-repeat="a in c.data.approvals">
-            <td><b>{{a.number}}</b> {{a.title}}<br><small>{{a.category}} · {{a.storage}}</small></td>
+            <td><span class="lfd-no">{{a.number}}</span> {{a.title}}<br><small>{{a.category}} · {{a.storage}}</small></td>
             <td>{{a.date}}<br><small>{{a.location}}</small></td>
             <td>{{a.method_label}}</td>
             <td>{{a.requested}}</td>
@@ -117,7 +116,7 @@
         <thead><tr><th scope="col">Item</th><th scope="col">Found</th><th scope="col">Flagged</th><th scope="col">Method</th></tr></thead>
         <tbody>
           <tr ng-repeat="i in c.data.disposal">
-            <td><b>{{i.number}}</b> {{i.title}}<br><small>{{i.category}} · {{i.storage}}</small></td>
+            <td><span class="lfd-no">{{i.number}}</span> {{i.title}}<br><small>{{i.category}} · {{i.storage}}</small></td>
             <td>{{i.date}}<br><small>{{i.location}}</small></td>
             <td>{{i.flagged}}</td>
             <td>
