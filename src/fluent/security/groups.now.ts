@@ -101,3 +101,22 @@ Record({
     table: 'sys_user_grmember',
     data: { group: groupDesk, user: '6816f79cc0a8016401c5a33be04be441' },
 })
+
+// Desk console lists and decides the signed-in desk member's own disposal approvals (sysapproval_approver)
+CrossScopePrivilege({
+    $id: Now.ID['xsp_sysapproval_approver_read'],
+    status: 'allowed',
+    operation: 'read',
+    targetType: 'sys_db_object',
+    targetScope: 'global',
+    targetName: 'sysapproval_approver',
+})
+
+CrossScopePrivilege({
+    $id: Now.ID['xsp_sysapproval_approver_write'],
+    status: 'allowed',
+    operation: 'write',
+    targetType: 'sys_db_object',
+    targetScope: 'global',
+    targetName: 'sysapproval_approver',
+})

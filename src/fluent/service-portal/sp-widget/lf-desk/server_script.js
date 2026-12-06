@@ -100,6 +100,25 @@
                     data.message = 'Disposal method for ' + dm.getValue('number') + ' set to ' + dm.getDisplayValue('disposal_method') + '.'; data.messageType = 'success';
                 }
             }
+
+            if ((input.action === 'approve_disposal' || input.action === 'reject_disposal') && data.can.desk) {
+                // Decide the caller's own pending approval for a found item; the approval flow then disposes or keeps it.
+                var ap = new GlideRecord('sysapproval_approver');
+                if (ap.get(input.sys_id) && ap.getValue('approver') === gs.getUserID() && ap.getValue('state') === 'requested' &&
+                    ap.getValue('source_table') === T + 'found_item') {
+                    ap.setValue('state', input.action === 'approve_disposal' ? 'approved' : 'rejected');
+                    var note = String(input.comment || '').trim().substring(0, 200);
+                    if (note) ap.comments = note;
+                    if (ap.update()) {
+                        data.message = input.action === 'approve_disposal' ? 'Disposal approved. The item will be marked as disposed.' : 'Disposal rejected. Retention is extended and the item stays stored.';
+                        data.messageType = 'success';
+                    } else {
+                        data.message = errMsg('The approval could not be updated.'); data.messageType = 'error';
+                    }
+                } else {
+                    data.message = 'This approval is no longer waiting for you.'; data.messageType = 'error';
+                }
+            }
         } catch (e) {
             data.message = 'The action could not be completed.'; data.messageType = 'error';
             gs.error('Desk console action failed: ' + e);
@@ -144,6 +163,27 @@
         dc.method_label = d.getDisplayValue('disposal_method') || '';
         dc.flagged = d.getDisplayValue('disposal_flagged_on');
         data.disposal.push(dc);
+    }
+
+    // ---------------- my pending disposal approvals ----------------
+    data.approvals = [];
+    if (data.can.desk) {
+        var ap2 = new GlideRecord('sysapproval_approver');
+        ap2.addQuery('approver', gs.getUserID());
+        ap2.addQuery('state', 'requested');
+        ap2.addQuery('source_table', T + 'found_item');
+        ap2.orderBy('sys_created_on');
+        ap2.setLimit(50);
+        ap2.query();
+        while (ap2.next()) {
+            var fi = new GlideRecord(T + 'found_item');
+            if (!fi.get(ap2.getValue('document_id'))) continue;
+            var card = itemCard(fi, 'found');
+            card.approval_id = ap2.getUniqueValue();
+            card.method_label = fi.getDisplayValue('disposal_method') || 'not set';
+            card.requested = ap2.getDisplayValue('sys_created_on');
+            data.approvals.push(card);
+        }
     }
 
     // ---------------- overdue reviews ----------------

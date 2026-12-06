@@ -32,5 +32,15 @@ api.controller = function($window) {
     c.setMethod = function(item) {
         run({ action: 'set_disposal_method', sys_id: item.sys_id, method: item.method });
     };
+    c.decideDisposal = function(item, approve) {
+        if (approve) {
+            if ($window.confirm('Approve disposal of ' + item.number + ' (' + item.title + ') by: ' + item.method_label + '? This cannot be undone.')) {
+                run({ action: 'approve_disposal', sys_id: item.approval_id });
+            }
+        } else {
+            var why = $window.prompt('Keep ' + item.number + ' in storage. Reason (optional):', 'Owner may still collect');
+            if (why !== null) run({ action: 'reject_disposal', sys_id: item.approval_id, comment: why });
+        }
+    };
     c.pct = function(p) { return p.pct === null ? '—' : p.pct + '%'; };
 };

@@ -8,6 +8,21 @@
         'Records are kept for the retention period set by the college and then archived.');
     data.done = false;
     if (!input || input.action !== 'register') return;
+    if (data.isLoggedIn) {
+        data.message = 'You are already signed in, so you do not need to register.';
+        data.messageType = 'error';
+        return;
+    }
+    try {
+        register();
+    } catch (e) {
+        data.done = false;
+        data.message = 'We could not complete your registration. Please try again or visit the Lost & Found desk.';
+        data.messageType = 'error';
+        try { gs.error('Lost & Found registration failed: ' + (e && e.message ? e.message : e)); } catch (ignore) {}
+    }
+
+    function register() {
 
     function fail(msg) {
         data.message = msg;
@@ -93,7 +108,7 @@
     if (digits) user.setValue('mobile_phone', '+' + digits);
     user.setValue('active', false); // activated only when the desk approves
     user.setValue('password_needs_reset', false);
-    user.setDisplayValue('user_password', pwd); // hashed by the platform; never stored in the request
+    user.user_password.setDisplayValue(pwd); // field-level setter hashes it; never stored in the request
     var userId = user.isNewRecord() ? user.insert() : (user.update() ? user.getUniqueValue() : '');
     pwd = pwd2 = input.password = input.password_confirm = '';
     if (!userId) return fail('We could not create your account. Please visit the Lost & Found desk.');
@@ -115,6 +130,8 @@
 
     data.done = true;
     data.regNumber = reg.getValue('number');
+    data.userName = email;
     data.message = 'Registration ' + data.regNumber + ' received. The Lost & Found desk will verify your college ID; you will get an email when your account is active.';
     data.messageType = 'success';
+    }
 })();

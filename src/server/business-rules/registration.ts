@@ -120,6 +120,11 @@ export function onRegistrationDecision(current: GlideRecord, previous: GlideReco
         }
     } else if (state === 'rejected') {
         user.setValue('active', false)
+        // ServiceNow does not email inactive users, and it matches recipient addresses to user records.
+        // Clear the contact details on this never-activated placeholder so the rejection email (sent to the
+        // address kept on the registration record) is delivered. A re-application fills them in again.
+        user.setValue('email', '')
+        user.setValue('mobile_phone', '')
         user.update()
     }
     // parm1 carries the applicant email so the decision email reaches them even while the account is inactive

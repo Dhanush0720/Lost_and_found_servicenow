@@ -1123,6 +1123,14 @@ declare global {
                         table: 'sys_scope_privilege'
                         id: '7ac3b13e7672435da15b9ccd7a5376a1'
                     }
+                    xsp_sysapproval_approver_read: {
+                        table: 'sys_scope_privilege'
+                        id: '1a2192d94fc844e5b362e78508f008e6'
+                    }
+                    xsp_sysapproval_approver_write: {
+                        table: 'sys_scope_privilege'
+                        id: '64f1d25b088d46c0ba039adcc022511e'
+                    }
                 }
                 composite: [
                     {

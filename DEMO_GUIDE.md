@@ -38,7 +38,7 @@ If the app has no address for someone, nothing is sent. Examples are a portal us
 |---|---|---|
 | Self-registration with desk approval | Public Service Portal page, table, business rules, group membership, event-based email | `/lost_found?id=lf_register`; review in **Desk console** or **Lost and Found → Registration Requests** |
 | Desk console: key figures, registrations, label lookup, overdue reviews, disposal queue | Service Portal widget | `/lost_found?id=lf_desk`, or **Lost and Found → Desk Console** |
-| Retention and disposal | **Flow Designer**: daily scheduled flow, plus an *Ask for Approval* flow for the Desk Staff group | Flows: *Lost & Found - Flag Unclaimed Items for Disposal Review* and *Lost & Found - Disposal Approval*; approve in **My approvals** (`?id=approvals`) |
+| Retention and disposal | **Flow Designer**: daily scheduled flow, plus an *Ask for Approval* flow for the Desk Staff group | Flows: *Lost & Found - Flag Unclaimed Items for Disposal Review* and *Lost & Found - Disposal Approval*; approve in the Desk console under *Disposal approvals waiting for you* |
 | Shelf labels with barcode | Service Portal page, Code 39 barcode | Desk console → find an item → **Print label** |
 | Reports for a dashboard | Native reports (`sys_report`) | **Reports → View / Run**, search "Lost & Found"; add them to a dashboard from the report menu |
 | Desk alerts (new claim, high-confidence match, registration) and owner emails (claim rejected or completed) | Email notifications | **System Notification → Email → Notifications** |
@@ -55,7 +55,7 @@ Key figure definitions used by the desk console:
 1. **Register.**
    - In a private window, open `/lost_found?id=lf_register`.
    - Register as a student with a mobile number.
-   - The page says the desk will verify the request.
+   - The page shows the request number and the sign-in user name (the email), and says the desk will verify the request.
 2. **Approve.**
    - As `admin`, open the Desk console.
    - Under *Registrations waiting for review*, click **Approve** (it asks you to confirm).
@@ -77,7 +77,7 @@ Key figure definitions used by the desk console:
 8. **Label.** In the Desk console, find the item and print its label. Scanning the barcode into the lookup box finds it again.
 9. **Governance.** Show these:
    - the disposal flow in Flow Designer
-   - an approval in **My approvals**
+   - a disposal approval in the Desk console (*Disposal approvals waiting for you*)
    - the reports
    - `AUDIT_REPORT.md`, showing the app was self-audited and its findings fixed
 
@@ -107,18 +107,21 @@ The business rules and the AI step run on that record exactly as they do for por
 
 ## 6. Instance test checklist
 
-These have not been run on the instance yet. Mark each one only after you have actually done it.
+Items marked [x] were run on the instance on 2026-12-06 (results noted). The rest have not been run yet. Mark each one only after you have actually done it.
 
-- [ ] Registration: invalid email, weak password and wrong domain are each rejected with a clear message.
-- [ ] Registration: a valid sign-up creates an inactive user. Approving it lets that user sign in. Rejecting it sends the rejection email.
+- [x] Registration: invalid email, weak password, bad phone, bad college ID and a duplicate request are each rejected with a clear message. (Wrong domain not run: no domain is set.)
+- [x] Registration: a valid sign-up creates an inactive user and shows the request number and sign-in name. Approving activates it, adds it to the Students group and creates the "account is active" email. Rejecting creates the rejection email.
+- [ ] Sign in as a newly approved student (checks the password set at registration).
 - [ ] A WhatsApp lost report from an unknown number creates a report with no reporter and a reply containing the registration link. Registering with that number links the report.
 - [ ] A rule-only rescore below 30 closes the open suggestion as *Superseded*.
 - [ ] Rejecting a claim restores the other suggestions that were superseded for that item.
-- [ ] Withdrawing a lost report in the portal closes its suggestions.
+- [x] Withdrawing an open lost report works; a second withdraw and someone else's report are refused. (Closing of its suggestions not checked: the test report had none.)
 - [ ] Portal date and time entries are saved in your time zone. Future dates are rejected.
-- [ ] Retention flow test: the item moves to Disposal review and an approval is created.
-  - Approve: state Disposed, *Disposed on* is set, and a custody entry is written.
-  - Reject: state Stored, retention is extended by 30 days, and a custody entry is written.
+- [x] Disposal approval: moving an item to Disposal review creates an approval for the Desk group. (Tested by setting the state; the daily scheduled flow itself was not run.)
+  - [x] Approve (Desk console button): state Disposed, *Disposed on* is set, and a custody entry is written.
+  - [x] Reject ("Keep item"): state Stored, retention is extended by 30 days, and a custody entry is written.
+- [x] Desk console: lookup by number and short number, "not found" message, Confirm drop-off and disposal method all work.
+- [x] The label page renders the item and its Code 39 barcode. (Printing and scanning with a real scanner not run.)
 - [ ] The label prints, and a barcode scanner (or a phone scanning app) reads the item number.
 - [ ] With the AI on and a photo attached, the match shows *Rule-based + AI*. ID card photos are never sent.
 - [ ] Desk console figures match the lists (open the list views to compare).

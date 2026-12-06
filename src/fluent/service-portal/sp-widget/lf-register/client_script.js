@@ -20,6 +20,8 @@ api.controller = function($scope) {
             c.data.message = r.data.message;
             c.data.messageType = r.data.messageType;
             c.data.done = r.data.done;
+            c.data.regNumber = r.data.regNumber;
+            c.data.userName = r.data.userName;
             c.form.password = c.form.password_confirm = '';
         }, function() {
             c.busy = false;

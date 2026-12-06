@@ -8,3 +8,4 @@ target/
 unslop/
 session.data.json
 .open-wa/
+tools/test-accounts.local.md

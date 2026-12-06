@@ -1,4 +1,5 @@
 <div class="lfr">
+  <div class="lfr-orb t"></div><div class="lfr-orb i"></div><div class="lfr-orb a"></div>
   <div class="lfr-card">
     <p class="lfr-eyebrow">Campus Lost &amp; Found</p>
     <h1 class="lfr-title">Create your account</h1>
@@ -9,6 +10,12 @@
 
     <div ng-if="c.data.done" class="lfr-ok" role="status">
       <p>{{c.data.message || 'Thanks, your registration was received.'}}</p>
+      <dl class="lfr-facts" ng-if="c.data.userName">
+        <dt>Request number</dt><dd>{{c.data.regNumber}}</dd>
+        <dt>Your sign-in user name</dt><dd>{{c.data.userName}}</dd>
+        <dt>Password</dt><dd>the one you just chose</dd>
+        <dt>Status</dt><dd>Waiting for desk approval. You can sign in once the desk approves it.</dd>
+      </dl>
       <a class="lfr-btn" href="?id=x_2334487_lost_and_portal_home">Back to sign-in</a>
     </div>
 
