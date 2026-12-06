@@ -219,7 +219,7 @@ export function scoreLostAgainstStoredFound(lostRecord: GlideRecord): void {
 
     var found = new GlideRecord('x_2334487_lost_and_found_item')
     found.addQuery('category', lostCategory)
-    found.addQuery('state', 'stored')
+    found.addQuery('state', 'IN', 'stored,pending_dropoff')
     found.query()
 
     while (found.next()) {

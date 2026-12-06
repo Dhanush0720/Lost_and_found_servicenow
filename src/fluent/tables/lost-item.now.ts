@@ -5,6 +5,7 @@ export const x_2334487_lost_and_lost_item = Table({
     name: 'x_2334487_lost_and_lost_item',
     label: 'Lost Item',
     isExtensible: false,
+    audit: true,
     allowWebServiceAccess: true,
     accessibleFrom: 'public',
     actions: { read: true, create: false, update: false, delete: false },
@@ -70,6 +71,10 @@ export const x_2334487_lost_and_lost_item = Table({
         wa_phone: StringColumn({
             label: 'WhatsApp phone',
             maxLength: 40,
+        }),
+        wa_sender_name: StringColumn({
+            label: 'WhatsApp sender name',
+            maxLength: 100,
         }),
         matched_on: DateTimeColumn({
             label: 'Matched on',

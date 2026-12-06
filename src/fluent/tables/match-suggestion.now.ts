@@ -5,6 +5,7 @@ export const x_2334487_lost_and_match = Table({
     name: 'x_2334487_lost_and_match',
     label: 'Match Suggestion',
     isExtensible: false,
+    audit: true,
     allowWebServiceAccess: true,
     accessibleFrom: 'public',
     actions: { read: true, create: false, update: false, delete: false },

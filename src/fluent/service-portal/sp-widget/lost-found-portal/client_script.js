@@ -480,7 +480,7 @@ api.controller = function ($scope, spUtil, $window, $interval) {
     };
 
     c.submitClaim = function () {
-        if (!c.claimData.proof_of_ownership || c.isSubmitting) return;
+        if (!c.claimData.proof_of_ownership || c.claimData.proof_of_ownership.trim().length < 20 || c.isSubmitting) return;
         c.isSubmitting = true;
         c.server.get({
             action: 'submit_claim',
@@ -512,6 +512,23 @@ api.controller = function ($scope, spUtil, $window, $interval) {
             c.isSubmitting = false;
             c.data = response.data;
             c.syncSelectedMatch();
+        }, function () {
+            c.isSubmitting = false;
+        });
+    };
+
+    c.confirmDropoff = function (item) {
+        if (!rp.canManageClaims || c.isSubmitting || !item) return;
+        var storage = $window.prompt('Storage location for ' + item.number + ' (leave blank to keep "' + (item.storage_location || '') + '"):', item.storage_location || '');
+        if (storage === null) return;
+        c.isSubmitting = true;
+        c.server.get({
+            action: 'confirm_dropoff',
+            found_item_id: item.sys_id,
+            storage_location: storage
+        }).then(function (response) {
+            c.isSubmitting = false;
+            c.data = response.data;
         }, function () {
             c.isSubmitting = false;
         });

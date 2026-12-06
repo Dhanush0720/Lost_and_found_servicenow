@@ -11,6 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const http = require('http');
+const crypto = require('crypto');
 
 const CONFIG_FILE = path.join(__dirname, '.open-wa', 'config.json');
 const STATE_FILE = path.join(__dirname, '.open-wa', 'processed-msgs.json');
@@ -31,6 +32,9 @@ function loadConfig() {
     apiKey: process.env.OPENWA_API_KEY || fileCfg.apiKey || '',
     webhookSecret: process.env.SERVICENOW_WEBHOOK_SECRET || fileCfg.webhookSecret || '',
     bridgePort: Number(process.env.BRIDGE_PORT || fileCfg.bridgePort || 8080),
+    // Shared key ServiceNow must send in the api_key header (system property x_2334487_lost_and.openwa.api_key)
+    bridgeApiKey: process.env.BRIDGE_API_KEY || fileCfg.bridgeApiKey || '',
+    bridgeHost: process.env.BRIDGE_HOST || fileCfg.bridgeHost || '127.0.0.1',
     serviceNowUrl:
       process.env.SERVICENOW_URL ||
       fileCfg.serviceNowUrl ||
@@ -338,25 +342,37 @@ function readRequestBody(req) {
   });
 }
 
+function constantTimeEquals(a, b) {
+  const bufA = Buffer.from(String(a || ''), 'utf8');
+  const bufB = Buffer.from(String(b || ''), 'utf8');
+  if (bufA.length === 0 || bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 function startOutboundBridgeServer() {
+  if (!config.bridgeApiKey) {
+    console.error(
+      'Outbound bridge NOT started: set BRIDGE_API_KEY (or bridgeApiKey in .open-wa/config.json) to the same value as ' +
+        'the ServiceNow property x_2334487_lost_and.openwa.api_key. Refusing to run an unauthenticated relay.',
+    );
+    return;
+  }
   const server = http.createServer(async (req, res) => {
     const reqPath = (req.url || '/').split('?')[0];
 
     if (req.method === 'GET' && (reqPath === '/' || reqPath === '/health')) {
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(
-        JSON.stringify({
-          ok: true,
-          bridge: 'openwa-lost-found',
-          sessionId: config.sessionId,
-          sessionName: config.sessionName,
-          openwaUrl: config.openwaUrl,
-        }),
-      );
+      res.end(JSON.stringify({ ok: true }));
       return;
     }
 
     if (req.method === 'POST' && (reqPath === '/api/messages/sendText' || reqPath === '/sendText')) {
+      const providedKey = String(req.headers['api_key'] || req.headers['x-api-key'] || '');
+      if (!constantTimeEquals(providedKey, config.bridgeApiKey)) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Unauthorized' }));
+        return;
+      }
       const rawBody = await readRequestBody(req);
       let body;
       try {
@@ -387,8 +403,8 @@ function startOutboundBridgeServer() {
     res.end(JSON.stringify({ error: 'Not found', path: reqPath }));
   });
 
-  server.listen(config.bridgePort, () => {
-    console.log(`Outbound compatibility bridge listening on http://localhost:${config.bridgePort}`);
+  server.listen(config.bridgePort, config.bridgeHost, () => {
+    console.log(`Outbound compatibility bridge listening on http://${config.bridgeHost}:${config.bridgePort} (api_key required)`);
     console.log(`  - Forwarding /api/messages/sendText & /sendText -> ${SESSION_BASE}/messages/send-text`);
   });
 

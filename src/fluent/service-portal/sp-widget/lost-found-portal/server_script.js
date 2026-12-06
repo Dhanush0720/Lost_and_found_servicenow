@@ -59,6 +59,16 @@
         return s;
     }
 
+    // Removes internal WhatsApp tags and legacy finder name/phone lines from descriptions (LF-03)
+    function stripFinderPii(desc) {
+        return String(desc || '')
+            .replace(/\n?\[WA_(?:ID|PHONE):[^\]]+\]/g, '')
+            .replace(/^(?:Received|Reported) via WhatsApp from .*\n?/gim, '')
+            .replace(/^Full Message:[ \t]*\n?/gim, '')
+            .replace(/\+?\d[\d\s-]{8,}\d/g, '[number removed]')
+            .trim();
+    }
+
     function attachBase64Photo(targetGr, photoData) {
         if (!photoData || !targetGr || !targetGr.getUniqueValue()) return;
         try {
@@ -115,13 +125,16 @@
                     }
                     grQuick.setValue('storage_location', input.drop_desk);
                     grQuick.setValue('logged_by', gs.getUserID());
-                    grQuick.setValue('state', 'stored');
+                    // Only desk roles put items straight into custody; others await desk confirmation (LF-07)
+                    grQuick.setValue('state', roleProfile.canManageClaims ? 'stored' : 'pending_dropoff');
                     var quickSysId = grQuick.insert();
                     var quickNum = grQuick.getValue('number') || '';
                     if (quickSysId) attachBase64Photo(grQuick, input.photo_data);
 
                     data.createdNumber = quickNum;
-                    data.message = "Item " + quickNum + " registered in desk custody. AI match engine notified.";
+                    data.message = roleProfile.canManageClaims
+                        ? "Item " + quickNum + " registered in desk custody. Match suggestions updated."
+                        : "Item " + quickNum + " registered. Please hand it in at " + input.drop_desk + " so the desk can confirm custody.";
                     data.messageType = "success";
                 }
             }
@@ -169,12 +182,14 @@
                     grFound.setValue('found_date', normalizeDateTime(input.found_date));
                     grFound.setValue('storage_location', input.storage_location || 'Lost and Found Office');
                     grFound.setValue('logged_by', gs.getUserID());
-                    grFound.setValue('state', 'stored');
+                    grFound.setValue('state', roleProfile.canManageClaims ? 'stored' : 'pending_dropoff');
                     var foundSysId = grFound.insert();
                     if (foundSysId) attachBase64Photo(grFound, input.photo_data);
                     var foundNum = grFound.getValue('number') || '';
                     data.createdNumber = foundNum;
-                    data.message = "Found item " + foundNum + " recorded in desk custody.";
+                    data.message = roleProfile.canManageClaims
+                        ? "Found item " + foundNum + " recorded in desk custody."
+                        : "Found item " + foundNum + " recorded. Please hand it in at the Lost & Found desk so staff can confirm custody.";
                     data.messageType = "success";
                 }
             }
@@ -214,6 +229,9 @@
                             } else if (isDeskOverride && !overrideReason) {
                                 data.message = "Desk walk-in override requires an override note.";
                                 data.messageType = "error";
+                            } else if (String(input.proof_of_ownership || '').trim().length < 20) {
+                                data.message = "Please describe your proof of ownership in at least 20 characters.";
+                                data.messageType = "error";
                             } else {
                                 var grClaim = new GlideRecord('x_2334487_lost_and_claim');
                                 grClaim.initialize();
@@ -239,18 +257,51 @@
                 }
             }
 
+            // Desk confirms a finder-reported item is physically received (LF-07)
+            if (input.action === 'confirm_dropoff') {
+                if (!roleProfile.canManageClaims) {
+                    data.message = "Permission denied: Only desk staff, security, or admins can confirm drop-off.";
+                    data.messageType = "error";
+                } else {
+                    var grDrop = new GlideRecord('x_2334487_lost_and_found_item');
+                    if (!grDrop.get(input.found_item_id) || String(grDrop.getValue('state') || '') !== 'pending_dropoff') {
+                        data.message = "This item is not awaiting drop-off.";
+                        data.messageType = "error";
+                    } else {
+                        var newStorage = String(input.storage_location || '').trim().substring(0, 200);
+                        if (newStorage) grDrop.setValue('storage_location', newStorage);
+                        grDrop.setValue('state', 'stored');
+                        grDrop.update();
+                        data.message = "Custody confirmed for " + (grDrop.getValue('number') || '') + ".";
+                        data.messageType = "success";
+                    }
+                }
+            }
+
             // Accept/Reject Match Suggestion (Role gated: Admin, Staff)
             if (input.action === 'update_match_status') {
                 if (!roleProfile.canManageMatches) {
                     data.message = "Permission denied: Only Staff or Admin can accept or reject match suggestions.";
                     data.messageType = "error";
+                } else if (input.status !== 'accepted' && input.status !== 'rejected') {
+                    data.message = "Invalid match decision.";
+                    data.messageType = "error";
                 } else {
+                    // Transition and item-state rules are enforced by the Match Status Transition Guard BR (LF-04)
                     var grMatch = new GlideRecord('x_2334487_lost_and_match');
                     if (grMatch.get(input.match_id)) {
                         grMatch.setValue('status', input.status);
-                        grMatch.update();
-                        data.message = "Match suggestion marked as " + input.status + ".";
-                        data.messageType = "success";
+                        if (grMatch.update()) {
+                            data.message = "Match suggestion marked as " + input.status + ".";
+                            data.messageType = "success";
+                        } else {
+                            var matchErrs = gs.getErrorMessages();
+                            data.message = (matchErrs && matchErrs.length > 0) ? String(matchErrs[0]) : "Match decision rejected by validation rules.";
+                            data.messageType = "error";
+                        }
+                    } else {
+                        data.message = "Match suggestion not found.";
+                        data.messageType = "error";
                     }
                 }
             }
@@ -353,6 +404,7 @@
     var totalStoredFound = 0;
     var totalReturnedFound = 0;
     var totalHandoverPending = 0;
+    var totalPendingDropoff = 0;
     var whatsappInboundCount = 0;
     var categoryCounts = {};
     var sourceCounts = {
@@ -379,9 +431,10 @@
         var fStateVal = grF.getValue('state');
         var fDesc = grF.getValue('description') || '';
         var fEmpathy = getEmpathyNotice(fCat);
-        var fSource = detectReportSource(fDesc, grF.getValue('wa_message_id'));
+        var fSource = detectReportSource(fDesc, grF.getValue('wa_message_id') || grF.getValue('wa_phone'));
 
         if (fStateVal === 'stored') totalStoredFound++;
+        if (fStateVal === 'pending_dropoff') totalPendingDropoff++;
         if (fStateVal === 'returned') totalReturnedFound++;
         if (fStateVal === 'handover_pending') totalHandoverPending++;
         if (fSource.key === 'whatsapp') whatsappInboundCount++;
@@ -391,7 +444,7 @@
         sourceCounts[fSource.key].found++;
 
         // Strip internal [WA_ID:...] and [WA_PHONE:...] tags from user-facing card description
-        var cleanDesc = fDesc.replace(/\n?\[WA_(?:ID|PHONE):[^\]]+\]/g, '');
+        var cleanDesc = stripFinderPii(fDesc);
 
         data.foundItems.push({
             sys_id: fId,
@@ -433,7 +486,7 @@
         var lStateVal = grL.getValue('state');
         var lDesc = grL.getValue('description') || '';
         var lEmpathy = getEmpathyNotice(lCat);
-        var lSource = detectReportSource(lDesc, grL.getValue('wa_message_id'));
+        var lSource = detectReportSource(lDesc, grL.getValue('wa_message_id') || grL.getValue('wa_phone'));
 
         if (lStateVal === 'open') totalOpenLost++;
         if (lSource.key === 'whatsapp') whatsappInboundCount++;
@@ -510,7 +563,7 @@
                 found_category: fValid ? (fRef.getDisplayValue('category') || '') : '',
                 found_brand: fValid ? (fRef.getValue('brand') || '') : '',
                 found_colour: fValid ? (fRef.getValue('colour') || '') : '',
-                found_description: fValid ? (fRef.getValue('description') || '').replace(/\n?\[WA_(?:ID|PHONE):[^\]]+\]/g, '') : '',
+                found_description: fValid ? stripFinderPii(fRef.getValue('description')) : '',
                 found_location: fValid ? (fRef.getDisplayValue('found_location') || '') : '',
                 found_storage: fValid ? (fRef.getValue('storage_location') || '') : '',
                 found_date: fValid ? (fRef.getDisplayValue('found_date') || fRef.getDisplayValue('sys_created_on') || '') : '',
@@ -612,7 +665,10 @@
                 var linkedClaim = claimByPair[smLostId + '::' + smFoundId] || claimByPair['FOUND::' + smFoundId] || null;
                 var linkedState = linkedClaim ? String(linkedClaim.verification_state_val || '') : '';
                 var canShowStorage = linkedState === 'approved' || linkedState === 'completed';
-                var cleanFoundDesc = String(smFoundRef.getValue('description') || '').replace(/\n?\[WA_(?:ID|PHONE):[^\]]+\]/g, '');
+                // Identifying details stay hidden until the claim is approved, so proof cannot be copied from them (LF-06)
+                var canShowDetails = canShowStorage;
+                var cleanFoundDesc = canShowDetails ? stripFinderPii(smFoundRef.getValue('description')) : '';
+                var maskedTitle = (smFoundRef.getDisplayValue('category') || 'Item') + (smFoundRef.getValue('colour') ? ' · ' + smFoundRef.getValue('colour') : '');
                 data.studentMatches.push({
                     match_id: grSM.getUniqueValue(),
                     status: 'accepted',
@@ -624,14 +680,15 @@
                     band_label: smBand === 'high' ? 'High' : (smBand === 'medium' ? 'Medium' : 'Low'),
                     found_item_id: smFoundId,
                     found_number: smFoundRef.getValue('number') || '',
-                    found_title: smFoundRef.getValue('item_title') || '',
+                    found_title: canShowDetails ? (smFoundRef.getValue('item_title') || '') : maskedTitle,
+                    details_locked: !canShowDetails,
                     category: smFoundRef.getDisplayValue('category') || '',
-                    brand: smFoundRef.getValue('brand') || '',
+                    brand: canShowDetails ? (smFoundRef.getValue('brand') || '') : '',
                     colour: smFoundRef.getValue('colour') || '',
                     description: cleanFoundDesc,
                     found_location: smFoundRef.getDisplayValue('found_location') || 'Campus',
                     found_date: smFoundRef.getDisplayValue('found_date') || smFoundRef.getDisplayValue('sys_created_on') || '',
-                    photo_url: getFoundPhotoForMatchedOwner(smFoundId),
+                    photo_url: canShowDetails ? getFoundPhotoForMatchedOwner(smFoundId) : '',
                     claim_id: linkedClaim ? linkedClaim.sys_id : '',
                     claim_number: linkedClaim ? linkedClaim.number : '',
                     claim_state: linkedState,
@@ -662,7 +719,8 @@
                 matchFoundId = grMyMatch.getValue('found_item');
                 var fMatchRec = grMyMatch.found_item.getRefRecord();
                 if (fMatchRec && fMatchRec.isValidRecord()) {
-                    matchFoundTitle = fMatchRec.getValue('item_title') || grMyMatch.getDisplayValue('found_item');
+                    // Masked label only; full title is revealed on the My matches card after claim approval (LF-06)
+                    matchFoundTitle = fMatchRec.getDisplayValue('category') || 'Matched item';
                     matchDesk = fMatchRec.getDisplayValue('found_location') || 'Campus Desk';
                 }
             }
@@ -877,8 +935,8 @@
             return gaCh.next() ? parseInt(gaCh.getAggregate('COUNT', 'sys_id') || 0, 10) : 0;
         }
         var totalLostAll = countChannel('x_2334487_lost_and_lost_item', '');
-        var waFoundTotal = countChannel('x_2334487_lost_and_found_item', 'wa_message_idISNOTEMPTY^ORdescriptionCONTAINSReceived via WhatsApp');
-        var waLostTotal = countChannel('x_2334487_lost_and_lost_item', 'wa_message_idISNOTEMPTY^ORdescriptionCONTAINSReported via WhatsApp');
+        var waFoundTotal = countChannel('x_2334487_lost_and_found_item', 'wa_message_idISNOTEMPTY^ORwa_phoneISNOTEMPTY^ORdescriptionCONTAINSReceived via WhatsApp');
+        var waLostTotal = countChannel('x_2334487_lost_and_lost_item', 'wa_message_idISNOTEMPTY^ORwa_phoneISNOTEMPTY^ORdescriptionCONTAINSReported via WhatsApp');
         var qhFoundTotal = countChannel('x_2334487_lost_and_found_item', 'descriptionCONTAINS3-Click Quick Hand-In');
         var webFoundTotal = Math.max(0, totalFoundAll - waFoundTotal - qhFoundTotal);
         var webLostTotal = Math.max(0, totalLostAll - waLostTotal);
@@ -1048,17 +1106,22 @@
 
     var recoveryRate = totalFoundAll > 0 ? Math.round((totalReturnedFound / totalFoundAll) * 100) : 0;
 
-    data.integrationStatus = {
-        provider: gs.getProperty('x_2334487_lost_and.whatsapp.provider', 'openwa').toUpperCase(),
-        openwaUrl: gs.getProperty('x_2334487_lost_and.openwa.api_url', ''),
-        openwaEnabled: gs.getProperty('x_2334487_lost_and.openwa.enabled', 'true') === 'true',
-        twilioEnabled: gs.getProperty('x_2334487_lost_and.twilio.enabled', 'false') === 'true',
-        deskPhone: data.deskPhoneNumber,
-        whatsappRecords: whatsappInboundCount
-    };
+    // Integration details are admin-only and never include endpoint URLs or keys (LF-02)
+    data.integrationStatus = null;
+    if (roleProfile.isAdmin) {
+        data.integrationStatus = {
+            provider: gs.getProperty('x_2334487_lost_and.whatsapp.provider', 'openwa').toUpperCase(),
+            endpointConfigured: !!gs.getProperty('x_2334487_lost_and.openwa.api_url', ''),
+            openwaEnabled: gs.getProperty('x_2334487_lost_and.openwa.enabled', 'true') === 'true',
+            twilioEnabled: gs.getProperty('x_2334487_lost_and.twilio.enabled', 'false') === 'true',
+            deskPhone: data.deskPhoneNumber,
+            whatsappRecords: whatsappInboundCount
+        };
+    }
 
     data.stats = {
         storedFound: totalStoredFound,
+        pendingDropoff: totalPendingDropoff,
         matchedFound: totalMatchedFound,
         handoverPending: totalHandoverPending,
         returnedItems: totalReturnedFound,

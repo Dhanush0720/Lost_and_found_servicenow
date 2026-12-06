@@ -184,6 +184,39 @@ function isFollowUpMessage(rawText: string, hasPhoto: boolean): boolean {
     return true
 }
 
+var CATEGORY_RULES: { category: string; pattern: RegExp }[] = [
+    { category: 'id_card', pattern: /\b(?:id|id\s*card|identity\s*card|student\s*card|college\s*card|hall\s*ticket)\b/ },
+    { category: 'laptop', pattern: /\b(?:laptops?|macbook|chromebook|dell|hp|lenovo|asus|acer|thinkpad)\b/ },
+    { category: 'phone', pattern: /\b(?:phones?|mobile|iphone|smartphone|android|samsung|redmi|oneplus|vivo|oppo|realme)\b/ },
+    { category: 'keys', pattern: /\b(?:keys?|keychain|key\s*chain|key\s*ring)\b/ },
+    { category: 'wallet', pattern: /\b(?:wallets?|purse)\b/ },
+    { category: 'book', pattern: /\b(?:books?|textbook|notebook|record\s*book|notes)\b/ },
+    { category: 'bag', pattern: /\b(?:bags?|backpack|handbag|sling\s*bag)\b/ },
+    { category: 'accessory', pattern: /\b(?:watch|earbuds|airpods|earphones|headphones|charger|spectacles|glasses|bottle|umbrella|calculator)\b/ },
+]
+
+/**
+ * Category from free text using whole-word rules (LF-08). "inside", "did", "monkey" no longer match.
+ */
+export function detectWhatsAppCategory(text: string): string {
+    var lower = String(text || '').toLowerCase()
+    for (var i = 0; i < CATEGORY_RULES.length; i++) {
+        if (CATEGORY_RULES[i].pattern.test(lower)) return CATEGORY_RULES[i].category
+    }
+    return 'other'
+}
+
+/**
+ * Lost / found intent from free text using whole-word rules (LF-08). Returns '' when neither is clear.
+ * Found wins when both appear (e.g. "found the bag someone lost").
+ */
+export function detectWhatsAppIntent(text: string): string {
+    var lower = String(text || '').toLowerCase()
+    if (/\b(?:found|find|picked\s+up|dropped\s+at|handing\s+in|hand\s+in|handed\s+in)\b/.test(lower)) return 'found'
+    if (/\b(?:lost|missing|misplaced|forgot|forgotten|last\s+seen)\b/.test(lower)) return 'lost'
+    return ''
+}
+
 function capitalizeFirst(s: string): string {
     var trimmed = String(s || '').trim()
     if (!trimmed) return ''
@@ -501,14 +534,28 @@ export function handleWhatsAppInbound(request: any, response: any): void {
         var lowerText = normalizedMsg.toLowerCase()
         var bodyWithoutGreeting = lowerText.replace(/lost\s*(&|and)\s*found\s*(desk)?/gi, '')
 
-        // Detect Lost vs Found
-        var isFound = bodyWithoutGreeting.indexOf('found') !== -1 || bodyWithoutGreeting.indexOf('dropped at') !== -1
-        var isLost = !isFound && (
-            bodyWithoutGreeting.indexOf('lost') !== -1 ||
-            bodyWithoutGreeting.indexOf('missing') !== -1 ||
-            bodyWithoutGreeting.indexOf('misplaced') !== -1 ||
-            bodyWithoutGreeting.indexOf('forgot') !== -1
-        )
+        // Detect Lost vs Found with whole-word matching; messages with no clear intent create nothing (LF-08)
+        var intent = detectWhatsAppIntent(bodyWithoutGreeting)
+        var isFound = intent === 'found'
+        var isLost = intent === 'lost'
+        if (!intent) {
+            var helpReply =
+                'Hi! To report an item to Campus Lost & Found, please send one message like:\n' +
+                'I LOST my <item> - last seen at <place>\n' +
+                'or\n' +
+                'I FOUND a <item> - dropped at <desk>\n' +
+                'Add colour, brand and any marks. You can attach a photo.'
+            response.setStatus(200)
+            response.setBody({
+                success: true,
+                duplicate: false,
+                created: false,
+                reason: 'No lost/found intent detected; no record created',
+                reply_message: helpReply,
+                reply_sent_by_sn: senderPhone ? sendWhatsAppReply(senderPhone, helpReply) : false,
+            })
+            return
+        }
 
         // Parse structured template fields tolerantly (supports •, -, *, spaces, or bare lines)
         var parsedItemMatch = normalizedMsg.match(/^\s*[^a-z0-9\n]*Item:\s*(.+)$/im)
@@ -516,27 +563,10 @@ export function handleWhatsAppInbound(request: any, response: any): void {
         var parsedNoteMatch = normalizedMsg.match(/^\s*[^a-z0-9\n]*(?:Note|Details|Description):\s*(.+)$/im)
 
         // Detect Category (use note/full text when template Item is generic 'Other')
-        var category = 'other'
         var rawItemVal = parsedItemMatch && parsedItemMatch[1] ? parsedItemMatch[1].trim() : ''
         var rawNoteVal = parsedNoteMatch && parsedNoteMatch[1] ? parsedNoteMatch[1].trim() : ''
         var catTarget = (rawItemVal && rawItemVal.toLowerCase() !== 'other' ? rawItemVal : (rawNoteVal || normalizedMsg)).toLowerCase()
-        if (catTarget.indexOf('id') !== -1 || catTarget.indexOf('card') !== -1 || catTarget.indexOf('hall ticket') !== -1) {
-            category = 'id_card'
-        } else if (catTarget.indexOf('laptop') !== -1 || catTarget.indexOf('macbook') !== -1 || catTarget.indexOf('dell') !== -1 || catTarget.indexOf('hp') !== -1) {
-            category = 'laptop'
-        } else if (catTarget.indexOf('phone') !== -1 || catTarget.indexOf('mobile') !== -1 || catTarget.indexOf('iphone') !== -1) {
-            category = 'phone'
-        } else if (catTarget.indexOf('key') !== -1) {
-            category = 'keys'
-        } else if (catTarget.indexOf('wallet') !== -1 || catTarget.indexOf('purse') !== -1) {
-            category = 'wallet'
-        } else if (catTarget.indexOf('book') !== -1 || catTarget.indexOf('notes') !== -1) {
-            category = 'book'
-        } else if (catTarget.indexOf('bag') !== -1 || catTarget.indexOf('backpack') !== -1) {
-            category = 'bag'
-        } else if (catTarget.indexOf('watch') !== -1 || catTarget.indexOf('earbuds') !== -1 || catTarget.indexOf('airpods') !== -1 || catTarget.indexOf('charger') !== -1) {
-            category = 'accessory'
-        }
+        var category = detectWhatsAppCategory(catTarget)
 
         // Build clean Item Title (never pick template boilerplate like "I found an item on campus and want to report it:")
         var itemTitle = ''
@@ -595,7 +625,9 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             if (matchedUser.sysId) grLost.setValue('reporter', matchedUser.sysId)
             if (msgId) grLost.setValue('wa_message_id', msgId)
             if (cleanDigitsPhone) grLost.setValue('wa_phone', cleanDigitsPhone)
-            grLost.setValue('description', 'Reported via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + normalizedMsg)
+            // Sender identity lives in dedicated, ACL-protected fields; description holds only the message (LF-03)
+            grLost.setValue('wa_sender_name', String(senderName || '').substring(0, 100))
+            grLost.setValue('description', normalizedMsg)
             grLost.setValue('state', 'open')
             var lostSysId = grLost.insert()
             if (lostSysId && validatedPhoto) {
@@ -628,9 +660,12 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             if (matchedUser.sysId) grFound.setValue('logged_by', matchedUser.sysId)
             if (msgId) grFound.setValue('wa_message_id', msgId)
             if (cleanDigitsPhone) grFound.setValue('wa_phone', cleanDigitsPhone)
-            grFound.setValue('description', 'Received via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + normalizedMsg)
+            // Finder identity lives in dedicated, ACL-protected fields; description holds only the message (LF-03)
+            grFound.setValue('wa_sender_name', String(senderName || '').substring(0, 100))
+            grFound.setValue('description', normalizedMsg)
             grFound.setValue('storage_location', dropDesk)
-            grFound.setValue('state', 'stored')
+            // WhatsApp finders have not handed the item to the desk yet (LF-07)
+            grFound.setValue('state', 'pending_dropoff')
             var foundSysId = grFound.insert()
             if (foundSysId && validatedPhoto) {
                 photoAttached = attachPhotoToRecord(grFound, validatedPhoto.base64Str, validatedPhoto.mimeType)
@@ -645,9 +680,9 @@ export function handleWhatsAppInbound(request: any, response: any): void {
                 'Item: ' + itemTitle + '\n' +
                 'Category: ' + categoryDisplay + '\n' +
                 'Location: ' + matchedLocationName + '\n' +
-                'Desk Custody: ' + dropDesk + '\n' +
+                'Hand in at: ' + dropDesk + '\n' +
                 (photoAttached ? 'Photo: Attached\n' : '') +
-                'Status: Stored\n\n' +
+                'Status: Awaiting desk drop-off (please hand the item to the desk)\n\n' +
                 'View portal: ' + portalUrl
 
             if (senderPhone) {

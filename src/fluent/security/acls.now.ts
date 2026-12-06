@@ -126,7 +126,7 @@ Acl({
     operation: 'read',
     roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor, roleStudent],
     adminOverrides: true,
-    description: 'Admins, desk staff, staff, security, and auditors read all Found Items; matched reporters read only their accepted match Found Item',
+    description: 'Admins, desk staff, staff, security, and auditors read all Found Items; owners read a Found Item only after their claim on it is approved',
     script: `
         answer = (function() {
             if (gs.hasRole('x_2334487_lost_and.admin') ||
@@ -136,13 +136,14 @@ Acl({
                 gs.hasRole('x_2334487_lost_and.auditor')) {
                 return true;
             }
-            var grM = new GlideRecord('x_2334487_lost_and_match');
-            grM.addQuery('found_item', current.getUniqueValue());
-            grM.addQuery('status', 'accepted');
-            grM.addQuery('lost_item.reporter', gs.getUserID());
-            grM.setLimit(1);
-            grM.query();
-            return grM.next();
+            // Owners read the full Found Item only after their claim is approved (LF-06)
+            var grC = new GlideRecord('x_2334487_lost_and_claim');
+            grC.addQuery('found_item', current.getUniqueValue());
+            grC.addQuery('claimant', gs.getUserID());
+            grC.addQuery('verification_state', 'IN', 'approved,completed');
+            grC.setLimit(1);
+            grC.query();
+            return grC.next();
         })();
     `,
 })
@@ -625,13 +626,14 @@ Acl({
             var tId = String(current.getValue('table_sys_id') || '');
             if (!tId) return false;
             if (tName === 'x_2334487_lost_and_found_item') {
-                var grM = new GlideRecord('x_2334487_lost_and_match');
-                grM.addQuery('found_item', tId);
-                grM.addQuery('status', 'accepted');
-                grM.addQuery('lost_item.reporter', gs.getUserID());
-                grM.setLimit(1);
-                grM.query();
-                return grM.next();
+                // Found-item photos are released to the owner only after claim approval (LF-06)
+                var grC = new GlideRecord('x_2334487_lost_and_claim');
+                grC.addQuery('found_item', tId);
+                grC.addQuery('claimant', gs.getUserID());
+                grC.addQuery('verification_state', 'IN', 'approved,completed');
+                grC.setLimit(1);
+                grC.query();
+                return grC.next();
             }
             if (tName === 'x_2334487_lost_and_lost_item') {
                 var grL = new GlideRecord('x_2334487_lost_and_lost_item');
@@ -640,4 +642,51 @@ Acl({
             return false;
         })();
     `,
+})
+
+// ════════════════════════════════════════════════════
+// FIELD-LEVEL READ ACLs — Finder identity is visible to desk roles and auditors only (LF-03)
+// ════════════════════════════════════════════════════
+Acl({
+    $id: Now.ID['acl_found_item_wa_phone_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'wa_phone',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
+    adminOverrides: true,
+    description: 'Finder WhatsApp phone is visible to desk roles and auditors only, never to the matched owner',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_wa_sender_name_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'wa_sender_name',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
+    adminOverrides: true,
+    description: 'Finder WhatsApp name is visible to desk roles and auditors only, never to the matched owner',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_wa_message_id_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'wa_message_id',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
+    adminOverrides: true,
+    description: 'WhatsApp message id is visible to desk roles and auditors only',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_logged_by_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'logged_by',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
+    adminOverrides: true,
+    description: 'Finder identity (logged_by) is visible to desk roles and auditors only, never to the matched owner',
 })

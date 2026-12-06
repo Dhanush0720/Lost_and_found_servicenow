@@ -58,6 +58,11 @@ export function validateClaimBeforeSave(current: GlideRecord, previous: GlideRec
             return
         }
 
+        if (String(current.getValue('proof_of_ownership') || '').trim().length < 20) {
+            abortClaim(current, 'Proof of ownership must be at least 20 characters.')
+            return
+        }
+
         var fState = String(grFound.getValue('state') || '')
         if (fState !== 'stored' && fState !== 'matched') {
             abortClaim(current, 'This found item is not available to claim (current state: ' + fState + ').')

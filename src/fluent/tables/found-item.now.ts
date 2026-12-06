@@ -5,6 +5,7 @@ export const x_2334487_lost_and_found_item = Table({
     name: 'x_2334487_lost_and_found_item',
     label: 'Found Item',
     isExtensible: false,
+    audit: true,
     allowWebServiceAccess: true,
     accessibleFrom: 'public',
     actions: { read: true, create: false, update: false, delete: false },
@@ -75,6 +76,10 @@ export const x_2334487_lost_and_found_item = Table({
             label: 'WhatsApp phone',
             maxLength: 40,
         }),
+        wa_sender_name: StringColumn({
+            label: 'WhatsApp sender name',
+            maxLength: 100,
+        }),
         matched_on: DateTimeColumn({
             label: 'Matched on',
         }),
@@ -85,6 +90,7 @@ export const x_2334487_lost_and_found_item = Table({
             label: 'State',
             default: 'stored',
             choices: {
+                pending_dropoff: { label: 'Awaiting desk drop-off', value: 'pending_dropoff' },
                 stored: { label: 'Stored', value: 'stored' },
                 matched: { label: 'Matched', value: 'matched' },
                 handover_pending: { label: 'Handover pending', value: 'handover_pending' },

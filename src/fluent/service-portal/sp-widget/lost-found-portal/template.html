@@ -292,6 +292,8 @@
                 {{m.brand}}</span> <span ng-if="m.colour">· {{m.colour}}</span></p>
             <p class="lf-m" style="font-size:13px" ng-if="m.description">{{m.description}}</p>
             <p class="lf-m" style="font-size:13px">Found: {{m.found_location}} · {{c.formatShortDate(m.found_date)}}</p>
+            <p class="lf-m" style="font-size:12px" ng-if="m.details_locked">Photo and identifying details are shown
+              after the desk approves your claim. Describe details only the owner would know.</p>
 
             <div style="margin-top:auto;padding-top:12px">
               <button type="button" class="lf-p on" style="width:100%"
@@ -821,7 +823,7 @@
           </section>
 
           <!-- WhatsApp Integration Monitor -->
-          <section class="lf-gl" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+          <section class="lf-gl" ng-if="c.data.integrationStatus" style="padding:20px;display:flex;flex-direction:column;gap:12px">
             <div style="display:flex;justify-content:space-between;align-items:center">
               <h2 class="lf-h" style="font-size:17px">WhatsApp Inbound Bridge</h2>
               <span class="lf-s hi">{{c.data.integrationStatus.provider}} ACTIVE</span>
@@ -911,6 +913,12 @@
               · {{c.formatShortDate(item.found_date)}}</p>
             <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
               <span class="lf-s" ng-class="item.is_whatsapp ? 'me' : 'hi'">{{item.source_label || 'Web Form'}}</span>
+            </div>
+            <div style="margin-top:auto;padding-top:12px"
+              ng-if="item.state_val === 'pending_dropoff' && c.data.roleProfile.canManageClaims">
+              <p class="lf-m" style="font-size:12px;margin:0 0 6px">Reported by finder, not yet received at the desk.</p>
+              <button type="button" class="lf-p sm on" style="width:100%" ng-disabled="c.isSubmitting"
+                ng-click="c.confirmDropoff(item)">Confirm received at desk</button>
             </div>
             <div style="margin-top:auto;padding-top:12px"
               ng-if="(item.state_val === 'stored' || item.state_val === 'matched') && c.data.roleProfile.canManageClaims">
@@ -1249,12 +1257,12 @@
 
       <label class="lf-f" for="lfClaimProof">Proof of ownership</label>
       <textarea id="lfClaimProof" class="lf-i" rows="4" ng-model="c.claimData.proof_of_ownership"
-        placeholder="Describe unique marks, serial number, wallpaper, or items inside..."></textarea>
+        placeholder="Describe things only the owner would know: serial number, lock screen, unique marks, items inside... (min. 20 characters)"></textarea>
 
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
         <button type="button" class="lf-p" ng-click="c.closeClaimModal()">Cancel</button>
         <button type="button" class="lf-p on"
-          ng-disabled="c.isSubmitting || !c.claimData.proof_of_ownership || (!c.claimData.lost_item_id && !c.claimData.desk_override)"
+          ng-disabled="c.isSubmitting || !c.claimData.proof_of_ownership || c.claimData.proof_of_ownership.trim().length < 20 || (!c.claimData.lost_item_id && !c.claimData.desk_override)"
           ng-click="c.submitClaim()">
           {{c.isSubmitting ? 'Submitting...' : 'Submit claim'}}
         </button>
