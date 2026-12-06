@@ -1,5 +1,5 @@
 import '@servicenow/sdk/global'
-import { Table, ReferenceColumn, IntegerColumn, ChoiceColumn, MultiLineTextColumn, DateTimeColumn } from '@servicenow/sdk/core'
+import { Table, ReferenceColumn, IntegerColumn, ChoiceColumn, MultiLineTextColumn, DateTimeColumn, StringColumn } from '@servicenow/sdk/core'
 
 export const x_2334487_lost_and_match = Table({
     name: 'x_2334487_lost_and_match',
@@ -37,6 +37,29 @@ export const x_2334487_lost_and_match = Table({
         score_breakdown: MultiLineTextColumn({
             label: 'Score breakdown',
             maxLength: 4000,
+        }),
+        scoring_method: ChoiceColumn({
+            label: 'Scoring method',
+            default: 'rules',
+            choices: {
+                rules: { label: 'Rule-based', value: 'rules' },
+                rules_ai: { label: 'Rule-based + AI', value: 'rules_ai' },
+            },
+            dropdown: 'dropdown_with_none',
+        }),
+        rule_score: IntegerColumn({
+            label: 'Rule-based score',
+            min: 0,
+            max: 100,
+        }),
+        ai_score: IntegerColumn({
+            label: 'AI similarity',
+            min: 0,
+            max: 100,
+        }),
+        ai_reason: StringColumn({
+            label: 'AI reasoning',
+            maxLength: 300,
         }),
         status: ChoiceColumn({
             label: 'Status',

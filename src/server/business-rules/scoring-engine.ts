@@ -141,12 +141,34 @@ export function getBand(score: number): string {
  * Creates or updates a match suggestion. Never overwrites Accepted or Rejected.
  * Outbound WhatsApp alerts are handled asynchronously via Async Business Rules.
  */
+export interface AiMatchInfo {
+    ruleScore: number
+    aiScore: number
+    aiReason: string
+}
+
+function applyScoringFields(gr: GlideRecord, score: number, ai?: AiMatchInfo): void {
+    if (ai) {
+        gr.setValue('scoring_method', 'rules_ai')
+        gr.setValue('rule_score', ai.ruleScore)
+        gr.setValue('ai_score', ai.aiScore)
+        gr.setValue('ai_reason', ai.aiReason)
+    } else {
+        // Rule-only (re)score: clear any stale AI opinion; the async AI step re-runs afterwards if enabled
+        gr.setValue('scoring_method', 'rules')
+        gr.setValue('rule_score', score)
+        gr.setValue('ai_score', '')
+        gr.setValue('ai_reason', '')
+    }
+}
+
 export function upsertMatchSuggestion(
     lostSysId: string,
     foundSysId: string,
     score: number,
     band: string,
-    breakdown: Record<string, number>
+    breakdown: Record<string, number>,
+    ai?: AiMatchInfo
 ): void {
     var existing = new GlideRecord('x_2334487_lost_and_match')
     existing.addQuery('lost_item', lostSysId)
@@ -162,6 +184,7 @@ export function upsertMatchSuggestion(
         existing.setValue('confidence_score', score)
         existing.setValue('band', band)
         existing.setValue('score_breakdown', JSON.stringify(breakdown))
+        applyScoringFields(existing, score, ai)
         existing.setValue('status', 'suggested')
         existing.update()
     } else {
@@ -172,6 +195,7 @@ export function upsertMatchSuggestion(
         match.setValue('confidence_score', score)
         match.setValue('band', band)
         match.setValue('score_breakdown', JSON.stringify(breakdown))
+        applyScoringFields(match, score, ai)
         match.setValue('status', 'suggested')
         match.insert()
     }

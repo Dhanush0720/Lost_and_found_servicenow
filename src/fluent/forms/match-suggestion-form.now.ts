@@ -22,6 +22,10 @@ Form({
                 {
                     layout: 'one-column',
                     elements: [
+                        { field: 'scoring_method', type: 'table_field' },
+                        { field: 'rule_score', type: 'table_field' },
+                        { field: 'ai_score', type: 'table_field' },
+                        { field: 'ai_reason', type: 'table_field' },
                         { field: 'score_breakdown', type: 'table_field' },
                     ],
                 },

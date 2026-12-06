@@ -251,6 +251,22 @@ declare global {
                         table: 'sys_module'
                         id: '7eb2e020d95f4198b2c9459c17d63a64'
                     }
+                    br_ai_rerank_found_insert: {
+                        table: 'sys_script'
+                        id: '01a480ca79c14e2f9bb218dddefe712d'
+                    }
+                    br_ai_rerank_found_update: {
+                        table: 'sys_script'
+                        id: '0f29ceb17503402ab0edb623acf9aee6'
+                    }
+                    br_ai_rerank_lost_insert: {
+                        table: 'sys_script'
+                        id: '1be00abb192a4cad84d5cc4801eea21d'
+                    }
+                    br_ai_rerank_lost_update: {
+                        table: 'sys_script'
+                        id: '90e133a63e3c40fabba1cb4cf7b270a1'
+                    }
                     br_async_wa_claim_notify: {
                         table: 'sys_script'
                         id: '83347a9009594327b41ceed98732af67'
@@ -675,6 +691,34 @@ declare global {
                         table: 'sp_portal'
                         id: 'a0b279e90e6141cf96179710679ea450'
                     }
+                    prop_ai_api_key: {
+                        table: 'sys_properties'
+                        id: '74cd38b1d7ca4dabb423e900aa980e91'
+                    }
+                    prop_ai_enabled: {
+                        table: 'sys_properties'
+                        id: '87171b3e87b441bd9632b60831ba3dcf'
+                    }
+                    prop_ai_endpoint: {
+                        table: 'sys_properties'
+                        id: '3090a697675e45dc928560cfe6d79c0a'
+                    }
+                    prop_ai_max_candidates: {
+                        table: 'sys_properties'
+                        id: '850df3658a5b4778b50563a3c2e651d0'
+                    }
+                    prop_ai_min_rule_score: {
+                        table: 'sys_properties'
+                        id: 'f254ce6d7eaf4d79b5608fd237289830'
+                    }
+                    prop_ai_model: {
+                        table: 'sys_properties'
+                        id: '3b94e31d2a924bf2a4aa794c7a3b15d5'
+                    }
+                    prop_ai_weight: {
+                        table: 'sys_properties'
+                        id: '021d1e4962224400a0c50e7b78bc569f'
+                    }
                     prop_desk_phone_number: {
                         table: 'sys_properties'
                         id: 'feefb315d25c451fa4f7555e854964ad'
@@ -730,6 +774,10 @@ declare global {
                     row_lost_found_main: {
                         table: 'sp_row'
                         id: '55ea36128f8640c4a8ad05a97b52c838'
+                    }
+                    'src_server_business-rules_ai-matcher_ts': {
+                        table: 'sys_module'
+                        id: '22e3eaf545e54d7b90d43e1148961398'
                     }
                     'src_server_business-rules_async-whatsapp-notifications_ts': {
                         table: 'sys_module'
@@ -1059,6 +1107,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '0c6f1d460c794435988d5dd9d80e1170'
+                        key: {
+                            sys_ui_section: {
+                                id: '1551103e41684fb9ae97fc18fbbe5896'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Match Details'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'scoring_method'
+                            position: '8'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '0ca2538c805142448b78cda31110371e'
                         key: {
@@ -1232,6 +1302,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '15bdd1d8f54c404882ac7a24b123e0a7'
+                        key: {
+                            sys_ui_section: {
+                                id: '1551103e41684fb9ae97fc18fbbe5896'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Match Details'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'score_breakdown'
+                            position: '12'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '160141cabb68479e975b4dc030cbb76a'
                         key: {
@@ -1308,6 +1400,17 @@ declare global {
                             }
                             element: 'description'
                             position: '9'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '17a43acdef184d85a816d7ecaead7c46'
+                        key: {
+                            name: 'x_2334487_lost_and_match'
+                            element: 'scoring_method'
+                            value: 'rules'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -1556,6 +1659,17 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: '24be1ecc37d342d1b214da9a986e9b0f'
+                        key: {
+                            name: 'x_2334487_lost_and_match'
+                            element: 'scoring_method'
+                            value: 'rules_ai'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_ui_form_section'
                         id: '24ea0b89064c4413bd32dcf7e884d6de'
                         key: {
@@ -1621,6 +1735,14 @@ declare global {
                                     name: 'x_2334487_lost_and.staff'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '285947fc4893448b994d9c610de9ae93'
+                        key: {
+                            name: 'x_2334487_lost_and_match'
+                            element: 'ai_score'
                         }
                     },
                     {
@@ -1876,6 +1998,28 @@ declare global {
                     },
                     {
                         table: 'sys_ui_element'
+                        id: '333e92ed29b545db8d86a336f095278e'
+                        key: {
+                            sys_ui_section: {
+                                id: '1551103e41684fb9ae97fc18fbbe5896'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Match Details'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'ai_reason'
+                            position: '11'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
                         id: '3356d2e0e8b6486a993e3fa2f4965021'
                         key: {
                             sys_ui_section: {
@@ -1916,6 +2060,14 @@ declare global {
                             }
                             element: 'band'
                             position: '6'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '34478b7419204057b67135284146aaa3'
+                        key: {
+                            name: 'x_2334487_lost_and_match'
+                            element: 'scoring_method'
                         }
                     },
                     {
@@ -2434,6 +2586,14 @@ declare global {
                         id: '45e4189030404e1e9bf1015ebdb1eb57'
                         key: {
                             name: 'x_2334487_lost_and.admin'
+                        }
+                    },
+                    {
+                        table: 'sys_choice_set'
+                        id: '46590bc1ea134d6bb2f5895ec53402d6'
+                        key: {
+                            name: 'x_2334487_lost_and_match'
+                            element: 'scoring_method'
                         }
                     },
                     {
@@ -3243,6 +3403,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '607a93c3acd04fd9a076573e5cf222be'
+                        key: {
+                            name: 'x_2334487_lost_and_match'
+                            element: 'rule_score'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '61125dcb5630471caf3551b06a4aa840'
                         key: {
@@ -3464,6 +3633,14 @@ declare global {
                                     name: 'x_2334487_lost_and.security'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '6a8f20bb9cef4957bc77535bd252f00f'
+                        key: {
+                            name: 'x_2334487_lost_and_match'
+                            element: 'rule_score'
                         }
                     },
                     {
@@ -4609,6 +4786,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '98a5eb2213e548dcba24ee12c7402102'
+                        key: {
+                            name: 'x_2334487_lost_and_match'
+                            element: 'ai_reason'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '98b4267c70594ee2981d0dad022238bd'
                         key: {
@@ -4998,6 +5184,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'ad64fbd6b72147d286baee07bf7ce6af'
+                        key: {
+                            name: 'x_2334487_lost_and_match'
+                            element: 'ai_score'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'adf06ef3c8b84de88179dc8368c991f1'
                         key: {
@@ -5167,6 +5362,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'b35e462d1a984bc9b0802e9cd921b978'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '1551103e41684fb9ae97fc18fbbe5896'
@@ -5636,6 +5832,28 @@ declare global {
                         key: {
                             name: 'x_2334487_lost_and_found_item'
                             element: 'category'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'c7d9e92341444526bf327f3d25a8f3f7'
+                        key: {
+                            sys_ui_section: {
+                                id: '1551103e41684fb9ae97fc18fbbe5896'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Match Details'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'ai_score'
+                            position: '10'
                         }
                     },
                     {
@@ -6290,6 +6508,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'e4d7c5f1831942f4a041ffc817a73a30'
+                        key: {
+                            name: 'x_2334487_lost_and_match'
+                            element: 'ai_reason'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: 'e5bdcabb43f74a329c1ef2a5a27765ea'
                         key: {
@@ -6298,6 +6524,15 @@ declare global {
                             value: 'book'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'e67b77daa7234a17a1732c281d16985c'
+                        key: {
+                            name: 'x_2334487_lost_and_match'
+                            element: 'scoring_method'
+                            language: 'en'
                         }
                     },
                     {
@@ -6843,6 +7078,28 @@ declare global {
                                     name: 'x_2334487_lost_and.admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'fe10f8b0d14e4f86b63ad042e7c43143'
+                        key: {
+                            sys_ui_section: {
+                                id: '1551103e41684fb9ae97fc18fbbe5896'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Match Details'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'rule_score'
+                            position: '9'
                         }
                     },
                     {

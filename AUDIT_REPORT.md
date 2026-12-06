@@ -8,7 +8,7 @@
 
 ---
 
-## P0 fix status (2026-12-06, uncommitted on `fix/audit-hardening`)
+## P0 fix status (2026-12-06, on `fix/audit-hardening`)
 
 | Issue | Status | Verified how |
 |---|---|---|
@@ -22,6 +22,18 @@
 | LF-08 WhatsApp parsing | Fixed: whole-word intent/category rules; no intent gives a help reply and no record | EXEC: 12/13 sample messages as expected (1 ambiguous: "side bag with notes inside" gives Book) |
 
 **Still required on the instance:** deploy, set the bridge key, and run the §9 instance test cases (TC-R02–R04, TC-S01–S06, TC-F01, TC-C04).
+
+## P1 LF-09 status: AI step implemented (option A, free tier)
+
+| Item | Detail |
+|---|---|
+| What | Optional AI re-ranking after the rule-based engine. Async business rules on lost/found insert and attribute change send the item plus up to 8 same-category candidates (rule score ≥ 15) to an LLM in **one** call, then blend: `final = rule × 0.6 + AI × 0.4` (weight configurable). |
+| Provider | Any OpenAI-compatible chat endpoint. Default: Google Gemini API free tier (`gemini-flash-latest`); Groq also works. Properties `x_2334487_lost_and.ai.*`; **off by default**. |
+| Fallback | AI disabled, key missing, HTTP error/timeout (25 s) or unparseable reply leaves the rule-based suggestions unchanged and logs a warning. Accepted/rejected matches are never rescored. |
+| Privacy | Only title, category, brand, colour, sanitised description (WhatsApp header, phones, emails stripped), location name and date are sent. No names, phones or user IDs. Free-tier providers may use submitted data to improve their models; this is acceptable for demo data only. |
+| Transparency | Match records get `scoring_method`, `rule_score`, `ai_score`, `ai_reasoning`; the portal match inspector shows the AI score and reason. Staff still accept or reject. |
+| Side fix | Async WhatsApp high-match alert now fires on `band CHANGES TO high` only, so rescoring does not resend it. |
+| Verified | EXEC: 16/16 mocked tests (disabled, no key, batching, auth header, PII not in prompt, returned items excluded, blended insert, HTTP 429 fallback, garbage reply, accepted untouched, AI disagreement lowers score, found-side direction, parser bounds, sanitiser, prompt-injection note); `now-sdk build` succeeds. **Not yet run against a real model or on the instance.** |
 
 ---
 
@@ -439,7 +451,7 @@ Status legend: **EXEC-PASS / EXEC-FAIL** = actually executed. **NOT RUN** = not 
 | LF-06 | Ownership proof written after seeing full item details | Portal, found-item read ACL | High | Fraudulent claims | Mask until approval; secret-attribute questions | **P0** |
 | LF-07 | Non-desk users create items directly in "stored" custody | Portal, webhook, custody BR | High | False chain of custody | `pending_dropoff` state + desk confirmation | **P0** |
 | LF-08 | WhatsApp: unclassified msgs become Found Items; substring category bug | Webhook | High | Phantom records, missed matches | Require intent; word-boundary regex | **P0** |
-| LF-09 | No Generative AI despite claims; "AI" wording | Matching, UI, PDF | High (honesty/scope) | Judges/users misled | Either implement AI step with fallback or relabel "rule-based smart matching" | **P1** |
+| LF-09 | No Generative AI despite claims; "AI" wording | Matching, UI, PDF | High (honesty/scope) | Judges/users misled | Either implement AI step with fallback or relabel "rule-based smart matching" | **P1**: AI step implemented (see LF-09 status) |
 | LF-10 | Scoring: mismatches still HIGH, blank bonus, directional date, no normalisation | Scoring engine | High | Wrong owners alerted, wrong accepts | §6.2 changes | **P1** |
 | LF-11 | Auto-rejected siblings stamped as human-reviewed; never restored after claim rejection; no rescore | Match BRs, claim BR | High | Valid matches lost permanently | `superseded` status; restore + rescore on claim reject | **P1** |
 | LF-12 | Zombie/stale suggestions | Scoring, claim BR | Medium | Noise in queue and student view | Retract on state exit / below threshold | **P1** |

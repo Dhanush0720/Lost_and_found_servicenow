@@ -12,8 +12,8 @@ export const AsyncWhatsAppMatchAlert = BusinessRule({
     when: 'async',
     action: ['insert', 'update'],
     order: 300,
-    filterCondition: 'band=high^status=suggested',
-    description: 'Send WhatsApp notification asynchronously after commit when a high-confidence match is suggested',
+    filterCondition: 'bandCHANGESTOhigh^status=suggested',
+    description: 'Send WhatsApp notification asynchronously after commit when a match becomes high-confidence (once, not on every rescore)',
     script: sendAsyncMatchWhatsAppAlert,
 })
 

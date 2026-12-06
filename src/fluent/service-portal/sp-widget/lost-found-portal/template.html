@@ -732,6 +732,17 @@
             </table>
           </div>
 
+          <div class="lf-gl" style="margin-top:16px;padding:14px 16px" ng-if="c.selectedMatch.scoring_method === 'rules_ai'">
+            <p style="margin:0;font-weight:600">AI similarity: {{c.selectedMatch.ai_score}} / 100</p>
+            <p class="lf-m" style="font-size:13px;margin:4px 0 0" ng-if="c.selectedMatch.ai_reason">{{c.selectedMatch.ai_reason}}</p>
+            <p class="lf-m" style="font-size:12px;margin:6px 0 0">
+              Final score blends the rule-based points above ({{c.selectedMatch.rule_score}}) with the AI similarity. Staff still decide.
+            </p>
+          </div>
+          <p class="lf-m" style="font-size:12px;margin:12px 0 0" ng-if="c.selectedMatch.scoring_method !== 'rules_ai'">
+            Scored by rules only (AI matching off, unavailable, or not yet run for this pair).
+          </p>
+
           <div
             style="margin-top:auto;padding-top:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
             <span class="lf-m" style="font-size:13px;max-width:380px">

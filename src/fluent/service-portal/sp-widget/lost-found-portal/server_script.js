@@ -572,6 +572,10 @@
                 band_label: bandVal === 'high' ? 'High confidence' : (bandVal === 'medium' ? 'Medium confidence' : 'Low confidence'),
                 status: grM.getValue('status') || 'suggested',
                 status_dv: grM.getDisplayValue('status'),
+                scoring_method: grM.getValue('scoring_method') || 'rules',
+                rule_score: grM.getValue('rule_score') ? parseInt(grM.getValue('rule_score'), 10) : null,
+                ai_score: grM.getValue('ai_score') ? parseInt(grM.getValue('ai_score'), 10) : null,
+                ai_reason: grM.getValue('ai_reason') || '',
                 breakdown: {
                     description: parseInt(breakdownObj.description || 0, 10),
                     category: parseInt(breakdownObj.category || 0, 10),
