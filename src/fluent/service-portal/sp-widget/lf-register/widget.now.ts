@@ -12,4 +12,5 @@ export const lostFoundRegisterWidget = SPWidget({
     serverScript: Now.include('./server_script.js'),
     customCss: Now.include('./styles.css'),
     hasPreview: false,
+    public: true, // must render for visitors who are not signed in
 })
