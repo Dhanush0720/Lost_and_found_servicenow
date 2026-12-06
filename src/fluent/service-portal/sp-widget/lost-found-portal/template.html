@@ -769,7 +769,7 @@
             <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
               <span class="lf-s" ng-class="item.is_whatsapp ? 'me' : 'hi'">{{item.source_label || 'Web Form'}}</span>
             </div>
-            <div style="margin-top:auto;padding-top:12px" ng-if="item.state_val === 'stored' && c.data.roleProfile.canManageClaims">
+            <div style="margin-top:auto;padding-top:12px" ng-if="(item.state_val === 'stored' || item.state_val === 'matched') && c.data.roleProfile.canManageClaims">
               <button type="button" class="lf-p sm" style="width:100%" ng-click="c.openClaimModal(item)">Log Claim / Assign</button>
             </div>
           </article>
@@ -1029,11 +1029,23 @@
         Item: <b style="color:#fff">{{c.claimData.found_item_title}}</b>
       </p>
 
-      <label class="lf-f" for="lfClaimLostSelect" ng-if="c.data.myLostItems.length > 0">Link your lost report (optional)</label>
+      <label class="lf-f" for="lfClaimLostSelect" ng-if="c.data.myLostItems.length > 0">Link your lost report</label>
       <select id="lfClaimLostSelect" class="lf-i" ng-if="c.data.myLostItems.length > 0" ng-model="c.claimData.lost_item_id">
-        <option value="">Create automatic link for this claim</option>
+        <option value="">{{c.data.roleProfile.canManageClaims ? 'Walk-in override (no lost report linked)' : 'Select your matched lost report'}}</option>
         <option ng-repeat="myL in c.data.myLostItems" value="{{myL.sys_id}}">{{myL.number}} · {{myL.item_title}}</option>
       </select>
+
+      <div ng-if="c.data.roleProfile.canManageClaims" style="margin-top:12px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px">
+          <input type="checkbox" ng-model="c.claimData.desk_override">
+          <span>Desk Walk-In Override (logged to Custody Log)</span>
+        </label>
+        <div ng-if="c.claimData.desk_override" style="margin-top:8px">
+          <label class="lf-f" for="lfClaimOverrideReason">Override reason (mandatory)</label>
+          <input id="lfClaimOverrideReason" class="lf-i" ng-model="c.claimData.override_reason"
+                 placeholder="e.g. Student verified college ID card in person at security desk">
+        </div>
+      </div>
 
       <label class="lf-f" for="lfClaimProof">Proof of ownership</label>
       <textarea id="lfClaimProof" class="lf-i" rows="4" ng-model="c.claimData.proof_of_ownership"
@@ -1041,7 +1053,7 @@
 
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px">
         <button type="button" class="lf-p" ng-click="c.closeClaimModal()">Cancel</button>
-        <button type="button" class="lf-p on" ng-disabled="c.isSubmitting || !c.claimData.proof_of_ownership"
+        <button type="button" class="lf-p on" ng-disabled="c.isSubmitting || !c.claimData.proof_of_ownership || (!c.claimData.lost_item_id && !c.claimData.desk_override)"
                 ng-click="c.submitClaim()">
           {{c.isSubmitting ? 'Submitting...' : 'Submit claim'}}
         </button>

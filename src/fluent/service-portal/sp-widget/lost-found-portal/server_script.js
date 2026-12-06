@@ -149,56 +149,61 @@
                 data.messageType = "success";
             }
 
-            // Submit Ownership Claim (available to all authenticated users, with duplicate-claim guard)
+            // Submit Ownership Claim (requires accepted match unless Desk Walk-In Override; no auto-creation of open lost items)
             if (input.action === 'submit_claim') {
                 if (!input.found_item_id) {
                     data.message = "Please select a valid found item to claim.";
                     data.messageType = "error";
                 } else {
                     var grRefFound = new GlideRecord('x_2334487_lost_and_found_item');
-                    if (!grRefFound.get(input.found_item_id)) {
+                    var fClaimState = grRefFound.get(input.found_item_id) ? String(grRefFound.getValue('state') || '') : '';
+                    if (!grRefFound.isValidRecord()) {
                         data.message = "The selected found item could not be found.";
                         data.messageType = "error";
-                    } else if (grRefFound.getValue('state') !== 'stored') {
-                        data.message = "This item is no longer available in storage (status: " + (grRefFound.getDisplayValue('state') || grRefFound.getValue('state')) + ").";
+                    } else if (fClaimState !== 'stored' && fClaimState !== 'matched') {
+                        data.message = "This item is no longer available to claim (status: " + (grRefFound.getDisplayValue('state') || fClaimState) + ").";
                         data.messageType = "error";
                     } else {
                         var grDupClaim = new GlideRecord('x_2334487_lost_and_claim');
-                        grDupClaim.addQuery('claimant', gs.getUserID());
                         grDupClaim.addQuery('found_item', input.found_item_id);
                         grDupClaim.addQuery('verification_state', 'IN', 'submitted,approved');
                         grDupClaim.setLimit(1);
                         grDupClaim.query();
 
                         if (grDupClaim.next()) {
-                            data.message = "You already have an active claim (" + (grDupClaim.getValue('number') || '') + ") for this item.";
+                            data.message = "This found item already has an active claim (" + (grDupClaim.getValue('number') || '') + ").";
                             data.messageType = "error";
                         } else {
-                            var targetLostId = input.lost_item_id;
-                            // Auto-create a linked Lost report if claimant didn't file one beforehand
-                            if (!targetLostId) {
-                                var grAutoLost = new GlideRecord('x_2334487_lost_and_lost_item');
-                                grAutoLost.initialize();
-                                grAutoLost.setValue('item_title', grRefFound.getValue('item_title'));
-                                grAutoLost.setValue('category', grRefFound.getValue('category'));
-                                grAutoLost.setValue('brand', grRefFound.getValue('brand') || '');
-                                grAutoLost.setValue('colour', grRefFound.getValue('colour') || '');
-                                grAutoLost.setValue('description', 'Claimed directly from custody inventory: ' + (input.proof_of_ownership || ''));
-                                grAutoLost.setValue('reporter', gs.getUserID());
-                                grAutoLost.setValue('state', 'open');
-                                targetLostId = grAutoLost.insert();
-                            }
+                            var targetLostId = input.lost_item_id || '';
+                            var isDeskOverride = !!(roleProfile.canManageClaims && input.desk_override);
+                            var overrideReason = String(input.override_reason || '').trim();
 
-                            var grClaim = new GlideRecord('x_2334487_lost_and_claim');
-                            grClaim.initialize();
-                            grClaim.setValue('lost_item', targetLostId);
-                            grClaim.setValue('found_item', input.found_item_id);
-                            grClaim.setValue('proof_of_ownership', input.proof_of_ownership);
-                            grClaim.setValue('claimant', gs.getUserID());
-                            grClaim.setValue('verification_state', 'submitted');
-                            grClaim.insert();
-                            data.message = "Ownership claim " + (grClaim.getValue('number') || '') + " submitted for desk verification.";
-                            data.messageType = "success";
+                            if (!isDeskOverride && !targetLostId) {
+                                data.message = "Please link your lost report with an accepted match before submitting a claim.";
+                                data.messageType = "error";
+                            } else if (isDeskOverride && !overrideReason) {
+                                data.message = "Desk walk-in override requires an override note.";
+                                data.messageType = "error";
+                            } else {
+                                var grClaim = new GlideRecord('x_2334487_lost_and_claim');
+                                grClaim.initialize();
+                                if (targetLostId) grClaim.setValue('lost_item', targetLostId);
+                                grClaim.setValue('found_item', input.found_item_id);
+                                grClaim.setValue('proof_of_ownership', input.proof_of_ownership);
+                                grClaim.setValue('claimant', gs.getUserID());
+                                grClaim.setValue('verification_state', 'submitted');
+                                grClaim.setValue('desk_override', isDeskOverride);
+                                if (isDeskOverride) grClaim.setValue('override_reason', overrideReason);
+                                var insertedClaimId = grClaim.insert();
+                                if (insertedClaimId) {
+                                    data.message = "Ownership claim " + (grClaim.getValue('number') || '') + " submitted for desk verification.";
+                                    data.messageType = "success";
+                                } else {
+                                    var errMsgs = gs.getErrorMessages();
+                                    data.message = (errMsgs && errMsgs.length > 0) ? String(errMsgs[0]) : "Claim could not be submitted. Verify an accepted match exists for your lost report.";
+                                    data.messageType = "error";
+                                }
+                            }
                         }
                     }
                 }
@@ -234,9 +239,15 @@
                             if (input.verification_state === 'approved' || input.verification_state === 'completed') {
                                 grUpdClaim.setValue('approver', gs.getUserID());
                             }
-                            grUpdClaim.update();
-                            data.message = "Claim " + (grUpdClaim.getValue('number') || '') + " updated to " + input.verification_state + ".";
-                            data.messageType = "success";
+                            var claimUpdated = grUpdClaim.update();
+                            if (claimUpdated) {
+                                data.message = "Claim " + (grUpdClaim.getValue('number') || '') + " updated to " + input.verification_state + ".";
+                                data.messageType = "success";
+                            } else {
+                                var updErrs = gs.getErrorMessages();
+                                data.message = (updErrs && updErrs.length > 0) ? String(updErrs[0]) : "Claim transition rejected by validation rules.";
+                                data.messageType = "error";
+                            }
                         }
                     }
                 }

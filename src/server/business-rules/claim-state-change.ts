@@ -9,13 +9,29 @@ import { sendWhatsAppMessage, resolveContactPhone } from '../integrations/twilio
  */
 export function onClaimStateChange(current: any, previous: any): void {
     var newState = current.getValue('verification_state')
-    var oldState = previous.getValue('verification_state')
-
-    if (newState === oldState) return
+    var oldState = previous ? previous.getValue('verification_state') : ''
 
     var foundId = current.getValue('found_item')
     var lostId = current.getValue('lost_item')
     var now = new GlideDateTime()
+
+    if (current.isNewRecord()) {
+        var overrideFlag = current.getValue('desk_override')
+        if ((overrideFlag === '1' || overrideFlag === 'true') && foundId) {
+            var overrideReason = current.getValue('override_reason') || 'Desk walk-in override'
+            var logOverride = new GlideRecord('x_2334487_lost_and_custody_log')
+            logOverride.initialize()
+            logOverride.setValue('found_item', foundId)
+            logOverride.setValue('event', 'stored')
+            logOverride.setValue('handled_by', gs.getUserID())
+            logOverride.setValue('timestamp', now)
+            logOverride.setValue('notes', ('Desk walk-in claim override (' + current.getValue('number') + '): ' + overrideReason).substring(0, 254))
+            logOverride.insert()
+        }
+        return
+    }
+
+    if (newState === oldState) return
 
     if (newState === 'approved') {
         // Set Found Item to Handover pending
@@ -109,6 +125,32 @@ export function onClaimStateChange(current: any, previous: any): void {
     }
 
     if (newState === 'rejected') {
+        // Mark corresponding accepted match as rejected so the items can re-enter matching cleanly
+        if (lostId && foundId) {
+            var grMatchedPair = new GlideRecord('x_2334487_lost_and_match')
+            grMatchedPair.addQuery('lost_item', lostId)
+            grMatchedPair.addQuery('found_item', foundId)
+            grMatchedPair.addQuery('status', 'accepted')
+            grMatchedPair.query()
+            while (grMatchedPair.next()) {
+                grMatchedPair.setValue('status', 'rejected')
+                grMatchedPair.update()
+            }
+
+            var grLostReset = new GlideRecord('x_2334487_lost_and_lost_item')
+            if (grLostReset.get(lostId) && grLostReset.getValue('state') === 'matched') {
+                var grOtherAccepted = new GlideRecord('x_2334487_lost_and_match')
+                grOtherAccepted.addQuery('lost_item', lostId)
+                grOtherAccepted.addQuery('status', 'accepted')
+                grOtherAccepted.setLimit(1)
+                grOtherAccepted.query()
+                if (!grOtherAccepted.next()) {
+                    grLostReset.setValue('state', 'open')
+                    grLostReset.update()
+                }
+            }
+        }
+
         // Set Found Item back to Stored
         if (foundId) {
             var foundItemBack = new GlideRecord('x_2334487_lost_and_found_item')

@@ -402,6 +402,28 @@ Acl({
 })
 
 Acl({
+    $id: Now.ID['acl_claim_desk_override_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_claim',
+    field: 'desk_override',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
+    adminOverrides: true,
+    description: 'Only desk staff, security, and admins can set desk_override',
+})
+
+Acl({
+    $id: Now.ID['acl_claim_override_reason_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_claim',
+    field: 'override_reason',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
+    adminOverrides: true,
+    description: 'Only desk staff, security, and admins can set override_reason',
+})
+
+Acl({
     $id: Now.ID['acl_match_confidence_score_write'],
     type: 'record',
     table: 'x_2334487_lost_and_match',

@@ -7,10 +7,9 @@ export const ClaimStateChange = BusinessRule({
     name: 'Claim Verification State Change',
     table: 'x_2334487_lost_and_claim',
     when: 'after',
-    action: ['update'],
+    action: ['insert', 'update'],
     order: 200,
-    filterCondition: 'verification_stateVALCHANGES',
-    description: 'Handle claim state transitions: Approved, Completed, Rejected',
+    description: 'Handle desk override audit logging and claim state transitions: Approved, Completed, Rejected',
     script: onClaimStateChange,
 })
 

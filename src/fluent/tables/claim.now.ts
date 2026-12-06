@@ -1,5 +1,5 @@
 import '@servicenow/sdk/global'
-import { Table, StringColumn, ReferenceColumn, MultiLineTextColumn, ChoiceColumn } from '@servicenow/sdk/core'
+import { Table, StringColumn, ReferenceColumn, MultiLineTextColumn, ChoiceColumn, BooleanColumn } from '@servicenow/sdk/core'
 
 export const x_2334487_lost_and_claim = Table({
     name: 'x_2334487_lost_and_claim',
@@ -19,7 +19,7 @@ export const x_2334487_lost_and_claim = Table({
         lost_item: ReferenceColumn({
             label: 'Lost item',
             referenceTable: 'x_2334487_lost_and_lost_item',
-            mandatory: true,
+            mandatory: false,
         }),
         found_item: ReferenceColumn({
             label: 'Found item',
@@ -50,6 +50,14 @@ export const x_2334487_lost_and_claim = Table({
         approver: ReferenceColumn({
             label: 'Approver',
             referenceTable: 'sys_user',
+        }),
+        desk_override: BooleanColumn({
+            label: 'Desk walk-in override',
+            default: false,
+        }),
+        override_reason: StringColumn({
+            label: 'Desk override note',
+            maxLength: 500,
         }),
     },
 })

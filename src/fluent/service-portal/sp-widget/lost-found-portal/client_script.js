@@ -109,7 +109,9 @@ api.controller = function ($scope, spUtil, $window, $interval) {
         lost_item_id: '',
         found_item_id: '',
         found_item_title: '',
-        proof_of_ownership: ''
+        proof_of_ownership: '',
+        desk_override: false,
+        override_reason: ''
     };
 
     c.canAccess = function (tab) {
@@ -388,7 +390,9 @@ api.controller = function ($scope, spUtil, $window, $interval) {
             lost_item_id: prelinkedLostId || '',
             found_item_id: foundItem.sys_id,
             found_item_title: foundItem.item_title,
-            proof_of_ownership: ''
+            proof_of_ownership: '',
+            desk_override: !!(!prelinkedLostId && rp.canManageClaims),
+            override_reason: ''
         };
         c.claimModalOpen = true;
     };
@@ -424,7 +428,9 @@ api.controller = function ($scope, spUtil, $window, $interval) {
             action: 'submit_claim',
             lost_item_id: c.claimData.lost_item_id,
             found_item_id: c.claimData.found_item_id,
-            proof_of_ownership: c.claimData.proof_of_ownership
+            proof_of_ownership: c.claimData.proof_of_ownership,
+            desk_override: c.claimData.desk_override,
+            override_reason: c.claimData.override_reason
         }).then(function (response) {
             c.isSubmitting = false;
             c.data = response.data;
