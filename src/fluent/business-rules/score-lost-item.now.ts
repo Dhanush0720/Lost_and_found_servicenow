@@ -1,6 +1,6 @@
 import '@servicenow/sdk/global'
 import { BusinessRule } from '@servicenow/sdk/core'
-import { scoreLostItemOnInsert } from '../../server/business-rules/score-lost-item'
+import { scoreLostItemOnInsert, rescoreLostItemOnUpdate } from '../../server/business-rules/score-lost-item'
 
 export const ScoreLostItemOnInsert = BusinessRule({
     $id: Now.ID['br_score_lost_item'],
@@ -13,3 +13,14 @@ export const ScoreLostItemOnInsert = BusinessRule({
     script: scoreLostItemOnInsert,
 })
 
+export const RescoreLostItemOnUpdate = BusinessRule({
+    $id: Now.ID['br_rescore_lost_item'],
+    name: 'Rescore Lost Item On Attribute Update',
+    table: 'x_2334487_lost_and_lost_item',
+    when: 'after',
+    action: ['update'],
+    order: 210,
+    filterCondition: 'categoryVALCHANGES^ORbrandVALCHANGES^ORcolourVALCHANGES^ORlast_seen_locationVALCHANGES^ORlast_seen_dateVALCHANGES',
+    description: 'Re-score Open Lost Item against Stored Found Items when category, brand, colour, location, or date changes',
+    script: rescoreLostItemOnUpdate,
+})

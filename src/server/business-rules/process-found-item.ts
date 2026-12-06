@@ -1,12 +1,12 @@
 import { GlideRecord, GlideDateTime, gs } from '@servicenow/glide'
-import { computeMatchScore, getBand, upsertMatchSuggestion } from './scoring-engine.ts'
+import { scoreFoundAgainstOpenLost } from './scoring-engine.ts'
 
 /**
  * After insert on Found Item:
  * 1. Add Custody Log entries (Received, plus Stored if storage location is set)
  * 2. Score against all Open Lost Items of the same category
  */
-export function processFoundItemOnInsert(current: any, previous: any): void {
+export function processFoundItemOnInsert(current: any, _previous: any): void {
     var foundSysId = current.getUniqueValue()
     var now = new GlideDateTime()
 
@@ -33,26 +33,15 @@ export function processFoundItemOnInsert(current: any, previous: any): void {
         logStored.insert()
     }
 
-    // --- Score against Open Lost Items ---
-    var foundCategory = current.getValue('category')
-    if (!foundCategory) return
-
-    var lost = new GlideRecord('x_2334487_lost_and_lost_item')
-    lost.addQuery('category', foundCategory)
-    lost.addQuery('state', 'open')
-    lost.query()
-
-    while (lost.next()) {
-        var result = computeMatchScore(lost, current)
-        if (result.score >= 30) {
-            var band = getBand(result.score)
-            upsertMatchSuggestion(
-                lost.getUniqueValue(),
-                foundSysId,
-                result.score,
-                band,
-                result.breakdown
-            )
-        }
+    if (String(current.getValue('state') || '') === 'stored') {
+        scoreFoundAgainstOpenLost(current)
     }
+}
+
+/**
+ * After update on Found Item: re-score against Open Lost Items when matching attributes change.
+ */
+export function rescoreFoundItemOnUpdate(current: any, _previous: any): void {
+    if (String(current.getValue('state') || '') !== 'stored') return
+    scoreFoundAgainstOpenLost(current)
 }

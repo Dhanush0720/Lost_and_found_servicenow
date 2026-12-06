@@ -62,6 +62,11 @@ function isRateLimited(senderPhone: string): boolean {
 }
 
 function sendWhatsAppReply(toPhone: string, messageBody: string): boolean {
+    var provider = String(gs.getProperty('x_2334487_lost_and.whatsapp.provider', 'openwa') || 'openwa').toLowerCase()
+    if (provider === 'openwa') {
+        // Open-WA bridge (whatsapp-sync.js) delivers reply_message directly when reply_sent_by_sn=false
+        return false
+    }
     return sendWhatsAppMessage(toPhone, messageBody)
 }
 

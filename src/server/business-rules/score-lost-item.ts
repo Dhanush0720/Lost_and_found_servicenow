@@ -1,30 +1,17 @@
-import { GlideRecord, gs } from '@servicenow/glide'
-import { computeMatchScore, getBand, upsertMatchSuggestion } from './scoring-engine.ts'
+import { scoreLostAgainstStoredFound } from './scoring-engine.ts'
 
 /**
  * After insert on Lost Item: score against all Stored Found Items of the same category.
  */
-export function scoreLostItemOnInsert(current: any, previous: any): void {
-    var lostCategory = current.getValue('category')
-    if (!lostCategory) return
-
-    var found = new GlideRecord('x_2334487_lost_and_found_item')
-    found.addQuery('category', lostCategory)
-    found.addQuery('state', 'stored')
-    found.query()
-
-    while (found.next()) {
-        var result = computeMatchScore(current, found)
-        if (result.score >= 30) {
-            var band = getBand(result.score)
-            upsertMatchSuggestion(
-                current.getUniqueValue(),
-                found.getUniqueValue(),
-                result.score,
-                band,
-                result.breakdown
-            )
-        }
-    }
+export function scoreLostItemOnInsert(current: any, _previous: any): void {
+    if (String(current.getValue('state') || '') !== 'open') return
+    scoreLostAgainstStoredFound(current)
 }
 
+/**
+ * After update on Lost Item: re-score against Stored Found Items when matching attributes change.
+ */
+export function rescoreLostItemOnUpdate(current: any, _previous: any): void {
+    if (String(current.getValue('state') || '') !== 'open') return
+    scoreLostAgainstStoredFound(current)
+}

@@ -1,12 +1,28 @@
 import { GlideRecord, GlideDateTime, gs } from '@servicenow/glide'
-import { sendWhatsAppMessage, resolveContactPhone } from '../integrations/twilio-service.ts'
+
+function tokenizeCleanText(rawText: string): string[] {
+    var cleaned = String(rawText || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+    var parts = cleaned.split(/\s+/)
+    var seen: Record<string, boolean> = {}
+    var tokens: string[] = []
+    for (var i = 0; i < parts.length; i++) {
+        var w = parts[i]
+        if (w.length > 2 && !seen[w]) {
+            seen[w] = true
+            tokens.push(w)
+        }
+    }
+    return tokens
+}
 
 /**
  * Scoring engine: compares a lost item against a found item.
  * Weights total 100:
  *   description similarity 30, category 20, brand 15, colour 15, location 10, date 10
- * Missing brand or colour => a third of the weight.
- * Returns score and breakdown JSON.
+ * Blank brand/colour: 0 points when both are blank; 5 points when only one side is provided.
+ * Description uses punctuation-stripped symmetric Dice token overlap.
  */
 export function computeMatchScore(lost: GlideRecord, found: GlideRecord): { score: number; breakdown: Record<string, number> } {
     var breakdown: Record<string, number> = {}
@@ -25,8 +41,10 @@ export function computeMatchScore(lost: GlideRecord, found: GlideRecord): { scor
     // --- Brand (15) ---
     var lostBrand = (lost.getValue('brand') || '').toLowerCase().trim()
     var foundBrand = (found.getValue('brand') || '').toLowerCase().trim()
-    if (!lostBrand || !foundBrand) {
-        breakdown['brand'] = 5 // one third of 15
+    if (!lostBrand && !foundBrand) {
+        breakdown['brand'] = 0
+    } else if (!lostBrand || !foundBrand) {
+        breakdown['brand'] = 5 // partial uncertainty only when one side gave brand
         total += 5
     } else if (lostBrand === foundBrand) {
         breakdown['brand'] = 15
@@ -38,8 +56,10 @@ export function computeMatchScore(lost: GlideRecord, found: GlideRecord): { scor
     // --- Colour (15) ---
     var lostColour = (lost.getValue('colour') || '').toLowerCase().trim()
     var foundColour = (found.getValue('colour') || '').toLowerCase().trim()
-    if (!lostColour || !foundColour) {
-        breakdown['colour'] = 5 // one third of 15
+    if (!lostColour && !foundColour) {
+        breakdown['colour'] = 0
+    } else if (!lostColour || !foundColour) {
+        breakdown['colour'] = 5 // partial uncertainty only when one side gave colour
         total += 5
     } else if (lostColour === foundColour) {
         breakdown['colour'] = 15
@@ -61,58 +81,46 @@ export function computeMatchScore(lost: GlideRecord, found: GlideRecord): { scor
     // --- Date proximity (10) ---
     var lostDateStr = lost.getValue('last_seen_date') || ''
     var foundDateStr = found.getValue('found_date') || ''
+    breakdown['date'] = 0
     if (lostDateStr && foundDateStr) {
-        var lostDate = new GlideDateTime(lostDateStr)
-        var foundDate = new GlideDateTime(foundDateStr)
-        var diffMs = Math.abs(
-            lostDate.getNumericValue() - foundDate.getNumericValue()
-        )
-        var diffDays = diffMs / (1000 * 60 * 60 * 24)
-        if (diffDays <= 1) {
-            breakdown['date'] = 10
-            total += 10
-        } else if (diffDays <= 3) {
-            breakdown['date'] = 7
-            total += 7
-        } else if (diffDays <= 7) {
-            breakdown['date'] = 4
-            total += 4
-        } else {
-            breakdown['date'] = 0
+        try {
+            var lostDate = new GlideDateTime(lostDateStr)
+            var foundDate = new GlideDateTime(foundDateStr)
+            var diffMs = Math.abs(lostDate.getNumericValue() - foundDate.getNumericValue())
+            var diffDays = diffMs / (1000 * 60 * 60 * 24)
+            if (diffDays <= 1) {
+                breakdown['date'] = 10
+                total += 10
+            } else if (diffDays <= 3) {
+                breakdown['date'] = 7
+                total += 7
+            } else if (diffDays <= 7) {
+                breakdown['date'] = 4
+                total += 4
+            }
+        } catch (dtErr: any) {
+            gs.warn('Scoring date parse skipped: ' + dtErr.message)
         }
-    } else {
-        breakdown['date'] = 0
     }
 
-    // --- Description similarity (30) ---
-    var lostDesc = (lost.getValue('description') || '').toLowerCase()
-    var foundDesc = (found.getValue('description') || '').toLowerCase()
-    if (lostDesc && foundDesc) {
-        var lostWords = lostDesc.split(/\s+/)
-        var foundWords = foundDesc.split(/\s+/)
-        var matchCount = 0
-        for (var i = 0; i < lostWords.length; i++) {
-            if (lostWords[i].length > 2) {
-                for (var j = 0; j < foundWords.length; j++) {
-                    if (lostWords[i] === foundWords[j]) {
-                        matchCount++
-                        break
-                    }
-                }
+    // --- Description similarity (30) - symmetric Dice coefficient without punctuation ---
+    var lostTokens = tokenizeCleanText(lost.getValue('description') || '')
+    var foundTokens = tokenizeCleanText(found.getValue('description') || '')
+    if (lostTokens.length > 0 && foundTokens.length > 0) {
+        var foundLookup: Record<string, boolean> = {}
+        for (var j = 0; j < foundTokens.length; j++) {
+            foundLookup[foundTokens[j]] = true
+        }
+        var overlapCount = 0
+        for (var i = 0; i < lostTokens.length; i++) {
+            if (foundLookup[lostTokens[i]]) {
+                overlapCount++
             }
         }
-        var significantWords = 0
-        for (var k = 0; k < lostWords.length; k++) {
-            if (lostWords[k].length > 2) significantWords++
-        }
-        if (significantWords > 0) {
-            var ratio = matchCount / significantWords
-            var descScore = Math.round(ratio * 30)
-            breakdown['description'] = descScore
-            total += descScore
-        } else {
-            breakdown['description'] = 0
-        }
+        var dice = (2 * overlapCount) / (lostTokens.length + foundTokens.length)
+        var descScore = Math.round(dice * 30)
+        breakdown['description'] = descScore
+        total += descScore
     } else {
         breakdown['description'] = 0
     }
@@ -131,6 +139,7 @@ export function getBand(score: number): string {
 
 /**
  * Creates or updates a match suggestion. Never overwrites Accepted or Rejected.
+ * Outbound WhatsApp alerts are handled asynchronously via Async Business Rules.
  */
 export function upsertMatchSuggestion(
     lostSysId: string,
@@ -139,10 +148,10 @@ export function upsertMatchSuggestion(
     band: string,
     breakdown: Record<string, number>
 ): void {
-    // Check for existing suggestion
     var existing = new GlideRecord('x_2334487_lost_and_match')
     existing.addQuery('lost_item', lostSysId)
     existing.addQuery('found_item', foundSysId)
+    existing.setLimit(1)
     existing.query()
 
     if (existing.next()) {
@@ -165,24 +174,69 @@ export function upsertMatchSuggestion(
         match.setValue('score_breakdown', JSON.stringify(breakdown))
         match.setValue('status', 'suggested')
         match.insert()
+    }
+}
 
-        // Send automated WhatsApp alert for High match (works for both sys_user reporters and WhatsApp phone tags)
-        if (band === 'high') {
-            try {
-                var lostItem = new GlideRecord('x_2334487_lost_and_lost_item')
-                if (lostItem.get(lostSysId)) {
-                    var reporterId = lostItem.getValue('reporter')
-                    var phone = resolveContactPhone(reporterId, lostSysId)
-                    if (phone) {
-                        sendWhatsAppMessage(
-                            phone,
-                            'Lost & Found Alert: A high-confidence match (' + score + '% match) was found for your reported item: "' + lostItem.getValue('item_title') + '" (' + (lostItem.getValue('number') || '') + '). Visit the Lost & Found desk or portal to verify!'
-                        )
-                    }
-                }
-            } catch (waEx: any) {
-                gs.warn('WhatsApp alert skipped in scoring engine: ' + waEx.message)
+/**
+ * Score a Found Item against all Open Lost Items in the same category, isolating per-iteration errors.
+ */
+export function scoreFoundAgainstOpenLost(foundRecord: GlideRecord): void {
+    var foundSysId = String(foundRecord.getUniqueValue() || '')
+    var foundCategory = String(foundRecord.getValue('category') || '')
+    if (!foundSysId || !foundCategory) return
+
+    var lost = new GlideRecord('x_2334487_lost_and_lost_item')
+    lost.addQuery('category', foundCategory)
+    lost.addQuery('state', 'open')
+    lost.query()
+
+    while (lost.next()) {
+        try {
+            var result = computeMatchScore(lost, foundRecord)
+            if (result.score >= 30) {
+                var band = getBand(result.score)
+                upsertMatchSuggestion(
+                    lost.getUniqueValue(),
+                    foundSysId,
+                    result.score,
+                    band,
+                    result.breakdown
+                )
             }
+        } catch (iterErr: any) {
+            gs.error('Scoring error for found=' + foundSysId + ' vs lost=' + lost.getUniqueValue() + ': ' + iterErr.message)
+        }
+    }
+}
+
+/**
+ * Score a Lost Item against all Stored Found Items in the same category, isolating per-iteration errors.
+ */
+export function scoreLostAgainstStoredFound(lostRecord: GlideRecord): void {
+    var lostSysId = String(lostRecord.getUniqueValue() || '')
+    var lostCategory = String(lostRecord.getValue('category') || '')
+    if (!lostSysId || !lostCategory) return
+
+    var found = new GlideRecord('x_2334487_lost_and_found_item')
+    found.addQuery('category', lostCategory)
+    found.addQuery('state', 'stored')
+    found.query()
+
+    while (found.next()) {
+        try {
+            var result = computeMatchScore(lostRecord, found)
+            if (result.score >= 30) {
+                var band = getBand(result.score)
+                upsertMatchSuggestion(
+                    lostSysId,
+                    found.getUniqueValue(),
+                    result.score,
+                    band,
+                    result.breakdown
+                )
+            }
+        } catch (iterErr: any) {
+            gs.error('Scoring error for lost=' + lostSysId + ' vs found=' + found.getUniqueValue() + ': ' + iterErr.message)
         }
     }
 }
