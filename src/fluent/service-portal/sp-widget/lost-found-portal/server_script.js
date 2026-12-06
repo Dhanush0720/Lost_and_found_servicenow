@@ -59,6 +59,26 @@
         return s;
     }
 
+    function attachBase64Photo(targetGr, photoData) {
+        if (!photoData || !targetGr || !targetGr.getUniqueValue()) return;
+        try {
+            var s = String(photoData);
+            var contentType = 'image/jpeg';
+            var ext = 'jpg';
+            var commaIdx = s.indexOf(',');
+            if (commaIdx !== -1) {
+                var header = s.substring(0, commaIdx).toLowerCase();
+                if (header.indexOf('image/png') !== -1) { contentType = 'image/png'; ext = 'png'; }
+                else if (header.indexOf('image/webp') !== -1) { contentType = 'image/webp'; ext = 'webp'; }
+                else if (header.indexOf('image/jpeg') === -1 && header.indexOf('image/jpg') === -1) { return; }
+                s = s.substring(commaIdx + 1);
+            }
+            if (!s || s.length > 7 * 1024 * 1024) return;
+            var sa = new GlideSysAttachment();
+            sa.writeBase64(targetGr, 'item_photo.' + ext, contentType, s);
+        } catch (attErr) {}
+    }
+
     // Handle Actions from Client with Role Enforcement
     if (input) {
         if (roleProfile.isAuditor) {
@@ -68,85 +88,95 @@
             try {
             // 3-Click Quick Hand-In (available to all authenticated users turning in found items)
             if (input.action === 'quick_handin') {
-                var grQuick = new GlideRecord('x_2334487_lost_and_found_item');
-                grQuick.initialize();
-                var itemTitle = input.category_title || ('Found ' + input.category);
-                if (input.note) {
-                    itemTitle += ' (' + String(input.note).substring(0, 40) + ')';
-                }
-                grQuick.setValue('item_title', itemTitle);
-                grQuick.setValue('category', input.category || 'other');
-
-                var desc = "3-Click Quick Hand-In\n";
-                desc += "Drop Desk: " + (input.drop_desk || 'Campus Desk') + "\n";
-                if (input.note) desc += "Finder Note: " + input.note + "\n";
-                if (input.photo_data) desc += "[Photo recorded at hand-in]\n";
-                grQuick.setValue('description', desc);
-
-                if (input.location_name) {
-                    var grLMatch = new GlideRecord('x_2334487_lost_and_location');
-                    if (grLMatch.get('name', input.location_name)) {
-                        grQuick.setValue('found_location', grLMatch.getUniqueValue());
+                if (!input.category || !input.drop_desk) {
+                    data.message = "Please select both an item category and a drop desk.";
+                    data.messageType = "error";
+                } else {
+                    var grQuick = new GlideRecord('x_2334487_lost_and_found_item');
+                    grQuick.initialize();
+                    var itemTitle = input.category_title || ('Found ' + input.category);
+                    if (input.note) {
+                        itemTitle += ' (' + String(input.note).substring(0, 40) + ')';
                     }
-                }
-                grQuick.setValue('storage_location', input.drop_desk || 'Lost and Found Office');
-                grQuick.setValue('logged_by', gs.getUserID());
-                grQuick.setValue('state', 'stored');
-                var quickSysId = grQuick.insert();
-                var quickNum = grQuick.getValue('number') || '';
+                    grQuick.setValue('item_title', itemTitle);
+                    grQuick.setValue('category', input.category || 'other');
 
-                if (input.photo_data && quickSysId) {
-                    try {
-                        var sa = new GlideSysAttachment();
-                        var base64Str = input.photo_data.indexOf(',') !== -1 ? input.photo_data.split(',')[1] : input.photo_data;
-                        sa.writeBase64(grQuick, 'item_photo.jpg', 'image/jpeg', base64Str);
-                    } catch (attErr) {}
-                }
+                    var desc = "3-Click Quick Hand-In\n";
+                    desc += "Drop Desk: " + input.drop_desk + "\n";
+                    if (input.note) desc += "Finder Note: " + input.note + "\n";
+                    if (input.photo_data) desc += "[Photo recorded at hand-in]\n";
+                    grQuick.setValue('description', desc);
 
-                data.createdNumber = quickNum;
-                data.message = "Item " + quickNum + " registered in desk custody. AI match engine notified.";
-                data.messageType = "success";
+                    if (input.location_name) {
+                        var grLMatch = new GlideRecord('x_2334487_lost_and_location');
+                        if (grLMatch.get('name', input.location_name)) {
+                            grQuick.setValue('found_location', grLMatch.getUniqueValue());
+                        }
+                    }
+                    grQuick.setValue('storage_location', input.drop_desk);
+                    grQuick.setValue('logged_by', gs.getUserID());
+                    grQuick.setValue('state', 'stored');
+                    var quickSysId = grQuick.insert();
+                    var quickNum = grQuick.getValue('number') || '';
+                    if (quickSysId) attachBase64Photo(grQuick, input.photo_data);
+
+                    data.createdNumber = quickNum;
+                    data.message = "Item " + quickNum + " registered in desk custody. AI match engine notified.";
+                    data.messageType = "success";
+                }
             }
 
             // Report Lost Item (available to all authenticated users)
             if (input.action === 'report_lost') {
-                var grLost = new GlideRecord('x_2334487_lost_and_lost_item');
-                grLost.initialize();
-                grLost.setValue('item_title', input.item_title);
-                grLost.setValue('category', input.category || 'other');
-                grLost.setValue('brand', input.brand || '');
-                grLost.setValue('colour', input.colour || '');
-                grLost.setValue('description', input.description || '');
-                if (input.last_seen_location) grLost.setValue('last_seen_location', input.last_seen_location);
-                if (input.last_seen_date) grLost.setValue('last_seen_date', normalizeDateTime(input.last_seen_date));
-                grLost.setValue('reporter', gs.getUserID());
-                grLost.setValue('state', 'open');
-                grLost.insert();
-                var lostNum = grLost.getValue('number') || '';
-                data.createdNumber = lostNum;
-                data.message = "Lost property report " + lostNum + " filed successfully.";
-                data.messageType = "success";
+                if (!input.item_title || !input.last_seen_location || !input.last_seen_date) {
+                    data.message = "Item title, last seen location, and last seen date/time are required.";
+                    data.messageType = "error";
+                } else {
+                    var grLost = new GlideRecord('x_2334487_lost_and_lost_item');
+                    grLost.initialize();
+                    grLost.setValue('item_title', input.item_title);
+                    grLost.setValue('category', input.category || 'other');
+                    grLost.setValue('brand', input.brand || '');
+                    grLost.setValue('colour', input.colour || '');
+                    grLost.setValue('description', input.description || '');
+                    grLost.setValue('last_seen_location', input.last_seen_location);
+                    grLost.setValue('last_seen_date', normalizeDateTime(input.last_seen_date));
+                    grLost.setValue('reporter', gs.getUserID());
+                    grLost.setValue('state', 'open');
+                    var lostSysId = grLost.insert();
+                    if (lostSysId) attachBase64Photo(grLost, input.photo_data);
+                    var lostNum = grLost.getValue('number') || '';
+                    data.createdNumber = lostNum;
+                    data.message = "Lost property report " + lostNum + " filed successfully.";
+                    data.messageType = "success";
+                }
             }
 
             // Log Found Item (available to all authenticated users including students)
             if (input.action === 'log_found') {
-                var grFound = new GlideRecord('x_2334487_lost_and_found_item');
-                grFound.initialize();
-                grFound.setValue('item_title', input.item_title);
-                grFound.setValue('category', input.category || 'other');
-                grFound.setValue('brand', input.brand || '');
-                grFound.setValue('colour', input.colour || '');
-                grFound.setValue('description', input.description || '');
-                if (input.found_location) grFound.setValue('found_location', input.found_location);
-                if (input.found_date) grFound.setValue('found_date', normalizeDateTime(input.found_date));
-                grFound.setValue('storage_location', input.storage_location || 'Lost and Found Office');
-                grFound.setValue('logged_by', gs.getUserID());
-                grFound.setValue('state', 'stored');
-                grFound.insert();
-                var foundNum = grFound.getValue('number') || '';
-                data.createdNumber = foundNum;
-                data.message = "Found item " + foundNum + " recorded in desk custody.";
-                data.messageType = "success";
+                if (!input.item_title || !input.found_location || !input.found_date) {
+                    data.message = "Item title, found location, and found date/time are required.";
+                    data.messageType = "error";
+                } else {
+                    var grFound = new GlideRecord('x_2334487_lost_and_found_item');
+                    grFound.initialize();
+                    grFound.setValue('item_title', input.item_title);
+                    grFound.setValue('category', input.category || 'other');
+                    grFound.setValue('brand', input.brand || '');
+                    grFound.setValue('colour', input.colour || '');
+                    grFound.setValue('description', input.description || '');
+                    grFound.setValue('found_location', input.found_location);
+                    grFound.setValue('found_date', normalizeDateTime(input.found_date));
+                    grFound.setValue('storage_location', input.storage_location || 'Lost and Found Office');
+                    grFound.setValue('logged_by', gs.getUserID());
+                    grFound.setValue('state', 'stored');
+                    var foundSysId = grFound.insert();
+                    if (foundSysId) attachBase64Photo(grFound, input.photo_data);
+                    var foundNum = grFound.getValue('number') || '';
+                    data.createdNumber = foundNum;
+                    data.message = "Found item " + foundNum + " recorded in desk custody.";
+                    data.messageType = "success";
+                }
             }
 
             // Submit Ownership Claim (requires accepted match unless Desk Walk-In Override; no auto-creation of open lost items)

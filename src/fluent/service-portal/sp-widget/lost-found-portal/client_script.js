@@ -83,10 +83,10 @@ api.controller = function ($scope, spUtil, $window, $interval) {
     ];
 
     c.quickItem = {
-        category: 'wallet',
-        category_title: 'Wallet',
-        drop_desk: 'Block B Canteen',
-        location_name: 'Block B Canteen',
+        category: '',
+        category_title: '',
+        drop_desk: '',
+        location_name: '',
         note: '',
         photo_preview: '',
         photo_data: ''
@@ -101,7 +101,9 @@ api.controller = function ($scope, spUtil, $window, $interval) {
         description: '',
         location: '',
         date: '',
-        storage_location: 'Library Helpdesk'
+        storage_location: 'Library Helpdesk',
+        photo_preview: '',
+        photo_data: ''
     };
 
     c.claimModalOpen = false;
@@ -238,20 +240,24 @@ api.controller = function ($scope, spUtil, $window, $interval) {
 
     c.handlePhotoUpload = function (files) {
         if (!files || !files[0]) return;
+        var target = c.activeTab === 'report' ? c.newReport : c.quickItem;
         var reader = new FileReader();
         reader.onload = function (e) {
             $scope.$apply(function () {
-                c.quickItem.photo_preview = e.target.result;
-                c.quickItem.photo_data = e.target.result;
+                target.photo_preview = e.target.result;
+                target.photo_data = e.target.result;
             });
         };
         reader.readAsDataURL(files[0]);
+        var el = document.getElementById('lfQuickPhotoInput');
+        if (el) el.value = '';
     };
 
     c.clearPhoto = function ($event) {
         if ($event) $event.stopPropagation();
-        c.quickItem.photo_preview = '';
-        c.quickItem.photo_data = '';
+        var target = c.activeTab === 'report' ? c.newReport : c.quickItem;
+        target.photo_preview = '';
+        target.photo_data = '';
     };
 
     c.setQuickCategory = function (cat) {
@@ -266,6 +272,13 @@ api.controller = function ($scope, spUtil, $window, $interval) {
 
     c.submitQuickHandin = function () {
         if (c.isSubmitting) return;
+        if (!c.quickItem.category || !c.quickItem.drop_desk) {
+            if (c.data) {
+                c.data.message = 'Please select an item category and a drop desk before submitting.';
+                c.data.messageType = 'error';
+            }
+            return;
+        }
         c.isSubmitting = true;
         c.server.get({
             action: 'quick_handin',
@@ -279,9 +292,15 @@ api.controller = function ($scope, spUtil, $window, $interval) {
             c.isSubmitting = false;
             c.data = response.data;
             if (response.data && response.data.messageType === 'success') {
-                c.quickItem.note = '';
-                c.quickItem.photo_preview = '';
-                c.quickItem.photo_data = '';
+                c.quickItem = {
+                    category: '',
+                    category_title: '',
+                    drop_desk: '',
+                    location_name: '',
+                    note: '',
+                    photo_preview: '',
+                    photo_data: ''
+                };
                 c.activeTab = rp.isStudent ? 'found' : 'found';
             }
         }, function () {
@@ -345,7 +364,14 @@ api.controller = function ($scope, spUtil, $window, $interval) {
     };
 
     c.submitReport = function () {
-        if (!c.newReport.item_title || c.isSubmitting) return;
+        if (c.isSubmitting) return;
+        if (!c.newReport.item_title || !c.newReport.location || !c.newReport.date) {
+            if (c.data) {
+                c.data.message = 'Please enter the item title, location, and date/time.';
+                c.data.messageType = 'error';
+            }
+            return;
+        }
         c.isSubmitting = true;
         var actionType = c.reportMode === 'lost' ? 'report_lost' : 'log_found';
 
@@ -360,7 +386,8 @@ api.controller = function ($scope, spUtil, $window, $interval) {
             found_location: c.newReport.location,
             last_seen_date: c.newReport.date,
             found_date: c.newReport.date,
-            storage_location: c.newReport.storage_location
+            storage_location: c.newReport.storage_location,
+            photo_data: c.newReport.photo_data
         }).then(function (response) {
             c.isSubmitting = false;
             c.data = response.data;
@@ -373,7 +400,9 @@ api.controller = function ($scope, spUtil, $window, $interval) {
                     description: '',
                     location: '',
                     date: '',
-                    storage_location: 'Library Helpdesk'
+                    storage_location: 'Library Helpdesk',
+                    photo_preview: '',
+                    photo_data: ''
                 };
                 if (c.reportMode === 'lost') {
                     c.activeTab = rp.isStudent ? 'home' : 'lost';
