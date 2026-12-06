@@ -36,7 +36,7 @@ function isRateLimited(senderPhone: string): boolean {
         for (var i = 0; i < tables.length; i++) {
             var gaGlobal = new GlideAggregate(tables[i])
             gaGlobal.addQuery('sys_created_on', '>=', cutoffStr)
-            gaGlobal.addQuery('description', 'CONTAINS', '[WA_ID:')
+            gaGlobal.addQuery('wa_message_id', '!=', '')
             gaGlobal.addAggregate('COUNT', 'sys_id')
             gaGlobal.query()
             if (gaGlobal.next()) {
@@ -46,7 +46,7 @@ function isRateLimited(senderPhone: string): boolean {
             if (cleanDigits) {
                 var gaSender = new GlideAggregate(tables[i])
                 gaSender.addQuery('sys_created_on', '>=', cutoffStr)
-                gaSender.addQuery('description', 'CONTAINS', '[WA_PHONE:' + cleanDigits + ']')
+                gaSender.addQuery('wa_phone', '=', cleanDigits)
                 gaSender.addAggregate('COUNT', 'sys_id')
                 gaSender.query()
                 if (gaSender.next()) {
@@ -73,14 +73,15 @@ function findDuplicateRecord(msgId: string, senderPhone: string, messageText: st
         { name: 'x_2334487_lost_and_found_item', type: 'found' },
         { name: 'x_2334487_lost_and_lost_item', type: 'lost' },
     ]
+    var cleanDigits = String(senderPhone || '').replace(/[^0-9]/g, '')
 
     for (var t = 0; t < tables.length; t++) {
         var tbl = tables[t]
 
-        // 1. Exact deduplication by WhatsApp message ID tag
+        // 1. Exact deduplication by indexed WhatsApp message ID field
         if (msgId) {
             var grById = new GlideRecord(tbl.name)
-            grById.addQuery('description', 'CONTAINS', '[WA_ID:' + msgId + ']')
+            grById.addQuery('wa_message_id', msgId)
             grById.setLimit(1)
             grById.query()
             if (grById.next()) {
@@ -93,12 +94,16 @@ function findDuplicateRecord(msgId: string, senderPhone: string, messageText: st
         }
 
         // 2. Time-window content deduplication (last 10 minutes from same sender with same text)
-        if (senderPhone && messageText) {
+        if ((cleanDigits || senderPhone) && messageText) {
             var cutoff = new GlideDateTime()
             cutoff.addSeconds(-600)
             var grRecent = new GlideRecord(tbl.name)
             grRecent.addQuery('sys_created_on', '>=', cutoff.getValue())
-            grRecent.addQuery('description', 'CONTAINS', '(' + senderPhone + ')')
+            if (cleanDigits) {
+                grRecent.addQuery('wa_phone', cleanDigits)
+            } else {
+                grRecent.addQuery('description', 'CONTAINS', '(' + senderPhone + ')')
+            }
             grRecent.orderByDesc('sys_created_on')
             grRecent.setLimit(10)
             grRecent.query()
@@ -116,6 +121,68 @@ function findDuplicateRecord(msgId: string, senderPhone: string, messageText: st
     }
 
     return { isDuplicate: false, recordNumber: '', type: '' }
+}
+
+/**
+ * Finds the sender's most recent Lost or Found record created within the last 5 minutes.
+ */
+function findRecentSenderRecord(cleanDigits: string): { table: string; type: string; sysId: string; number: string; createdOn: string; itemTitle: string } | null {
+    if (!cleanDigits) return null
+    var cutoff = new GlideDateTime()
+    cutoff.addSeconds(-300)
+    var cutoffStr = cutoff.getValue()
+    var tables = [
+        { name: 'x_2334487_lost_and_found_item', type: 'found' },
+        { name: 'x_2334487_lost_and_lost_item', type: 'lost' },
+    ]
+    var latest: { table: string; type: string; sysId: string; number: string; createdOn: string; itemTitle: string } | null = null
+
+    for (var i = 0; i < tables.length; i++) {
+        var gr = new GlideRecord(tables[i].name)
+        gr.addQuery('sys_created_on', '>=', cutoffStr)
+        gr.addQuery('wa_phone', cleanDigits)
+        gr.orderByDesc('sys_created_on')
+        gr.setLimit(1)
+        gr.query()
+        if (gr.next()) {
+            var cOn = String(gr.getValue('sys_created_on') || '')
+            if (!latest || cOn > latest.createdOn) {
+                latest = {
+                    table: tables[i].name,
+                    type: tables[i].type,
+                    sysId: gr.getUniqueValue(),
+                    number: gr.getValue('number') || '',
+                    createdOn: cOn,
+                    itemTitle: gr.getValue('item_title') || '',
+                }
+            }
+        }
+    }
+    return latest
+}
+
+/**
+ * Returns true if the message appears to be a follow-up (photo-only or detail note) rather than a new report.
+ */
+function isFollowUpMessage(rawText: string, hasPhoto: boolean): boolean {
+    var txt = String(rawText || '').replace(/\r/g, '').trim()
+    if (hasPhoto && (!txt || txt.toLowerCase() === 'found item photo sent via whatsapp')) return true
+    if (!txt) return false
+
+    // Structured template or explicit new report declarations always create a dedicated record
+    if (/^\s*[^a-z0-9\n]*Item:\s+/im.test(txt)) return false
+    if (/^\s*[^a-z0-9\n]*(?:Dropped at|Last seen):\s+/im.test(txt)) return false
+    if (/hi\s+campus\s+lost\s*(&|and)\s*found/i.test(txt)) return false
+    if (/\b(?:i\s+lost|i\s+found|lost\s+(?:my|a|an)|found\s+(?:a|an)|missing\s+my)\b/i.test(txt)) return false
+    if (/^(?:lost|found)\b/i.test(txt)) return false
+
+    return true
+}
+
+function capitalizeFirst(s: string): string {
+    var trimmed = String(s || '').trim()
+    if (!trimmed) return ''
+    return trimmed.charAt(0).toUpperCase() + trimmed.slice(1)
 }
 
 /**
@@ -324,6 +391,7 @@ export function handleWhatsAppInbound(request: any, response: any): void {
                 return
             }
         }
+        var rawMessageText = messageText.replace(/\r/g, '').trim()
         if (!messageText && validatedPhoto) {
             messageText = 'Found item photo sent via WhatsApp'
         }
@@ -333,6 +401,8 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             response.setBody({ error: 'No message text provided in request' })
             return
         }
+
+        var cleanDigitsPhone = senderPhone.replace(/[^0-9]/g, '')
 
         if (isRateLimited(senderPhone)) {
             response.setStatus(429)
@@ -373,7 +443,57 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             return
         }
 
-        var lowerText = messageText.toLowerCase()
+        // Attach photo-only or text-only follow-up messages from the same sender within 5 minutes to their latest record
+        if (cleanDigitsPhone && isFollowUpMessage(rawMessageText, !!validatedPhoto)) {
+            var recentRec = findRecentSenderRecord(cleanDigitsPhone)
+            if (recentRec) {
+                var grFollow = new GlideRecord(recentRec.table)
+                if (grFollow.get(recentRec.sysId)) {
+                    var followPhotoAttached = false
+                    if (validatedPhoto) {
+                        followPhotoAttached = attachPhotoToRecord(grFollow, validatedPhoto.base64Str, validatedPhoto.mimeType)
+                    }
+                    var appendNote =
+                        rawMessageText && rawMessageText.toLowerCase() !== 'found item photo sent via whatsapp'
+                            ? rawMessageText
+                            : ''
+                    if (appendNote) {
+                        var existingFollowDesc = String(grFollow.getValue('description') || '')
+                        grFollow.setValue('description', existingFollowDesc + '\nFollow-up from WhatsApp: ' + appendNote)
+                    }
+                    if (msgId && !grFollow.getValue('wa_message_id')) {
+                        grFollow.setValue('wa_message_id', msgId)
+                    }
+                    grFollow.update()
+
+                    var followReply =
+                        'Lost & Found Report Updated\n' +
+                        'Report ID: ' + recentRec.number + '\n' +
+                        (followPhotoAttached ? 'Attached your follow-up photo.\n' : '') +
+                        (appendNote ? 'Added your follow-up details: ' + appendNote.substring(0, 120) + '\n' : '') +
+                        'View portal: https://dev502183.service-now.com/lost_found'
+                    var followReplySent = senderPhone ? sendWhatsAppReply(senderPhone, followReply) : false
+
+                    response.setStatus(200)
+                    response.setBody({
+                        success: true,
+                        duplicate: false,
+                        updated_existing: true,
+                        type: recentRec.type,
+                        record_number: recentRec.number,
+                        item_title: recentRec.itemTitle,
+                        photo_attached: followPhotoAttached,
+                        reply_message: followReply,
+                        reply_sent_by_sn: followReplySent,
+                        message: 'Follow-up attached to existing report ' + recentRec.number,
+                    })
+                    return
+                }
+            }
+        }
+
+        var normalizedMsg = rawMessageText || messageText
+        var lowerText = normalizedMsg.toLowerCase()
         var bodyWithoutGreeting = lowerText.replace(/lost\s*(&|and)\s*found\s*(desk)?/gi, '')
 
         // Detect Lost vs Found
@@ -385,14 +505,16 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             bodyWithoutGreeting.indexOf('forgot') !== -1
         )
 
-        // Parse structured template fields if message came from portal WhatsApp template (supports -, •, *, or bare line)
-        var parsedItemMatch = messageText.match(/^(?:[-•*]\s*)?Item:\s*(.+)$/im)
-        var parsedDropMatch = messageText.match(/^(?:[-•*]\s*)?Dropped at:\s*(.+)$/im)
-        var parsedNoteMatch = messageText.match(/^(?:[-•*]\s*)?Note:\s*(.+)$/im)
+        // Parse structured template fields tolerantly (supports •, -, *, spaces, or bare lines)
+        var parsedItemMatch = normalizedMsg.match(/^\s*[^a-z0-9\n]*Item:\s*(.+)$/im)
+        var parsedDropMatch = normalizedMsg.match(/^\s*[^a-z0-9\n]*(?:Dropped at|Found at|Location|Last seen):\s*(.+)$/im)
+        var parsedNoteMatch = normalizedMsg.match(/^\s*[^a-z0-9\n]*(?:Note|Details|Description):\s*(.+)$/im)
 
-        // Detect Category
+        // Detect Category (use note/full text when template Item is generic 'Other')
         var category = 'other'
-        var catTarget = (parsedItemMatch ? parsedItemMatch[1] : messageText).toLowerCase()
+        var rawItemVal = parsedItemMatch && parsedItemMatch[1] ? parsedItemMatch[1].trim() : ''
+        var rawNoteVal = parsedNoteMatch && parsedNoteMatch[1] ? parsedNoteMatch[1].trim() : ''
+        var catTarget = (rawItemVal && rawItemVal.toLowerCase() !== 'other' ? rawItemVal : (rawNoteVal || normalizedMsg)).toLowerCase()
         if (catTarget.indexOf('id') !== -1 || catTarget.indexOf('card') !== -1 || catTarget.indexOf('hall ticket') !== -1) {
             category = 'id_card'
         } else if (catTarget.indexOf('laptop') !== -1 || catTarget.indexOf('macbook') !== -1 || catTarget.indexOf('dell') !== -1 || catTarget.indexOf('hp') !== -1) {
@@ -411,35 +533,46 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             category = 'accessory'
         }
 
-        // Build clean Item Title
+        // Build clean Item Title (never pick template boilerplate like "I found an item on campus and want to report it:")
         var itemTitle = ''
-        if (parsedItemMatch && parsedItemMatch[1]) {
-            itemTitle = parsedItemMatch[1].trim()
-            if (parsedNoteMatch && parsedNoteMatch[1]) {
-                itemTitle += ' (' + parsedNoteMatch[1].trim().substring(0, 40) + ')'
+        if (rawItemVal) {
+            if (rawItemVal.toLowerCase() === 'other' && rawNoteVal) {
+                itemTitle = capitalizeFirst(rawNoteVal.substring(0, 80))
+            } else if (rawNoteVal) {
+                itemTitle = rawItemVal + ' (' + rawNoteVal.substring(0, 40) + ')'
+            } else {
+                itemTitle = rawItemVal
             }
         } else {
-            var lines = messageText.split('\n')
+            var lines = normalizedMsg.split('\n')
             for (var i = 0; i < lines.length; i++) {
                 var cleanLine = lines[i].trim()
-                if (cleanLine && cleanLine.toLowerCase().indexOf('hi campus lost') !== 0) {
-                    itemTitle = cleanLine.substring(0, 80)
-                    break
+                var clLow = cleanLine.toLowerCase()
+                if (
+                    !cleanLine ||
+                    clLow.indexOf('hi campus lost') === 0 ||
+                    clLow.indexOf('hello campus lost') === 0 ||
+                    clLow.indexOf('i found an item on campus') === 0 ||
+                    clLow.indexOf('i lost an item on campus') === 0 ||
+                    clLow === '(attaching photo)' ||
+                    clLow === 'full message:'
+                ) {
+                    continue
                 }
+                var strippedLine = cleanLine.replace(/^(?:hi|hello|hey)[,!]?\s+/i, '').replace(/^(?:i\s+)?(?:found|lost)\s+(?:my|a|an)\s+/i, '').trim()
+                itemTitle = capitalizeFirst((strippedLine || cleanLine).substring(0, 80))
+                break
             }
         }
-        if (!itemTitle || itemTitle.length < 4) {
+        if (!itemTitle || itemTitle.length < 3) {
             itemTitle = (isLost ? 'Lost ' : 'Found ') + category.replace('_', ' ')
         }
 
         var dropDesk = (parsedDropMatch && parsedDropMatch[1]) ? parsedDropMatch[1].trim() : 'Campus Security Desk'
-        var matchedLocation = findLocationFromText(messageText)
+        var matchedLocation = findLocationFromText(normalizedMsg)
         var matchedLocationId = matchedLocation.sysId
         var matchedLocationName = matchedLocation.name || dropDesk || 'Campus'
         var matchedUser = findUserByPhone(senderPhone)
-        var cleanDigitsPhone = senderPhone.replace(/[^0-9]/g, '')
-        var waIdTag = msgId ? '\n[WA_ID:' + msgId + ']' : ''
-        var waPhoneTag = cleanDigitsPhone ? '\n[WA_PHONE:' + cleanDigitsPhone + ']' : ''
         var createdNumber = ''
         var categoryDisplay = category.replace('_', ' ')
         categoryDisplay = categoryDisplay.charAt(0).toUpperCase() + categoryDisplay.slice(1)
@@ -455,7 +588,9 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             grLost.setValue('category', category)
             if (matchedLocationId) grLost.setValue('last_seen_location', matchedLocationId)
             if (matchedUser.sysId) grLost.setValue('reporter', matchedUser.sysId)
-            grLost.setValue('description', 'Reported via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + messageText + waIdTag + waPhoneTag)
+            if (msgId) grLost.setValue('wa_message_id', msgId)
+            if (cleanDigitsPhone) grLost.setValue('wa_phone', cleanDigitsPhone)
+            grLost.setValue('description', 'Reported via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + normalizedMsg)
             grLost.setValue('state', 'open')
             var lostSysId = grLost.insert()
             if (lostSysId && validatedPhoto) {
@@ -486,7 +621,9 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             grFound.setValue('category', category)
             if (matchedLocationId) grFound.setValue('found_location', matchedLocationId)
             if (matchedUser.sysId) grFound.setValue('logged_by', matchedUser.sysId)
-            grFound.setValue('description', 'Received via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + messageText + waIdTag + waPhoneTag)
+            if (msgId) grFound.setValue('wa_message_id', msgId)
+            if (cleanDigitsPhone) grFound.setValue('wa_phone', cleanDigitsPhone)
+            grFound.setValue('description', 'Received via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + normalizedMsg)
             grFound.setValue('storage_location', dropDesk)
             grFound.setValue('state', 'stored')
             var foundSysId = grFound.insert()

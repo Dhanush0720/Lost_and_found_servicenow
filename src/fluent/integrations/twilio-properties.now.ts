@@ -125,3 +125,14 @@ export const propDeskPhoneNumber = Property({
     value: '',
     description: 'Campus Lost and Found Desk WhatsApp Phone Number (international digits only, configured in instance sys_properties)',
 })
+
+/**
+ * Narrow retention-job exception for Custody Log purge/cleanup (default false)
+ */
+export const propRetentionPurgeEnabled = Property({
+    $id: Now.ID['prop_retention_purge_enabled'],
+    name: 'x_2334487_lost_and.retention.purge_enabled',
+    type: 'boolean',
+    value: false,
+    description: 'Narrow exception allowing non-interactive retention jobs to delete expired Custody Log rows (defaults to false)',
+})

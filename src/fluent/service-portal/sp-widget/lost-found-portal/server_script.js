@@ -317,9 +317,9 @@
         whatsapp: { key: 'whatsapp', label: 'WhatsApp Message', found: 0, lost: 0 }
     };
 
-    function detectReportSource(desc) {
+    function detectReportSource(desc, waMsgId) {
         var d = String(desc || '');
-        if (d.indexOf('[WA_ID:') !== -1 || d.indexOf('Received via WhatsApp') !== -1 || d.indexOf('Reported via WhatsApp') !== -1) {
+        if (waMsgId || d.indexOf('[WA_ID:') !== -1 || d.indexOf('Received via WhatsApp') !== -1 || d.indexOf('Reported via WhatsApp') !== -1) {
             return { key: 'whatsapp', label: 'WhatsApp' };
         }
         if (d.indexOf('3-Click Quick Hand-In') !== -1) {
@@ -335,7 +335,7 @@
         var fStateVal = grF.getValue('state');
         var fDesc = grF.getValue('description') || '';
         var fEmpathy = getEmpathyNotice(fCat);
-        var fSource = detectReportSource(fDesc);
+        var fSource = detectReportSource(fDesc, grF.getValue('wa_message_id'));
 
         if (fStateVal === 'stored') totalStoredFound++;
         if (fStateVal === 'returned') totalReturnedFound++;
@@ -390,7 +390,7 @@
         var lStateVal = grL.getValue('state');
         var lDesc = grL.getValue('description') || '';
         var lEmpathy = getEmpathyNotice(lCat);
-        var lSource = detectReportSource(lDesc);
+        var lSource = detectReportSource(lDesc, grL.getValue('wa_message_id'));
 
         if (lStateVal === 'open') totalOpenLost++;
         if (lSource.key === 'whatsapp') whatsappInboundCount++;

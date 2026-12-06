@@ -25,6 +25,8 @@ export function resolveContactPhone(userSysId?: string, lostItemSysId?: string):
                         if (rPhone) return String(rPhone).trim()
                     }
                 }
+                var waPhoneField = grLost.getValue('wa_phone') || ''
+                if (waPhoneField) return String(waPhoneField).trim()
                 var desc = grLost.getValue('description') || ''
                 var tagMatch = desc.match(/\[WA_PHONE:([0-9+]+)\]/)
                 if (tagMatch && tagMatch[1]) return tagMatch[1]

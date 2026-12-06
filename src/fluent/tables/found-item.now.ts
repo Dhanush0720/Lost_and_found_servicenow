@@ -65,6 +65,14 @@ export const x_2334487_lost_and_found_item = Table({
             label: 'Storage location',
             maxLength: 200,
         }),
+        wa_message_id: StringColumn({
+            label: 'WhatsApp message ID',
+            maxLength: 160,
+        }),
+        wa_phone: StringColumn({
+            label: 'WhatsApp phone',
+            maxLength: 40,
+        }),
         state: ChoiceColumn({
             label: 'State',
             default: 'stored',
@@ -78,5 +86,12 @@ export const x_2334487_lost_and_found_item = Table({
             dropdown: 'dropdown_with_none',
         }),
     },
+    index: [
+        {
+            name: 'idx_found_wa_message_id',
+            unique: true,
+            element: 'wa_message_id',
+        },
+    ],
 })
 

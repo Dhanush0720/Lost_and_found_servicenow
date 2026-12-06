@@ -46,5 +46,12 @@ export const x_2334487_lost_and_match = Table({
             dropdown: 'dropdown_with_none',
         }),
     },
+    index: [
+        {
+            name: 'idx_match_lost_found',
+            unique: true,
+            element: ['lost_item', 'found_item'],
+        },
+    ],
 })
 

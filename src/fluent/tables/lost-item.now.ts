@@ -61,6 +61,14 @@ export const x_2334487_lost_and_lost_item = Table({
         last_seen_date: DateTimeColumn({
             label: 'Last seen date',
         }),
+        wa_message_id: StringColumn({
+            label: 'WhatsApp message ID',
+            maxLength: 160,
+        }),
+        wa_phone: StringColumn({
+            label: 'WhatsApp phone',
+            maxLength: 40,
+        }),
         state: ChoiceColumn({
             label: 'State',
             default: 'open',
@@ -73,5 +81,12 @@ export const x_2334487_lost_and_lost_item = Table({
             dropdown: 'dropdown_with_none',
         }),
     },
+    index: [
+        {
+            name: 'idx_lost_wa_message_id',
+            unique: true,
+            element: 'wa_message_id',
+        },
+    ],
 })
 
