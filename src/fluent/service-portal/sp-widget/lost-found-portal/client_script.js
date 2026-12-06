@@ -117,6 +117,8 @@ api.controller = function ($scope, spUtil, $window, $interval) {
     c.canAccess = function (tab) {
         if (tab === 'dashboard') return !!rp.canViewDashboard;
         if (tab === 'matches') return !!(rp.canManageMatches || rp.canViewMatches);
+        if (tab === 'my_matches') return !!rp.isStudent;
+        if (tab === 'found') return !rp.isStudent;
         if (tab === 'custody_logs') return !!rp.canViewCustodyLogs;
         if (tab === 'locations') return !rp.isStudent;
         if (tab === 'quick_handin' || tab === 'report') return !rp.isAuditor;
@@ -397,6 +399,33 @@ api.controller = function ($scope, spUtil, $window, $interval) {
         c.claimModalOpen = true;
     };
 
+    c.filterStudentMatches = function (m) {
+        if (!m) return false;
+        if (c.selectedCategory !== 'all') {
+            var catLbl = ((m.category || m.masked_category || '') + '').toLowerCase().replace(/\s+/g, '_');
+            if (catLbl !== c.selectedCategory) return false;
+        }
+        if (c.searchQuery) {
+            var q = c.searchQuery.toLowerCase();
+            var hay = [
+                m.lost_title,
+                m.lost_number,
+                m.found_title,
+                m.found_number,
+                m.masked_category,
+                m.masked_colour,
+                m.masked_location,
+                m.category,
+                m.brand,
+                m.colour,
+                m.description,
+                m.found_location
+            ].join(' ').toLowerCase();
+            return hay.indexOf(q) !== -1;
+        }
+        return true;
+    };
+
     c.openStudentMatchedClaim = function () {
         var rep = c.data && c.data.latestStudentReport;
         if (!rep) {
@@ -407,8 +436,8 @@ api.controller = function ($scope, spUtil, $window, $interval) {
             c.setTab('claims');
             return;
         }
-        if (!rep.match_found_id) {
-            c.setTab('lost');
+        if (rep.match_status !== 'accepted' || !rep.match_found_id) {
+            c.setTab('my_matches');
             return;
         }
         c.openClaimModal({

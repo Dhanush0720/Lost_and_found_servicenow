@@ -124,9 +124,56 @@ Acl({
     type: 'record',
     table: 'x_2334487_lost_and_found_item',
     operation: 'read',
-    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor, roleStudent],
     adminOverrides: true,
-    description: 'Admins, desk staff, college staff, security, and auditors can read Found Items',
+    description: 'Admins, desk staff, staff, security, and auditors read all Found Items; matched reporters read only their accepted match Found Item',
+    script: `
+        answer = (function() {
+            if (gs.hasRole('x_2334487_lost_and.admin') ||
+                gs.hasRole('x_2334487_lost_and.lost_found_admin') ||
+                gs.hasRole('x_2334487_lost_and.staff') ||
+                gs.hasRole('x_2334487_lost_and.security') ||
+                gs.hasRole('x_2334487_lost_and.auditor')) {
+                return true;
+            }
+            var grM = new GlideRecord('x_2334487_lost_and_match');
+            grM.addQuery('found_item', current.getUniqueValue());
+            grM.addQuery('status', 'accepted');
+            grM.addQuery('lost_item.reporter', gs.getUserID());
+            grM.setLimit(1);
+            grM.query();
+            return grM.next();
+        })();
+    `,
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_storage_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'storage_location',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor, roleStudent],
+    adminOverrides: true,
+    description: 'Ops/auditor read storage_location anytime; matched owners read storage_location only after Claim is approved or completed',
+    script: `
+        answer = (function() {
+            if (gs.hasRole('x_2334487_lost_and.admin') ||
+                gs.hasRole('x_2334487_lost_and.lost_found_admin') ||
+                gs.hasRole('x_2334487_lost_and.staff') ||
+                gs.hasRole('x_2334487_lost_and.security') ||
+                gs.hasRole('x_2334487_lost_and.auditor')) {
+                return true;
+            }
+            var grC = new GlideRecord('x_2334487_lost_and_claim');
+            grC.addQuery('found_item', current.getUniqueValue());
+            grC.addQuery('claimant', gs.getUserID());
+            grC.addQuery('verification_state', 'IN', 'approved,completed');
+            grC.setLimit(1);
+            grC.query();
+            return grC.next();
+        })();
+    `,
 })
 
 Acl({
@@ -228,9 +275,18 @@ Acl({
     type: 'record',
     table: 'x_2334487_lost_and_claim',
     operation: 'write',
-    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleStudent],
     adminOverrides: true,
-    description: 'Desk staff, security, and admins can update Claims during verification and handover',
+    description: 'Desk staff, security, and admins can update Claims; students can set initial claim fields only on insert (system/workflow fields guarded by field ACLs)',
+    script: `
+        answer = !gs.hasRole('x_2334487_lost_and.auditor') && (
+            gs.hasRole('x_2334487_lost_and.admin') ||
+            gs.hasRole('x_2334487_lost_and.lost_found_admin') ||
+            gs.hasRole('x_2334487_lost_and.staff') ||
+            gs.hasRole('x_2334487_lost_and.security') ||
+            current.isNewRecord()
+        );
+    `,
 })
 
 Acl({
@@ -454,4 +510,134 @@ Acl({
     roles: [roleAdmin, lostFoundAdmin, roleStaff],
     adminOverrides: true,
     description: 'Only staff and admins can accept/reject Match status',
+})
+
+Acl({
+    $id: Now.ID['acl_lost_item_matched_on_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_lost_item',
+    field: 'matched_on',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'System/admin only write ACL for Lost Item matched_on',
+})
+
+Acl({
+    $id: Now.ID['acl_lost_item_returned_on_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_lost_item',
+    field: 'returned_on',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'System/admin only write ACL for Lost Item returned_on',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_matched_on_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'matched_on',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'System/admin only write ACL for Found Item matched_on',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_returned_on_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'returned_on',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'System/admin only write ACL for Found Item returned_on',
+})
+
+Acl({
+    $id: Now.ID['acl_match_reviewed_by_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_match',
+    field: 'reviewed_by',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff],
+    adminOverrides: true,
+    description: 'Desk staff and admins write Match reviewed_by',
+})
+
+Acl({
+    $id: Now.ID['acl_match_reviewed_on_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_match',
+    field: 'reviewed_on',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff],
+    adminOverrides: true,
+    description: 'Desk staff and admins write Match reviewed_on',
+})
+
+Acl({
+    $id: Now.ID['acl_claim_reviewed_by_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_claim',
+    field: 'reviewed_by',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
+    adminOverrides: true,
+    description: 'Ops/desk roles and admins write Claim reviewed_by',
+})
+
+Acl({
+    $id: Now.ID['acl_claim_reviewed_on_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_claim',
+    field: 'reviewed_on',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity],
+    adminOverrides: true,
+    description: 'Ops/desk roles and admins write Claim reviewed_on',
+})
+
+// ════════════════════════════════════════════════════
+// ATTACHMENTS — Photos strictly visible only to desk staff/security/auditor/admin or matched owner / reporter
+// ════════════════════════════════════════════════════
+Acl({
+    $id: Now.ID['acl_sys_attachment_lf_read'],
+    type: 'record',
+    table: 'sys_attachment',
+    operation: 'read',
+    condition: 'table_name=x_2334487_lost_and_found_item^ORtable_name=x_2334487_lost_and_lost_item^EQ',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor, roleStudent],
+    adminOverrides: true,
+    description: 'Restrict Lost & Found photo attachments strictly to desk staff/ops/auditor or the matched owner / reporter',
+    script: `
+        answer = (function() {
+            if (gs.hasRole('x_2334487_lost_and.admin') ||
+                gs.hasRole('x_2334487_lost_and.lost_found_admin') ||
+                gs.hasRole('x_2334487_lost_and.staff') ||
+                gs.hasRole('x_2334487_lost_and.security') ||
+                gs.hasRole('x_2334487_lost_and.auditor')) {
+                return true;
+            }
+            var tName = String(current.getValue('table_name') || '');
+            var tId = String(current.getValue('table_sys_id') || '');
+            if (!tId) return false;
+            if (tName === 'x_2334487_lost_and_found_item') {
+                var grM = new GlideRecord('x_2334487_lost_and_match');
+                grM.addQuery('found_item', tId);
+                grM.addQuery('status', 'accepted');
+                grM.addQuery('lost_item.reporter', gs.getUserID());
+                grM.setLimit(1);
+                grM.query();
+                return grM.next();
+            }
+            if (tName === 'x_2334487_lost_and_lost_item') {
+                var grL = new GlideRecord('x_2334487_lost_and_lost_item');
+                return grL.get(tId) && String(grL.getValue('reporter') || '') === gs.getUserID();
+            }
+            return false;
+        })();
+    `,
 })

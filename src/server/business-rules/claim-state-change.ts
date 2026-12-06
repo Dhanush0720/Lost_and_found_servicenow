@@ -69,11 +69,14 @@ export function onClaimStateChange(current: any, previous: any): void {
     }
 
     if (newState === 'completed') {
-        // Set both items to Returned
+        var claimNumber = String(current.getValue('number') || '')
+
+        // Set both items to Returned with returned_on timestamp
         if (lostId) {
             var lostItem = new GlideRecord('x_2334487_lost_and_lost_item')
             if (lostItem.get(lostId)) {
                 lostItem.setValue('state', 'returned')
+                lostItem.setValue('returned_on', now)
                 lostItem.update()
             }
         }
@@ -82,6 +85,7 @@ export function onClaimStateChange(current: any, previous: any): void {
             var foundItemRet = new GlideRecord('x_2334487_lost_and_found_item')
             if (foundItemRet.get(foundId)) {
                 foundItemRet.setValue('state', 'returned')
+                foundItemRet.setValue('returned_on', now)
                 foundItemRet.update()
             }
 
@@ -92,8 +96,26 @@ export function onClaimStateChange(current: any, previous: any): void {
             logReturned.setValue('event', 'returned')
             logReturned.setValue('handled_by', gs.getUserID())
             logReturned.setValue('timestamp', now)
-            logReturned.setValue('notes', 'Returned to owner - Claim ' + current.getValue('number'))
+            logReturned.setValue('notes', 'Returned to owner - Claim ' + claimNumber)
             logReturned.insert()
+        }
+
+        // Close open handover task(s) created for this claim
+        try {
+            if (claimNumber) {
+                var grTask = new GlideRecord('task')
+                grTask.addQuery('short_description', 'Handover: ' + claimNumber)
+                grTask.addActiveQuery()
+                grTask.query()
+                while (grTask.next()) {
+                    grTask.setValue('state', 3) // Closed Complete
+                    grTask.setValue('active', false)
+                    grTask.setValue('work_notes', 'Handover completed and item returned for Claim ' + claimNumber)
+                    grTask.update()
+                }
+            }
+        } catch (closeTaskErr: any) {
+            gs.warn('Optional handover task close skipped: ' + closeTaskErr.message)
         }
     }
 

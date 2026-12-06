@@ -1,5 +1,5 @@
 import '@servicenow/sdk/global'
-import { Table, StringColumn, ReferenceColumn, MultiLineTextColumn, ChoiceColumn, BooleanColumn } from '@servicenow/sdk/core'
+import { Table, StringColumn, ReferenceColumn, MultiLineTextColumn, ChoiceColumn, BooleanColumn, DateTimeColumn } from '@servicenow/sdk/core'
 
 export const x_2334487_lost_and_claim = Table({
     name: 'x_2334487_lost_and_claim',
@@ -58,6 +58,13 @@ export const x_2334487_lost_and_claim = Table({
         override_reason: StringColumn({
             label: 'Desk override note',
             maxLength: 500,
+        }),
+        reviewed_by: ReferenceColumn({
+            label: 'Reviewed by',
+            referenceTable: 'sys_user',
+        }),
+        reviewed_on: DateTimeColumn({
+            label: 'Reviewed on',
         }),
     },
 })

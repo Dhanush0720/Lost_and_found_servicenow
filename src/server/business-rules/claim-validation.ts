@@ -1,4 +1,4 @@
-import { GlideRecord, gs } from '@servicenow/glide'
+import { GlideRecord, GlideDateTime, gs } from '@servicenow/glide'
 
 function abortClaim(current: GlideRecord, msg: string): void {
     gs.warn('ClaimValidationGuard abort [' + gs.getUserName() + ']: ' + msg)
@@ -175,5 +175,11 @@ export function validateClaimBeforeSave(current: GlideRecord, previous: GlideRec
             abortClaim(current, 'You cannot approve or complete a claim for your own report or claim.')
             return
         }
+    }
+
+    // Populate reviewed_by and reviewed_on whenever a claim verification_state transitions
+    if (!current.isNewRecord() && previous && String(previous.getValue('verification_state') || '') !== currentState) {
+        current.setValue('reviewed_by', userId)
+        current.setValue('reviewed_on', new GlideDateTime())
     }
 }

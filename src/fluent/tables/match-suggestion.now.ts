@@ -1,5 +1,5 @@
 import '@servicenow/sdk/global'
-import { Table, ReferenceColumn, IntegerColumn, ChoiceColumn, MultiLineTextColumn } from '@servicenow/sdk/core'
+import { Table, ReferenceColumn, IntegerColumn, ChoiceColumn, MultiLineTextColumn, DateTimeColumn } from '@servicenow/sdk/core'
 
 export const x_2334487_lost_and_match = Table({
     name: 'x_2334487_lost_and_match',
@@ -44,6 +44,13 @@ export const x_2334487_lost_and_match = Table({
                 rejected: { label: 'Rejected', value: 'rejected' },
             },
             dropdown: 'dropdown_with_none',
+        }),
+        reviewed_by: ReferenceColumn({
+            label: 'Reviewed by',
+            referenceTable: 'sys_user',
+        }),
+        reviewed_on: DateTimeColumn({
+            label: 'Reviewed on',
         }),
     },
     index: [

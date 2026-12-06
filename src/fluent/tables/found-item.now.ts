@@ -73,6 +73,12 @@ export const x_2334487_lost_and_found_item = Table({
             label: 'WhatsApp phone',
             maxLength: 40,
         }),
+        matched_on: DateTimeColumn({
+            label: 'Matched on',
+        }),
+        returned_on: DateTimeColumn({
+            label: 'Returned on',
+        }),
         state: ChoiceColumn({
             label: 'State',
             default: 'stored',

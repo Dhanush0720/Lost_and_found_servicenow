@@ -4,18 +4,37 @@ import { EmailNotification } from '@servicenow/sdk/core'
 EmailNotification({
     $id: Now.ID['notif_high_match'],
     table: 'x_2334487_lost_and_match',
-    name: 'High Confidence Match Found',
-    description: 'Notify the lost item reporter when a high-confidence match is created',
+    name: 'Match Suggested — Under Desk Review',
+    description: 'Notify the lost item reporter when a potential high-confidence match is under desk review',
     active: true,
     triggerConditions: {
         onRecordInsert: true,
-        condition: 'band=high',
+        condition: 'band=high^status=suggested',
     },
     recipientDetails: {
         recipientFields: ['lost_item.reporter'],
     },
     emailContent: {
-        subject: 'Lost and Found: High confidence match for your lost item',
-        messageHtml: '<p>Good news! A high-confidence match has been found for your lost item.</p><p><b>Confidence Score:</b> ${confidence_score}%</p><p><b>Match Band:</b> ${band}</p><p>Please visit the Lost and Found desk to verify and claim your item.</p>',
+        subject: 'Lost and Found: Potential match under desk review (${lost_item.number})',
+        messageHtml: '<p>Good news! Our matching engine spotted a potential match (<b>${confidence_score}%</b> confidence) for your lost item report <b>${lost_item.number}</b>.</p><p>The Lost &amp; Found desk is currently verifying the item details. You will receive another notification with photos and claim instructions once a staff member accepts the match.</p>',
+    },
+})
+
+EmailNotification({
+    $id: Now.ID['notif_match_accepted'],
+    table: 'x_2334487_lost_and_match',
+    name: 'Match Accepted — Ready to Claim',
+    description: 'Notify the lost item reporter when desk staff accept a match suggestion so they can view the photo and claim',
+    active: true,
+    triggerConditions: {
+        onRecordUpdate: true,
+        condition: 'statusVALCHANGES^status=accepted',
+    },
+    recipientDetails: {
+        recipientFields: ['lost_item.reporter'],
+    },
+    emailContent: {
+        subject: 'Lost and Found: Your match is confirmed! Claim ${lost_item.number}',
+        messageHtml: '<p>Desk staff have confirmed a match for your lost item report <b>${lost_item.number}</b>.</p><p>Sign in to the <b>Lost &amp; Found Portal</b> (&ldquo;My matches&rdquo;) to inspect the item photo and submit your ownership claim. Storage desk location will be shared once your claim is approved.</p>',
     },
 })
