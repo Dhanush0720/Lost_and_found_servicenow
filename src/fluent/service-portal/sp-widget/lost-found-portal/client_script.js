@@ -285,7 +285,14 @@ api.controller = function ($scope, spUtil, $window, $interval) {
     };
 
     c.openWhatsApp = function (mode) {
-        var phone = (c.data && c.data.deskPhoneNumber) ? String(c.data.deskPhoneNumber).replace(/\D/g, '') : '919493698980';
+        var phone = (c.data && c.data.deskPhoneNumber) ? String(c.data.deskPhoneNumber).replace(/\D/g, '') : '';
+        if (!phone) {
+            if (c.data) {
+                c.data.message = 'Campus WhatsApp desk number is not configured. Ask an administrator to set x_2334487_lost_and.desk_phone_number.';
+                c.data.messageType = 'error';
+            }
+            return;
+        }
         var item = c.quickItem.category_title || c.newReport.item_title || 'Campus Item';
         var desk = c.quickItem.drop_desk || 'Main Gate Security';
         var note = c.quickItem.note ? ('\nNote: ' + c.quickItem.note) : '';

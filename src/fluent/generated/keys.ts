@@ -289,6 +289,10 @@ declare global {
                         table: 'sys_properties'
                         id: 'a4367b8bbeab42afa45100e211295bca'
                     }
+                    prop_openwa_session_id: {
+                        table: 'sys_properties'
+                        id: 'b706910aca11462bacf964e4d9b2e76d'
+                    }
                     prop_twilio_account_sid: {
                         table: 'sys_properties'
                         id: 'cbcc57bad27547ada967e0cca0be83d9'
@@ -308,6 +312,10 @@ declare global {
                     prop_whatsapp_provider: {
                         table: 'sys_properties'
                         id: '1397e3d232ab4b4483997f52a3beb3e8'
+                    }
+                    prop_whatsapp_webhook_secret: {
+                        table: 'sys_properties'
+                        id: 'ccec5a742826439391a52972ce47e175'
                     }
                     route_whatsapp_inbound: {
                         table: 'sys_ws_operation'

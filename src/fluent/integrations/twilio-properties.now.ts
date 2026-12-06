@@ -31,8 +31,8 @@ export const propTwilioFromNumber = Property({
     $id: Now.ID['prop_twilio_from_number'],
     name: 'x_2334487_lost_and.twilio.from_number',
     type: 'string',
-    value: 'whatsapp:+19362260219',
-    description: 'Twilio WhatsApp sender phone number with whatsapp: prefix',
+    value: '',
+    description: 'Twilio WhatsApp sender phone number with whatsapp: prefix (set in instance sys_properties)',
 })
 
 /**
@@ -42,7 +42,7 @@ export const propTwilioEnabled = Property({
     $id: Now.ID['prop_twilio_enabled'],
     name: 'x_2334487_lost_and.twilio.enabled',
     type: 'boolean',
-    value: true,
+    value: false,
     description: 'Enable or disable automated Twilio WhatsApp notifications',
 })
 
@@ -64,8 +64,8 @@ export const propOpenWaApiUrl = Property({
     $id: Now.ID['prop_openwa_api_url'],
     name: 'x_2334487_lost_and.openwa.api_url',
     type: 'string',
-    value: 'https://sliceable-chasing-march.ngrok-free.dev',
-    description: 'Open-WA REST API base URL (e.g. https://your-tunnel.ngrok-free.app or http://localhost:8080)',
+    value: '',
+    description: 'Open-WA REST API base URL (configured in instance sys_properties)',
 })
 
 /**
@@ -81,6 +81,18 @@ export const propOpenWaApiKey = Property({
 })
 
 /**
+ * Open-WA Session ID (configured per environment)
+ */
+export const propOpenWaSessionId = Property({
+    $id: Now.ID['prop_openwa_session_id'],
+    name: 'x_2334487_lost_and.openwa.session_id',
+    type: 'string',
+    value: '',
+    description: 'Open-WA Gateway session UUID (configured in instance sys_properties)',
+    isPrivate: true,
+})
+
+/**
  * Open-WA Integration Enabled Flag
  */
 export const propOpenWaEnabled = Property({
@@ -92,12 +104,24 @@ export const propOpenWaEnabled = Property({
 })
 
 /**
+ * Inbound Webhook Shared Secret Header (X-Webhook-Secret)
+ */
+export const propWebhookSecret = Property({
+    $id: Now.ID['prop_whatsapp_webhook_secret'],
+    name: 'x_2334487_lost_and.whatsapp.webhook_secret',
+    type: 'string',
+    value: '',
+    description: 'Shared secret required in X-Webhook-Secret header for inbound WhatsApp webhook calls',
+    isPrivate: true,
+})
+
+/**
  * Campus Desk WhatsApp Phone Number for Click-to-Chat
  */
 export const propDeskPhoneNumber = Property({
     $id: Now.ID['prop_desk_phone_number'],
     name: 'x_2334487_lost_and.desk_phone_number',
     type: 'string',
-    value: '919493698980',
-    description: 'Campus Lost and Found Desk WhatsApp Phone Number (international digits only, e.g. 919493698980)',
+    value: '',
+    description: 'Campus Lost and Found Desk WhatsApp Phone Number (international digits only, configured in instance sys_properties)',
 })

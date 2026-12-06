@@ -42,7 +42,7 @@ export function resolveContactPhone(userSysId?: string, lostItemSysId?: string):
  * Sends an automated WhatsApp message via Open-WA (free open-source) or Twilio API.
  * Provider is controlled via System Property 'x_2334487_lost_and.whatsapp.provider' ('openwa' | 'twilio').
  * 
- * @param toPhone Recipient phone number (e.g. "+919493698980" or "whatsapp:+919493698980")
+ * @param toPhone Recipient phone number (international format)
  * @param messageBody Text content of the WhatsApp message
  * @returns boolean indicating success
  */
@@ -66,13 +66,17 @@ function sendViaOpenWa(toPhone: string, messageBody: string): boolean {
             return false
         }
 
-        var apiUrl = gs.getProperty('x_2334487_lost_and.openwa.api_url', 'http://localhost:8080').trim()
+        var apiUrl = gs.getProperty('x_2334487_lost_and.openwa.api_url', '').trim()
+        if (!apiUrl || apiUrl.indexOf('localhost') !== -1) {
+            gs.info('Open-WA API URL not configured for remote delivery.')
+            return false
+        }
         if (apiUrl.endsWith('/')) {
             apiUrl = apiUrl.slice(0, -1)
         }
         var apiKey = gs.getProperty('x_2334487_lost_and.openwa.api_key', '')
 
-        // Format phone number for Open-WA: digits only + @c.us (e.g. 919493698980@c.us)
+        // Format phone number for Open-WA: digits only + @c.us
         var cleanNumber = toPhone.replace(/[^0-9]/g, '')
         if (!cleanNumber) {
             gs.error('Open-WA: Invalid recipient phone number ' + toPhone)
@@ -142,7 +146,7 @@ function sendViaTwilio(toPhone: string, messageBody: string): boolean {
 
         var accountSid = gs.getProperty('x_2334487_lost_and.twilio.account_sid', '')
         var authToken = gs.getProperty('x_2334487_lost_and.twilio.auth_token', '')
-        var fromNumber = gs.getProperty('x_2334487_lost_and.twilio.from_number', 'whatsapp:+19362260219')
+        var fromNumber = gs.getProperty('x_2334487_lost_and.twilio.from_number', '')
 
         if (!accountSid || !authToken || !fromNumber) {
             gs.error('Twilio WhatsApp configuration is incomplete. Check System Properties.')

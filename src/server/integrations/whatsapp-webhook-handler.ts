@@ -1,75 +1,68 @@
-import { gs, GlideRecord, GlideDateTime, GlideSysAttachment } from '@servicenow/glide'
-import { RESTMessageV2 } from '@servicenow/glide/sn_ws'
+import { gs, GlideRecord, GlideAggregate, GlideDateTime, GlideSysAttachment } from '@servicenow/glide'
+import { sendWhatsAppMessage } from './twilio-service.ts'
 
-/**
- * Sends automated WhatsApp reply via Open-WA or Twilio.
- */
-function sendWhatsAppReply(toPhone: string, messageBody: string): boolean {
+var MAX_IMAGE_BYTES = 5 * 1024 * 1024
+var ALLOWED_IMAGE_MIMES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
+
+function constantTimeEquals(a: string, b: string): boolean {
+    if (!a || !b || a.length !== b.length) return false
+    var diff = 0
+    for (var i = 0; i < a.length; i++) {
+        diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+    }
+    return diff === 0
+}
+
+function verifyWebhookSecret(request: any): boolean {
+    var expected = String(gs.getProperty('x_2334487_lost_and.whatsapp.webhook_secret', '') || '').trim()
+    if (!expected) return false
+    var provided = ''
+    if (request && typeof request.getHeader === 'function') {
+        provided = String(request.getHeader('X-Webhook-Secret') || request.getHeader('x-webhook-secret') || '').trim()
+    }
+    return constantTimeEquals(provided, expected)
+}
+
+function isRateLimited(senderPhone: string): boolean {
     try {
-        var provider = gs.getProperty('x_2334487_lost_and.whatsapp.provider', 'openwa').toLowerCase()
-        if (provider === 'twilio') {
-            var enabled = gs.getProperty('x_2334487_lost_and.twilio.enabled', 'false') === 'true'
-            if (!enabled) return false
+        var oneMinAgo = new GlideDateTime()
+        oneMinAgo.addSeconds(-60)
+        var cutoffStr = oneMinAgo.getValue()
+        var tables = ['x_2334487_lost_and_lost_item', 'x_2334487_lost_and_found_item']
+        var globalRecent = 0
+        var senderRecent = 0
+        var cleanDigits = String(senderPhone || '').replace(/[^0-9]/g, '')
 
-            var accountSid = gs.getProperty('x_2334487_lost_and.twilio.account_sid', '')
-            var authToken = gs.getProperty('x_2334487_lost_and.twilio.auth_token', '')
-            var fromNumber = gs.getProperty('x_2334487_lost_and.twilio.from_number', 'whatsapp:+19362260219')
-            if (!accountSid || !authToken) return false
-
-            var formattedTo = toPhone.trim()
-            if (!formattedTo.startsWith('whatsapp:')) {
-                if (!formattedTo.startsWith('+')) formattedTo = '+' + formattedTo
-                formattedTo = 'whatsapp:' + formattedTo
+        for (var i = 0; i < tables.length; i++) {
+            var gaGlobal = new GlideAggregate(tables[i])
+            gaGlobal.addQuery('sys_created_on', '>=', cutoffStr)
+            gaGlobal.addQuery('description', 'CONTAINS', '[WA_ID:')
+            gaGlobal.addAggregate('COUNT', 'sys_id')
+            gaGlobal.query()
+            if (gaGlobal.next()) {
+                globalRecent += parseInt(gaGlobal.getAggregate('COUNT', 'sys_id') || '0', 10)
             }
 
-            var endpoint = 'https://api.twilio.com/2010-04-01/Accounts/' + accountSid + '/Messages.json'
-            var request = new RESTMessageV2()
-            request.setEndpoint(endpoint)
-            request.setHttpMethod('POST')
-            request.setBasicAuth(accountSid, authToken)
-            request.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded')
-            var payload = 'To=' + encodeURIComponent(formattedTo) + '&From=' + encodeURIComponent(fromNumber) + '&Body=' + encodeURIComponent(messageBody)
-            request.setRequestBody(payload)
-            request.execute()
-            return true
-        } else {
-            var openWaEnabled = gs.getProperty('x_2334487_lost_and.openwa.enabled', 'true') === 'true'
-            if (!openWaEnabled) return false
-
-            var apiUrl = gs.getProperty('x_2334487_lost_and.openwa.api_url', 'http://localhost:8080').trim()
-            if (apiUrl.endsWith('/')) apiUrl = apiUrl.slice(0, -1)
-            if (!apiUrl || apiUrl.indexOf('localhost') !== -1) return false
-
-            var apiKey = gs.getProperty('x_2334487_lost_and.openwa.api_key', '')
-            var cleanNumber = toPhone.replace(/[^0-9]/g, '')
-            if (!cleanNumber) return false
-
-            var req = new RESTMessageV2()
-            req.setEndpoint(apiUrl + '/api/messages/sendText')
-            req.setHttpMethod('POST')
-            req.setRequestHeader('Content-Type', 'application/json')
-            req.setRequestHeader('ngrok-skip-browser-warning', 'true')
-            if (apiKey) req.setRequestHeader('api_key', apiKey)
-            req.setRequestBody(JSON.stringify({ to: cleanNumber + '@c.us', content: messageBody }))
-            var resp = req.execute()
-            var code = resp.getStatusCode()
-            if (code === 404) {
-                var legacyReq = new RESTMessageV2()
-                legacyReq.setEndpoint(apiUrl + '/sendText')
-                legacyReq.setHttpMethod('POST')
-                legacyReq.setRequestHeader('Content-Type', 'application/json')
-                legacyReq.setRequestHeader('ngrok-skip-browser-warning', 'true')
-                if (apiKey) legacyReq.setRequestHeader('api_key', apiKey)
-                legacyReq.setRequestBody(JSON.stringify({ to: cleanNumber + '@c.us', content: messageBody }))
-                var legacyResp = legacyReq.execute()
-                code = legacyResp.getStatusCode()
+            if (cleanDigits) {
+                var gaSender = new GlideAggregate(tables[i])
+                gaSender.addQuery('sys_created_on', '>=', cutoffStr)
+                gaSender.addQuery('description', 'CONTAINS', '[WA_PHONE:' + cleanDigits + ']')
+                gaSender.addAggregate('COUNT', 'sys_id')
+                gaSender.query()
+                if (gaSender.next()) {
+                    senderRecent += parseInt(gaSender.getAggregate('COUNT', 'sys_id') || '0', 10)
+                }
             }
-            return code >= 200 && code < 300
         }
+        return globalRecent >= 20 || (cleanDigits !== '' && senderRecent >= 5)
     } catch (e: any) {
-        gs.warn('WhatsApp reply skipped: ' + e.message)
+        gs.warn('Rate limit check error: ' + e.message)
         return false
     }
+}
+
+function sendWhatsAppReply(toPhone: string, messageBody: string): boolean {
+    return sendWhatsAppMessage(toPhone, messageBody)
 }
 
 /**
@@ -169,22 +162,56 @@ function findUserByPhone(phoneRaw: string): { sysId: string; name: string } {
 }
 
 /**
- * Attaches base64 photo sent via WhatsApp onto the created Lost or Found record.
+ * Validates photo payload against 5 MB limit and JPEG/PNG/WebP allow-list.
  */
-function attachPhotoToRecord(grRecord: any, photoData: string, mimeInput?: string): boolean {
-    try {
-        if (!photoData || typeof photoData !== 'string') return false
-        var mimeType = mimeInput || 'image/jpeg'
-        var base64Str = photoData.trim()
-        if (base64Str.indexOf('data:') === 0) {
-            var commaIdx = base64Str.indexOf(',')
-            if (commaIdx !== -1) {
-                var header = base64Str.substring(5, commaIdx)
-                var semiIdx = header.indexOf(';')
-                if (semiIdx !== -1) mimeType = header.substring(0, semiIdx) || mimeType
-                base64Str = base64Str.substring(commaIdx + 1)
-            }
+function validatePhotoPayload(photoData: string, mimeInput?: string): { valid: boolean; status: number; error: string; mimeType: string; base64Str: string } {
+    var mimeType = String(mimeInput || 'image/jpeg').toLowerCase().trim()
+    var base64Str = String(photoData || '').trim()
+
+    if (base64Str.indexOf('data:') === 0) {
+        var commaIdx = base64Str.indexOf(',')
+        if (commaIdx === -1) {
+            return { valid: false, status: 400, error: 'Malformed data URI for image attachment', mimeType: '', base64Str: '' }
         }
+        var header = base64Str.substring(5, commaIdx).toLowerCase()
+        var semiIdx = header.indexOf(';')
+        var declaredMime = semiIdx !== -1 ? header.substring(0, semiIdx).trim() : header.trim()
+        if (declaredMime) mimeType = declaredMime
+        base64Str = base64Str.substring(commaIdx + 1)
+    }
+
+    base64Str = base64Str.replace(/\s+/g, '')
+    if (ALLOWED_IMAGE_MIMES.indexOf(mimeType) === -1) {
+        return { valid: false, status: 400, error: 'Unsupported image type. Allowed: JPEG, PNG, WebP', mimeType: '', base64Str: '' }
+    }
+    if (!base64Str || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64Str)) {
+        return { valid: false, status: 400, error: 'Invalid base64 image payload', mimeType: '', base64Str: '' }
+    }
+
+    var padding = base64Str.endsWith('==') ? 2 : (base64Str.endsWith('=') ? 1 : 0)
+    var byteLen = Math.floor((base64Str.length * 3) / 4) - padding
+    if (byteLen > MAX_IMAGE_BYTES) {
+        return { valid: false, status: 413, error: 'Image attachment exceeds 5 MB limit', mimeType: '', base64Str: '' }
+    }
+
+    // Verify file magic signature matches JPEG (/9j/), PNG (iVBOR), or WebP (UklGR)
+    var validMagic =
+        ((mimeType === 'image/jpeg' || mimeType === 'image/jpg') && base64Str.indexOf('/9j/') === 0) ||
+        (mimeType === 'image/png' && base64Str.indexOf('iVBOR') === 0) ||
+        (mimeType === 'image/webp' && base64Str.indexOf('UklGR') === 0)
+    if (!validMagic) {
+        return { valid: false, status: 400, error: 'Image content does not match allowed JPEG/PNG/WebP signature', mimeType: '', base64Str: '' }
+    }
+
+    var normalizedMime = mimeType === 'image/jpg' ? 'image/jpeg' : mimeType
+    return { valid: true, status: 200, error: '', mimeType: normalizedMime, base64Str: base64Str }
+}
+
+/**
+ * Attaches validated base64 photo sent via WhatsApp onto the created Lost or Found record.
+ */
+function attachPhotoToRecord(grRecord: any, base64Str: string, mimeType: string): boolean {
+    try {
         if (!base64Str) return false
         var ext = mimeType.indexOf('png') !== -1 ? 'png' : (mimeType.indexOf('webp') !== -1 ? 'webp' : 'jpg')
         var sa = new GlideSysAttachment()
@@ -230,6 +257,12 @@ function isSystemOrBotMessage(senderRaw: string, messageText: string): boolean {
  */
 export function handleWhatsAppInbound(request: any, response: any): void {
     try {
+        if (!verifyWebhookSecret(request)) {
+            response.setStatus(401)
+            response.setBody({ error: 'Unauthorized: invalid or missing X-Webhook-Secret header' })
+            return
+        }
+
         var payload: any = {}
         if (request.body && request.body.data) {
             payload = request.body.data
@@ -282,13 +315,28 @@ export function handleWhatsAppInbound(request: any, response: any): void {
 
         var photoData = String(payload.photo_data || payload.media_base64 || payload.photo || '').trim()
         var photoMime = String(payload.photo_mime || payload.media_mime || 'image/jpeg').trim()
-        if (!messageText && photoData) {
+        var validatedPhoto: { valid: boolean; status: number; error: string; mimeType: string; base64Str: string } | null = null
+        if (photoData) {
+            validatedPhoto = validatePhotoPayload(photoData, photoMime)
+            if (!validatedPhoto.valid) {
+                response.setStatus(validatedPhoto.status)
+                response.setBody({ error: validatedPhoto.error })
+                return
+            }
+        }
+        if (!messageText && validatedPhoto) {
             messageText = 'Found item photo sent via WhatsApp'
         }
 
         if (!messageText) {
             response.setStatus(400)
             response.setBody({ error: 'No message text provided in request' })
+            return
+        }
+
+        if (isRateLimited(senderPhone)) {
+            response.setStatus(429)
+            response.setBody({ error: 'Rate limit exceeded. Please try again in a minute.' })
             return
         }
 
@@ -410,8 +458,8 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             grLost.setValue('description', 'Reported via WhatsApp from ' + senderName + ' (' + senderPhone + ')\nFull Message:\n' + messageText + waIdTag + waPhoneTag)
             grLost.setValue('state', 'open')
             var lostSysId = grLost.insert()
-            if (lostSysId && photoData) {
-                photoAttached = attachPhotoToRecord(grLost, photoData, photoMime)
+            if (lostSysId && validatedPhoto) {
+                photoAttached = attachPhotoToRecord(grLost, validatedPhoto.base64Str, validatedPhoto.mimeType)
             }
             createdNumber = grLost.getValue('number') || 'LOST'
             categoryDisplay = grLost.getDisplayValue('category') || categoryDisplay
@@ -442,8 +490,8 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             grFound.setValue('storage_location', dropDesk)
             grFound.setValue('state', 'stored')
             var foundSysId = grFound.insert()
-            if (foundSysId && photoData) {
-                photoAttached = attachPhotoToRecord(grFound, photoData, photoMime)
+            if (foundSysId && validatedPhoto) {
+                photoAttached = attachPhotoToRecord(grFound, validatedPhoto.base64Str, validatedPhoto.mimeType)
             }
             createdNumber = grFound.getValue('number') || 'FOUND'
             categoryDisplay = grFound.getDisplayValue('category') || categoryDisplay
@@ -475,7 +523,6 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             category: categoryDisplay,
             location: matchedLocationName,
             storage_location: isLost ? '' : dropDesk,
-            matched_user: matchedUser.name || '',
             photo_attached: photoAttached,
             reply_message: replyMessage,
             reply_sent_by_sn: replySentBySn,

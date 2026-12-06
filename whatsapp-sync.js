@@ -26,9 +26,10 @@ function loadConfig() {
   }
   return {
     openwaUrl: (process.env.OPENWA_URL || fileCfg.openwaUrl || 'http://localhost:2785').replace(/\/+$/, ''),
-    sessionId: process.env.OPENWA_SESSION_ID || fileCfg.sessionId || '20e5006c-c5ec-42f4-9422-3ed756bf5ec9',
+    sessionId: process.env.OPENWA_SESSION_ID || fileCfg.sessionId || '',
     sessionName: fileCfg.sessionName || 'lost-found-ai',
     apiKey: process.env.OPENWA_API_KEY || fileCfg.apiKey || '',
+    webhookSecret: process.env.SERVICENOW_WEBHOOK_SECRET || fileCfg.webhookSecret || '',
     bridgePort: Number(process.env.BRIDGE_PORT || fileCfg.bridgePort || 8080),
     serviceNowUrl:
       process.env.SERVICENOW_URL ||
@@ -38,6 +39,10 @@ function loadConfig() {
 }
 
 const config = loadConfig();
+if (!config.sessionId) {
+  console.error('Missing OPENWA_SESSION_ID or .open-wa/config.json sessionId.');
+  process.exit(1);
+}
 const SESSION_BASE = `${config.openwaUrl}/api/sessions/${config.sessionId}`;
 
 // Ignore ancient messages older than 15 minutes when first discovered without saved state
@@ -473,6 +478,7 @@ function postJsonUrl(targetUrl, payload) {
           headers: {
             'Content-Type': 'application/json',
             'Content-Length': Buffer.byteLength(dataStr),
+            ...(config.webhookSecret ? { 'X-Webhook-Secret': config.webhookSecret } : {}),
           },
         },
         (res) => {

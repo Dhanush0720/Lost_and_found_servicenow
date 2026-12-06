@@ -3,7 +3,7 @@
     data.appTitle = "Lost & Found Registry";
     data.userId = gs.getUserID();
     data.userName = gs.getUserDisplayName();
-    data.deskPhoneNumber = gs.getProperty('x_2334487_lost_and.desk_phone_number', '919493698980');
+    data.deskPhoneNumber = gs.getProperty('x_2334487_lost_and.desk_phone_number', '');
 
     // Clear Role Detection
     var hasPlatformAdmin = gs.hasRole('admin') || gs.hasRole('x_2334487_lost_and.admin') || gs.hasRole('x_2334487_lost_and.lost_found_admin');
