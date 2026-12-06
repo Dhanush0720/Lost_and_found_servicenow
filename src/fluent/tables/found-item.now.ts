@@ -96,9 +96,25 @@ export const x_2334487_lost_and_found_item = Table({
                 handover_pending: { label: 'Handover pending', value: 'handover_pending' },
                 returned: { label: 'Returned', value: 'returned' },
                 closed: { label: 'Closed', value: 'closed' },
+                disposal_review: { label: 'Disposal review', value: 'disposal_review' },
+                disposed: { label: 'Disposed', value: 'disposed' },
             },
             dropdown: 'dropdown_with_none',
         }),
+        disposal_method: ChoiceColumn({
+            label: 'Disposal method',
+            choices: {
+                donate: { label: 'Donate', value: 'donate' },
+                recycle: { label: 'Recycle', value: 'recycle' },
+                institution: { label: 'Hand to college admin office', value: 'institution' },
+                police: { label: 'Hand to police', value: 'police' },
+                destroy: { label: 'Secure destruction', value: 'destroy' },
+            },
+            dropdown: 'dropdown_with_none',
+        }),
+        disposal_flagged_on: DateTimeColumn({ label: 'Flagged for disposal on' }),
+        disposed_on: DateTimeColumn({ label: 'Disposed on' }),
+        retention_extended_until: DateTimeColumn({ label: 'Retention extended until' }),
     },
     index: [
         {

@@ -1,4 +1,5 @@
 import { GlideRecord, GlideDateTime, gs } from '@servicenow/glide'
+import { restoreSupersededForItems } from './scoring-engine.ts'
 
 /**
  * Handle Claim state transitions:
@@ -141,5 +142,7 @@ export function onClaimStateChange(current: any, previous: any): void {
                 foundItemBack.update()
             }
         }
+        // Other candidates closed by the acceptance become reviewable again (LF-11)
+        if (lostId && foundId) restoreSupersededForItems(lostId, foundId)
     }
 }

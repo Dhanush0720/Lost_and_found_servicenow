@@ -23,6 +23,11 @@
 
 **Still required on the instance:** deploy, set the bridge key, and run the §9 instance test cases (TC-R02–R04, TC-S01–S06, TC-F01, TC-C04).
 
+## Second fix round (2026-12-06): P1 items, registration, retention, desk console
+
+Status per issue is in the register (§13). New features and the setup/demo/test checklist are in `DEMO_GUIDE.md`.
+Executed locally with mocked platform APIs: 10/10 scoring tests, 16/16 AI tests, 29/29 tests for superseded/restore, registration, retention lifecycle and photo privacy; Code 39 barcode patterns checked against the reference table; `now-sdk build` succeeds. **Nothing in this round has run on the instance yet.**
+
 ## P1 LF-09 status: AI step implemented (option A, free tier)
 
 | Item | Detail |
@@ -452,37 +457,37 @@ Status legend: **EXEC-PASS / EXEC-FAIL** = actually executed. **NOT RUN** = not 
 | LF-07 | Non-desk users create items directly in "stored" custody | Portal, webhook, custody BR | High | False chain of custody | `pending_dropoff` state + desk confirmation | **P0** |
 | LF-08 | WhatsApp: unclassified msgs become Found Items; substring category bug | Webhook | High | Phantom records, missed matches | Require intent; word-boundary regex | **P0** |
 | LF-09 | No Generative AI despite claims; "AI" wording | Matching, UI, PDF | High (honesty/scope) | Judges/users misled | Either implement AI step with fallback or relabel "rule-based smart matching" | **P1**: AI step implemented (see LF-09 status) |
-| LF-10 | Scoring: mismatches still HIGH, blank bonus, directional date, no normalisation | Scoring engine | High | Wrong owners alerted, wrong accepts | §6.2 changes | **P1** |
-| LF-11 | Auto-rejected siblings stamped as human-reviewed; never restored after claim rejection; no rescore | Match BRs, claim BR | High | Valid matches lost permanently | `superseded` status; restore + rescore on claim reject | **P1** |
-| LF-12 | Zombie/stale suggestions | Scoring, claim BR | Medium | Noise in queue and student view | Retract on state exit / below threshold | **P1** |
+| LF-10 | Scoring: mismatches still HIGH, blank bonus, directional date, no normalisation | Scoring engine | High | Wrong owners alerted, wrong accepts | §6.2 changes | **P1**: Fixed: contradiction penalties, no blank bonus (earned/available, min denominator 60), directional date, stop-words/stemming/synonyms, colour families; High needs brand or colour |
+| LF-11 | Auto-rejected siblings stamped as human-reviewed; never restored after claim rejection; no rescore | Match BRs, claim BR | High | Valid matches lost permanently | `superseded` status; restore + rescore on claim reject | **P1**: Fixed: siblings become `superseded` (not human-rejected) and are restored + rescored when the acceptance is undone or the claim rejected |
+| LF-12 | Zombie/stale suggestions | Scoring, claim BR | Medium | Noise in queue and student view | Retract on state exit / below threshold | **P1**: Fixed: rescore below 30, withdrawal and disposal close open suggestions as `superseded` |
 | LF-13 | Desk override records staff as claimant; no recipient identity | Portal, claim | High | Wrong person on record; wrong notifications | Recipient fields; set claimant to real user if known | **P1** |
-| LF-14 | Handover: no recipient verification; approver overwritten; duplicate flow runs; task on base `task` with text link | Flow, claim BR, portal | High | Weak release control, duplicate tasks | Handover record + scoped task table + trigger fix | **P1** |
-| LF-15 | WhatsApp reports for unknown numbers owned by REST user (guest?); fuzzy phone→user mapping | Webhook | Medium | Unclaimable reports, mis-attribution | Exact verified mapping; explicit unassigned handling | **P1** |
-| LF-16 | Missing server-side validation (category, location, dates, proof, lengths) | Portal | Medium | Bad data, bypass of client checks | Validation Script Include | **P1** |
-| LF-17 | Datetime set with `setValue` from local input | Portal | Medium | Time shift (INSTANCE-NEEDED) | `setDisplayValue` | **P1** |
-| LF-18 | Notification gaps (desk new claim/high match; reject/complete email; promotion) | Notifications | Medium | Delays, user confusion | Add 4 notifications | **P1** |
-| LF-19 | No withdraw/cancel; reporter can edit after match; `closed` unused; no reopen | Lost item ACL/UI | Medium | Stale reports; report tailoring | Withdraw action; lock fields after open; admin reopen | **P1** |
+| LF-14 | Handover: no recipient verification; approver overwritten; duplicate flow runs; task on base `task` with text link | Flow, claim BR, portal | High | Weak release control, duplicate tasks | Handover record + scoped task table + trigger fix | **P1**: Partly: claim flow now triggers on CHANGES TO approved (no duplicates); handover task still on base `task` |
+| LF-15 | WhatsApp reports for unknown numbers owned by REST user (guest?); fuzzy phone→user mapping | Webhook | Medium | Unclaimable reports, mis-attribution | Exact verified mapping; explicit unassigned handling | **P1**: Fixed: exact phone match, unique-tail fallback only; unknown numbers unassigned; registration links them |
+| LF-16 | Missing server-side validation (category, location, dates, proof, lengths) | Portal | Medium | Bad data, bypass of client checks | Validation Script Include | **P1**: Fixed in portal: category/location/length validation server-side |
+| LF-17 | Datetime set with `setValue` from local input | Portal | Medium | Time shift (INSTANCE-NEEDED) | `setDisplayValue` | **P1**: Fixed: datetime parsed in the user's time zone; future dates rejected (instance test pending) |
+| LF-18 | Notification gaps (desk new claim/high match; reject/complete email; promotion) | Notifications | Medium | Delays, user confusion | Add 4 notifications | **P1**: Fixed: desk emails for new claim, high match, registration; owner emails for claim rejected/completed |
+| LF-19 | No withdraw/cancel; reporter can edit after match; `closed` unused; no reopen | Lost item ACL/UI | Medium | Stale reports; report tailoring | Withdraw action; lock fields after open; admin reopen | **P1**: Partly: reporter can withdraw open reports (`withdrawn`); field lock after match not done |
 | LF-20 | Missing promised components (Workspace, UI Actions, Reports, Script Include) | Architecture | Medium | Gap vs submission | Build minimal versions | **P1** |
 | LF-21 | Tables public cross-scope readable | Tables | Medium | PII to other apps | Restrict scope access | **P2** |
-| LF-22 | Internal ids/exceptions shown to users | Claim BR, portal, webhook | Low | Info disclosure | Generic messages | **P2** |
+| LF-22 | Internal ids/exceptions shown to users | Claim BR, portal, webhook | Low | Info disclosure | Generic messages | **P2**: Partly: portal action errors are generic and logged |
 | LF-23 | Phone numbers in logs | Integration | Low | PII in logs | Mask | **P2** |
 | LF-24 | Demo numbers collide with auto-number counters; no unique number | Demo data, tables | Medium | Duplicate record numbers | Renumber demo ≥ 9000000 or start counters higher; unique index | **P2** |
 | LF-25 | Portal performance (unbounded loads, 30-s polling, sync scoring) | Portal, BRs | Medium | Slow at scale | Paging, record watcher, async scoring | **P2** |
 | LF-26 | Claim uniqueness race | Claim BR | Low | Two active claims | DB-level guard (unique index on found_item + active flag) | **P2** |
 | LF-27 | Forgeable manual custody entries | Custody ACL | Medium | Fake history | Force handled_by/timestamp | **P2** |
 | LF-28 | No Lost/Found state machine | BRs | Medium | Process bypass | Transition BR | **P2** |
-| LF-29 | No retention/archival job | Data | Medium | Privacy/compliance | Scheduled job + property | **P2** |
+| LF-29 | No retention/archival job | Data | Medium | Privacy/compliance | Scheduled job + property | **P2**: Fixed: Flow Designer retention flag (60 days) + Desk Staff approval flow; lifecycle BR and custody trail |
 | LF-30 | Delete cascade vs immutable custody / claims | Data | Medium | Orphans/inconsistent deletes | Prevent delete of items with custody/claims; archive instead | **P2** |
 | LF-31 | Rescore ignores description/title changes | Scoring BRs | Low | Missed matches | Extend filter | **P2** |
-| LF-32 | Dashboard metric definitions wrong (recovery rate, time-to-match) | Portal | Medium | Misleading KPIs | Correct formulas; add `first_suggested_on` | **P2** |
+| LF-32 | Dashboard metric definitions wrong (recovery rate, time-to-match) | Portal | Medium | Misleading KPIs | Correct formulas; add `first_suggested_on` | **P2**: Fixed: recovery rate on lost reports; time to first suggestion; precision by method (Desk console) |
 | LF-33 | Enumeration via masked suggestions; no report rate limit | Portal | Medium | Storage probing | Hide attributes pre-acceptance; rate limit | **P2** |
 | LF-34 | Webhook rate limit counts records, fails open; shared-secret only | Webhook | Medium | DoS / secret replay | Request throttle, HMAC + timestamp | **P2** |
-| LF-35 | Hard-coded instance URL and desk email | Webhook, Flow | Low | Breaks on promotion | System properties | **P2** |
+| LF-35 | Hard-coded instance URL and desk email | Webhook, Flow | Low | Breaks on promotion | System properties | **P2**: Partly: WhatsApp portal URL from `glide.servlet.uri`; flow desk email still hard-coded |
 | LF-36 | Portal photo upload lacks magic-byte check; silent failure | Portal | Low | Bad uploads | Reuse webhook validator | **P2** |
 | LF-37 | REST route snc_internal + no auth: verify it works | REST API | Low | Integration may fail | Instance test; dedicated integration user | **P3** |
 | LF-38 | sys_attachment ACL comment overstates protection | ACL | Info | Misunderstanding | Fix documentation | **P3** |
 | LF-39 | Hardening branch not pushed; public history has old code/phone/ngrok URL | Repo | Low | Public sees vulnerable code | PR & merge; rotate URL | **P3** |
-| LF-40 | No confirm dialogs on Accept/Approve/Complete | Portal UX | Low | Accidental decisions | Confirm modal | **P3** |
+| LF-40 | No confirm dialogs on Accept/Approve/Complete | Portal UX | Low | Accidental decisions | Confirm modal | **P3**: Fixed: confirm dialogs on accept/reject match and approve/reject/complete claim |
 | LF-41 | Lost photo not shown to reviewers; no paging beyond 50 matches | Portal UX | Low | Weaker review | Show both photos; paging | **P3** |
 | LF-42 | Report source derived from description text | Data model | Low | Wrong channel stats | `source` choice field | **P3** |
 

@@ -35,7 +35,7 @@ EmailNotification({
     },
     emailContent: {
         subject: 'Lost and Found: Your match is confirmed! Claim ${lost_item.number}',
-        messageHtml: '<p>Desk staff have confirmed a match for your lost item report <b>${lost_item.number}</b>.</p><p>Sign in to the <b>Lost &amp; Found Portal</b> (&ldquo;My matches&rdquo;) to inspect the item photo and submit your ownership claim. Storage desk location will be shared once your claim is approved.</p>',
+        messageHtml: '<p>Desk staff have confirmed a match for your lost item report <b>${lost_item.number}</b>.</p><p>Sign in to the <b>Lost &amp; Found Portal</b> (&ldquo;My matches&rdquo;) and submit your ownership claim. Describe details only the owner would know; the item photo, full description and storage desk are shared once the desk approves your claim.</p>',
     },
 })
 

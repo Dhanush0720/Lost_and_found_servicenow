@@ -154,3 +154,53 @@ Record({
 })
 
 
+
+// Module: Desk Console (KPIs, registrations, label lookup, disposal review)
+Record({
+    $id: Now.ID['module_desk_console'],
+    table: 'sys_app_module',
+    data: {
+        title: 'Desk Console',
+        application: lostAndFoundMenu,
+        link_type: 'DIRECT',
+        query: 'lost_found?id=lf_desk',
+        hint: 'Desk KPIs, registration approvals, label lookup and disposal review',
+        roles: OPS_ROLES,
+        active: true,
+        order: 60,
+    },
+})
+
+// Module: Registration Requests
+Record({
+    $id: Now.ID['module_registrations'],
+    table: 'sys_app_module',
+    data: {
+        title: 'Registration Requests',
+        application: lostAndFoundMenu,
+        link_type: 'LIST',
+        name: 'x_2334487_lost_and_registration',
+        filter: 'state=pending',
+        hint: 'Self-registrations waiting for desk approval',
+        roles: STAFF_ADMIN_ROLES,
+        active: true,
+        order: 700,
+    },
+})
+
+// Module: Disposal Review
+Record({
+    $id: Now.ID['module_disposal_review'],
+    table: 'sys_app_module',
+    data: {
+        title: 'Disposal Review',
+        application: lostAndFoundMenu,
+        link_type: 'LIST',
+        name: 'x_2334487_lost_and_found_item',
+        filter: 'state=disposal_review',
+        hint: 'Unclaimed items past retention awaiting disposal approval',
+        roles: OPS_ROLES,
+        active: true,
+        order: 710,
+    },
+})

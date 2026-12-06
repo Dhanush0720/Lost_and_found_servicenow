@@ -690,3 +690,36 @@ Acl({
     adminOverrides: true,
     description: 'Finder identity (logged_by) is visible to desk roles and auditors only, never to the matched owner',
 })
+
+// ════════════════════════════════════════════════════
+// REGISTRATION REQUEST — desk reviews; only Lost & Found admins delete. Created by the public portal widget server-side.
+// ════════════════════════════════════════════════════
+Acl({
+    $id: Now.ID['acl_registration_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_registration',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleAuditor],
+    adminOverrides: true,
+    description: 'Desk staff, admins and auditors can read registration requests',
+})
+
+Acl({
+    $id: Now.ID['acl_registration_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_registration',
+    operation: 'write',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff],
+    adminOverrides: true,
+    description: 'Desk staff and admins can approve or reject registrations (role rules enforced by the decision guard BR)',
+})
+
+Acl({
+    $id: Now.ID['acl_registration_delete'],
+    type: 'record',
+    table: 'x_2334487_lost_and_registration',
+    operation: 'delete',
+    roles: [roleAdmin, lostFoundAdmin],
+    adminOverrides: true,
+    description: 'Only Lost & Found admins can delete registration requests',
+})

@@ -503,6 +503,11 @@ api.controller = function ($scope, spUtil, $window, $interval) {
 
     c.updateMatch = function (matchId, status) {
         if (!rp.canManageMatches || c.isSubmitting) return;
+        // LF-40: decisions notify people and move items, so confirm them
+        var matchMsg = status === 'accepted'
+            ? 'Accept this match? Both items become Matched, other suggestions for them are closed and the owner is told to claim.'
+            : 'Reject this match suggestion?';
+        if (!$window.confirm(matchMsg)) return;
         c.isSubmitting = true;
         c.server.get({
             action: 'update_match_status',
@@ -536,12 +541,31 @@ api.controller = function ($scope, spUtil, $window, $interval) {
 
     c.updateClaimState = function (claimId, newState) {
         if (!rp.canManageClaims || c.isSubmitting) return;
+        var claimMsg = {
+            approved: 'Approve this claim? The item is released for handover and the claimant sees its details and desk location.',
+            rejected: 'Reject this claim? The claimant is notified and the item goes back to storage.',
+            completed: 'Confirm the item was handed over? Check the claimant\'s college ID first. This closes the case.'
+        }[newState];
+        if (claimMsg && !$window.confirm(claimMsg)) return;
         c.isSubmitting = true;
         c.server.get({
             action: 'update_claim_state',
             claim_id: claimId,
             verification_state: newState
         }).then(function (response) {
+            c.isSubmitting = false;
+            c.data = response.data;
+        }, function () {
+            c.isSubmitting = false;
+        });
+    };
+
+    // LF-19: reporter withdraws a lost report (found it themselves, or no longer needed)
+    c.withdrawLost = function (item) {
+        if (c.isSubmitting || !item) return;
+        if (!$window.confirm('Withdraw report ' + item.number + '? Matching stops and the desk will not contact you about it.')) return;
+        c.isSubmitting = true;
+        c.server.get({ action: 'withdraw_lost', lost_item_id: item.sys_id }).then(function (response) {
             c.isSubmitting = false;
             c.data = response.data;
         }, function () {

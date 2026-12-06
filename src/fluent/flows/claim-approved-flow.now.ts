@@ -13,7 +13,7 @@ export const ClaimApprovedFlow = Flow(
         { $id: Now.ID['trig_claim_approved'] },
         {
             table: 'x_2334487_lost_and_claim',
-            condition: 'verification_state=approved',
+            condition: 'verification_stateCHANGESTOapproved', // LF-14: once per approval, not on every later update
             trigger_strategy: 'unique_changes',
         }
     ),

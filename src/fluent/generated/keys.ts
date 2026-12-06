@@ -223,6 +223,18 @@ declare global {
                         table: 'sys_security_acl'
                         id: '44c23cd2743c4e85ad8b476f5f39a328'
                     }
+                    acl_registration_delete: {
+                        table: 'sys_security_acl'
+                        id: 'c2cd886528b14dc6a3462d4a32e3d3f7'
+                    }
+                    acl_registration_read: {
+                        table: 'sys_security_acl'
+                        id: '79dff2c5a47344a9bd9abf4ac863194b'
+                    }
+                    acl_registration_write: {
+                        table: 'sys_security_acl'
+                        id: '2b3f6380f35e4424944a312dc3fe92e3'
+                    }
                     acl_sys_attachment_lf_read: {
                         table: 'sys_security_acl'
                         id: 'fe8b7afba3b6454383fceb3c8fa9471b'
@@ -235,6 +247,18 @@ declare global {
                         table: 'sys_hub_action_instance_v2'
                         id: '008b0cc1919b45babd43c38da76aa541'
                     }
+                    act_disposal_ask_approval: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: 'b6cce57b8fd2443c8583a3a42166f41d'
+                    }
+                    act_disposal_extend: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '0a5745c98eeb44269dbe67fe68e65898'
+                    }
+                    act_disposal_mark_disposed: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: 'bcbe565165964943b124999b246bc0be'
+                    }
                     act_email_ageing_alert: {
                         table: 'sys_hub_action_instance_v2'
                         id: '3a7098186c0d406a88fac15c40bb1554'
@@ -246,6 +270,14 @@ declare global {
                     act_lookup_ageing_items: {
                         table: 'sys_hub_action_instance_v2'
                         id: '39ca951dbca5495e91cbec4a687c94ab'
+                    }
+                    act_retention_flag: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '1d7c1922802249baa9ad346a02b24fc8'
+                    }
+                    act_retention_log: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '278b258588224cfab81119a9681ddffd'
                     }
                     bom_json: {
                         table: 'sys_module'
@@ -299,6 +331,14 @@ declare global {
                         table: 'sys_script'
                         id: '3001c94d8c4d455cb207d7ab9b7ebc62'
                     }
+                    br_found_lifecycle_audit: {
+                        table: 'sys_script'
+                        id: '005d8807082a4809a537ef66c6f26dfb'
+                    }
+                    br_found_lifecycle_guard: {
+                        table: 'sys_script'
+                        id: '5cc5182ab97444ffa44ae3f22b55f2ad'
+                    }
                     br_match_accepted: {
                         table: 'sys_script'
                         id: 'c935041b224b404baf67b60b2aff67bd'
@@ -319,6 +359,14 @@ declare global {
                         table: 'sys_script'
                         id: '7b6bc207e5e740fca7a73ba71f6f82d0'
                     }
+                    br_registration_apply: {
+                        table: 'sys_script'
+                        id: '6c2fa0904667427fb96b4f14f97f8610'
+                    }
+                    br_registration_guard: {
+                        table: 'sys_script'
+                        id: '6c6d4fe4611c417487b3c631ff1e7371'
+                    }
                     br_rescore_found_item: {
                         table: 'sys_script'
                         id: 'acd935d2c48e425c88a4869245a22fe4'
@@ -331,13 +379,41 @@ declare global {
                         table: 'sys_script'
                         id: '09134f3eb48840eb9c247fd272c4ccec'
                     }
+                    col_lf_desk: {
+                        table: 'sp_column'
+                        id: '58958ff539a3450da2eec9817475d2cb'
+                    }
+                    col_lf_label: {
+                        table: 'sp_column'
+                        id: '4ff6cff70dcd44d1838c8e54f958c8ef'
+                    }
+                    col_lf_register: {
+                        table: 'sp_column'
+                        id: '0ed220780ae241ff822b41cec6d9b34e'
+                    }
                     col_lost_found_main: {
                         table: 'sp_column'
                         id: '414ab781ff104e8a9c5814f0ccf55c9c'
                     }
+                    container_lf_desk: {
+                        table: 'sp_container'
+                        id: '8287a08e58f24d4ea87a24f46e514d89'
+                    }
+                    container_lf_label: {
+                        table: 'sp_container'
+                        id: '480fe1b58ec74b2d9bea48cbebcfca32'
+                    }
+                    container_lf_register: {
+                        table: 'sp_container'
+                        id: 'dcf19586b05e41e0a526c144b6b4e5b3'
+                    }
                     container_lost_found_main: {
                         table: 'sp_container'
                         id: 'b705904c3d68454faeb7edcf726d88b2'
+                    }
+                    demo_admin_in_desk_group: {
+                        table: 'sys_user_grmember'
+                        id: '28d5a23182b341d29223fa2bc1a607f7'
                     }
                     demo_claim_2001: {
                         table: 'x_2334487_lost_and_claim'
@@ -575,6 +651,14 @@ declare global {
                         table: 'x_2334487_lost_and_lost_item'
                         id: 'f3ac20d3e25041bbad26656a13e427ee'
                     }
+                    elseif_disposal_rejected: {
+                        table: 'sys_hub_flow_logic_instance_v2'
+                        id: 'a610815b03804f4686220460a469b1b0'
+                    }
+                    event_registration_decided: {
+                        table: 'sysevent_register'
+                        id: '16f712accdbc46e69ebb7dd995623133'
+                    }
                     flow_claim_approved: {
                         table: 'sys_hub_flow'
                         id: '241eeab26dad4ea8bbd7babac5e6974c'
@@ -583,9 +667,49 @@ declare global {
                         table: 'sys_hub_flow'
                         id: 'dff261f0be1c4b778728ff4f46f5ec15'
                     }
+                    flow_disposal_approval: {
+                        table: 'sys_hub_flow'
+                        id: 'c6c227ca5e0c4ccdbe620fbc40abe15a'
+                    }
+                    flow_retention_review: {
+                        table: 'sys_hub_flow'
+                        id: '46950154d592422d8e7ffc4db13566f7'
+                    }
+                    group_lf_desk: {
+                        table: 'sys_user_group'
+                        id: 'e5c1041f152444339454053eb5fefd34'
+                    }
+                    group_lf_students: {
+                        table: 'sys_user_group'
+                        id: '7d78d8eaaa5143b384689f35c5c53c14'
+                    }
+                    group_role_lf_desk: {
+                        table: 'sys_group_has_role'
+                        id: '211c94e6236a4129a40a7dcd31a49296'
+                    }
+                    group_role_lf_students: {
+                        table: 'sys_group_has_role'
+                        id: '3a38bbfdb13345f4be71aeb3d8da87be'
+                    }
+                    if_disposal_approved: {
+                        table: 'sys_hub_flow_logic_instance_v2'
+                        id: '661ff3048c95421e88a2d45c76691a78'
+                    }
                     if_has_ageing_items: {
                         table: 'sys_hub_flow_logic_instance_v2'
                         id: '8b7aa71fc03246cb8958fdb9be2200f6'
+                    }
+                    inst_lf_desk: {
+                        table: 'sp_instance'
+                        id: '63945ff98ea64e49b7e8556ee64779c3'
+                    }
+                    inst_lf_label: {
+                        table: 'sp_instance'
+                        id: '74cf3d2bc66e42b98b8d9f6f7a34d8db'
+                    }
+                    inst_lf_register: {
+                        table: 'sp_instance'
+                        id: 'bb2f398fae314c39b97f0162d6c3b674'
                     }
                     inst_lost_found_main: {
                         table: 'sp_instance'
@@ -651,6 +775,14 @@ declare global {
                         table: 'sys_app_module'
                         id: 'ce3db610ae5e4d4d801008e7ce60b718'
                     }
+                    module_desk_console: {
+                        table: 'sys_app_module'
+                        id: '5b6ed11c2eb64a3788bf200acaf12951'
+                    }
+                    module_disposal_review: {
+                        table: 'sys_app_module'
+                        id: 'fa8063e51f814fad95b188c09b1e0f5e'
+                    }
                     module_found_items: {
                         table: 'sys_app_module'
                         id: '1cb5b339c4114ca295e711d64fdc28e6'
@@ -671,17 +803,49 @@ declare global {
                         table: 'sys_app_module'
                         id: '2a0054483db1409e841b85c7a449ce08'
                     }
+                    module_registrations: {
+                        table: 'sys_app_module'
+                        id: 'ce8c1ce9f4c246fdb094f6405eadefd6'
+                    }
                     notif_claim_approved: {
                         table: 'sysevent_email_action'
                         id: 'abab75ca06d84c55b5d9f5f3d06c723b'
+                    }
+                    notif_claim_completed_owner: {
+                        table: 'sysevent_email_action'
+                        id: '3785f1d40fd5438fbf3a9046bd05005f'
+                    }
+                    notif_claim_rejected_owner: {
+                        table: 'sysevent_email_action'
+                        id: 'c6307dd44cfd4525ada1e7169fcfa5f7'
+                    }
+                    notif_claim_submitted_desk: {
+                        table: 'sysevent_email_action'
+                        id: '85c30c8a44f84405be5c7de96b845525'
                     }
                     notif_high_match: {
                         table: 'sysevent_email_action'
                         id: 'c62d59f1939d40e284fac86e10c1fd43'
                     }
+                    notif_high_match_desk: {
+                        table: 'sysevent_email_action'
+                        id: '8d3d771b7a174a00ad65c7d8a2cdb23d'
+                    }
                     notif_match_accepted: {
                         table: 'sysevent_email_action'
                         id: 'b4bdc8de1aad49249c266e3f928bae10'
+                    }
+                    notif_registration_approved: {
+                        table: 'sysevent_email_action'
+                        id: '6e1f984ac58b434ebba24f93f11d5373'
+                    }
+                    notif_registration_received_desk: {
+                        table: 'sysevent_email_action'
+                        id: 'fecb8e97527846d7944e24d4899d3909'
+                    }
+                    notif_registration_rejected: {
+                        table: 'sysevent_email_action'
+                        id: '2f10a3f649ff46d4a1d02e670a45a824'
                     }
                     package_json: {
                         table: 'sys_module'
@@ -715,6 +879,10 @@ declare global {
                         table: 'sys_properties'
                         id: '3b94e31d2a924bf2a4aa794c7a3b15d5'
                     }
+                    prop_ai_use_photos: {
+                        table: 'sys_properties'
+                        id: 'fc45e9811cbe4245854a69e55a6f7667'
+                    }
                     prop_ai_weight: {
                         table: 'sys_properties'
                         id: '021d1e4962224400a0c50e7b78bc569f'
@@ -739,9 +907,29 @@ declare global {
                         table: 'sys_properties'
                         id: 'b706910aca11462bacf964e4d9b2e76d'
                     }
+                    prop_reg_allowed_domains: {
+                        table: 'sys_properties'
+                        id: '009b18d6aaa44468a02a6e42ba1039f2'
+                    }
+                    prop_reg_country_code: {
+                        table: 'sys_properties'
+                        id: 'a4f41d52d0a94a08a7e4bc54bdb84cb1'
+                    }
+                    prop_reg_max_per_hour: {
+                        table: 'sys_properties'
+                        id: '4d4e6bb3868c415a9527da927eb577cd'
+                    }
+                    prop_retention_extension_days: {
+                        table: 'sys_properties'
+                        id: '5f32d3e6b0c9404693d944518155b6c0'
+                    }
                     prop_retention_purge_enabled: {
                         table: 'sys_properties'
                         id: 'b6d73cdf614241f48ec916cf55d14469'
+                    }
+                    prop_review_target_hours: {
+                        table: 'sys_properties'
+                        id: 'a3e6596dd3354d788acf765e3aa0ba00'
                     }
                     prop_twilio_account_sid: {
                         table: 'sys_properties'
@@ -767,9 +955,45 @@ declare global {
                         table: 'sys_properties'
                         id: 'ccec5a742826439391a52972ce47e175'
                     }
+                    report_disposal_review: {
+                        table: 'sys_report'
+                        id: 'f99a54627bf64175be969f41e7cfbe99'
+                    }
+                    report_found_by_category: {
+                        table: 'sys_report'
+                        id: '0c0f7ae733cb44f0819c757e3848da2b'
+                    }
+                    report_found_by_location: {
+                        table: 'sys_report'
+                        id: '66b45e6e2f39455d8a47ce2f03b06458'
+                    }
+                    report_lost_by_state: {
+                        table: 'sys_report'
+                        id: '62bd513f44a9408daef81069ef154b64'
+                    }
+                    report_match_decisions: {
+                        table: 'sys_report'
+                        id: '7c2798b2987f4e93abbb6079526e762f'
+                    }
+                    report_registrations: {
+                        table: 'sys_report'
+                        id: 'f9f101224a924c29b588a51cb9e55bbb'
+                    }
                     route_whatsapp_inbound: {
                         table: 'sys_ws_operation'
                         id: '2dabac76a02f4422b66ec970115f9b0e'
+                    }
+                    row_lf_desk: {
+                        table: 'sp_row'
+                        id: 'cf4c4c649fda40dbb29d0190c9ac884d'
+                    }
+                    row_lf_label: {
+                        table: 'sp_row'
+                        id: '995169733f6e4c15b08bb6ec375cbd07'
+                    }
+                    row_lf_register: {
+                        table: 'sp_row'
+                        id: 'ebfdec6c08b7460b96e709a7e5b58821'
                     }
                     row_lost_found_main: {
                         table: 'sp_row'
@@ -799,6 +1023,10 @@ declare global {
                         table: 'sys_module'
                         id: '237b97b75c384623b14f25ab3ebc8119'
                     }
+                    'src_server_business-rules_found-item-lifecycle_ts': {
+                        table: 'sys_module'
+                        id: 'fbae930465704d9ea8404fe9560a0204'
+                    }
                     'src_server_business-rules_match-accepted_ts': {
                         table: 'sys_module'
                         id: '2ff39d1fa02041b58d83d70a0ba540ea'
@@ -814,6 +1042,10 @@ declare global {
                     'src_server_business-rules_process-found-item_ts': {
                         table: 'sys_module'
                         id: 'e5a4dda77fa14536a56ebe6666ffa4ee'
+                    }
+                    'src_server_business-rules_registration_ts': {
+                        table: 'sys_module'
+                        id: '72bb159747ce4536890b06589e886f39'
                     }
                     'src_server_business-rules_score-lost-item_ts': {
                         table: 'sys_module'
@@ -839,16 +1071,76 @@ declare global {
                         table: 'sys_hub_trigger_instance_v2'
                         id: 'b06704ad2b914c5eb2dceb6a671ef712'
                     }
+                    trig_disposal_review: {
+                        table: 'sys_hub_trigger_instance_v2'
+                        id: 'ebdbc5165e3d44e2ab76485fda65aa87'
+                    }
+                    trig_retention_daily: {
+                        table: 'sys_hub_trigger_instance_v2'
+                        id: 'eb634f121f4d41bbb32a584c26721bfc'
+                    }
                     whatsapp_inbound_api: {
                         table: 'sys_ws_definition'
                         id: '8437529cbe2a4717b2ef91857e51170e'
+                    }
+                    widget_lf_desk: {
+                        table: 'sp_widget'
+                        id: 'cd550c3c9a834bc5bd685fb381de3815'
+                    }
+                    widget_lf_label: {
+                        table: 'sp_widget'
+                        id: 'e9c9ff9e208c43dbaac923d819211a7f'
+                    }
+                    widget_lf_register: {
+                        table: 'sp_widget'
+                        id: '47485954be874e498a502db63033ca47'
                     }
                     widget_lost_found_main: {
                         table: 'sp_widget'
                         id: 'ec5f4d9ecc27405e9c2da231cc02d0df'
                     }
+                    xsp_sys_user_create: {
+                        table: 'sys_scope_privilege'
+                        id: '13efe8c87c314a93ac14467eac630f20'
+                    }
+                    xsp_sys_user_grmember_create: {
+                        table: 'sys_scope_privilege'
+                        id: '84dda2f388da4c8593467d6e4ffdedf5'
+                    }
+                    xsp_sys_user_grmember_read: {
+                        table: 'sys_scope_privilege'
+                        id: '4476ebcadc084cf284c812855172a5b5'
+                    }
+                    xsp_sys_user_group_read: {
+                        table: 'sys_scope_privilege'
+                        id: 'a47e3a0dccd945b0944520081dd8664c'
+                    }
+                    xsp_sys_user_read: {
+                        table: 'sys_scope_privilege'
+                        id: '1aa1b2230de6411196750f0a2bad37df'
+                    }
+                    xsp_sys_user_write: {
+                        table: 'sys_scope_privilege'
+                        id: '7ac3b13e7672435da15b9ccd7a5376a1'
+                    }
                 }
                 composite: [
+                    {
+                        table: 'sys_dictionary'
+                        id: '00120231b48c4a5eaea47a01d36fd0a0'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'user'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '00d8317d3d0d4e1db469c31c50189da4'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'NULL'
+                        }
+                    },
                     {
                         table: 'sys_dictionary'
                         id: '019087257039428691215b7b419d6850'
@@ -977,6 +1269,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '082fbe7c07c740149bd3f98111b86bca'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'rejection_reason'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '0839ae34c6be41b1bbc6c90af36f55f2'
                         key: {
@@ -1044,6 +1344,14 @@ declare global {
                                     name: 'x_2334487_lost_and.admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '0acffed0bf6841539a3a8b29bd7827c2'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'disposal_method'
                         }
                     },
                     {
@@ -1201,6 +1509,15 @@ declare global {
                         id: '109ef7ce31bb4a3d868f9f6b237f9f8b'
                         key: {
                             name: 'x_2334487_lost_and_lost_item'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '10d614a50b2047a38cc1bebc285c9030'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'college_id'
+                            language: 'en'
                         }
                     },
                     {
@@ -1429,6 +1746,22 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '18a8a5f88a104880aa5dea67c64236cc'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'linked_reports'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '1900d499baf34919a02f5dabfa8dcf1d'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'email'
+                        }
+                    },
+                    {
                         table: 'sys_user_role_contains'
                         id: '1a1e0c4549884ec3ac9970ee0203b9f2'
                         key: {
@@ -1444,6 +1777,17 @@ declare global {
                                     name: 'x_2334487_lost_and.student'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '1a897708c0c0420380e68577aa0fdba6'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'state'
+                            value: 'disposed'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -1712,6 +2056,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '2544b6b5c58441c3a977bb92f55bbee7'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'user'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '25e40ab5508944908e59216b220f6550'
                         key: {
@@ -1722,6 +2075,28 @@ declare global {
                                     name: 'x_2334487_lost_and.admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '267f496cdfe0498ea418f713bd093af8'
+                        key: {
+                            sys_security_acl: '79dff2c5a47344a9bd9abf4ac863194b'
+                            sys_user_role: {
+                                id: '99f3114296944914992c6ba51250f687'
+                                key: {
+                                    name: 'x_2334487_lost_and.lost_found_admin'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '26b05bdfd36644628d1950ebe66d0b0f'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'phone'
+                            language: 'en'
                         }
                     },
                     {
@@ -1762,6 +2137,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '2a24bb981b364c229ae708746d61ffa0'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'department'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '2a3274fa29eb411397b44493c795cc05'
                         key: {
@@ -1775,6 +2159,15 @@ declare global {
                         key: {
                             name: 'x_2334487_lost_and_found_item'
                             element: 'wa_phone'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '2a6d9dcdaf524f6eb7fcb344c4de6962'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'consent_given'
                             language: 'en'
                         }
                     },
@@ -1932,6 +2325,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice_set'
+                        id: '31017685a37a423094a764250817551f'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'disposal_method'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '317535d3b4e7449b944a1b6c13e2fedd'
                         key: {
@@ -1972,6 +2373,24 @@ declare global {
                         key: {
                             name: 'x_2334487_lost_and_lost_item'
                             element: 'category'
+                        }
+                    },
+                    {
+                        table: 'sp_page'
+                        id: '320ab3e2431c496ca70cf0b03d8339b1'
+                        key: {
+                            id: 'lf_desk'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '3268de3cd9fc4437ae63ce1c137b9110'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'user_type'
+                            value: 'student'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -2134,6 +2553,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '3702f12acc734c4988d1030ceb125581'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'reviewed_on'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '37c947a088d2415e8d4e106bfa823a7d'
                         key: {
@@ -2155,6 +2583,13 @@ declare global {
                                     name: 'x_2334487_lost_and.lost_found_admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sp_page'
+                        id: '38b39a44b9654d3abcd30cbc65ae8a2e'
+                        key: {
+                            id: 'lf_label'
                         }
                     },
                     {
@@ -2196,6 +2631,14 @@ declare global {
                                     name: 'x_2334487_lost_and.admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '3a2242d56c7a4dd19b9a5bb21d232eb3'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'number'
                         }
                     },
                     {
@@ -2291,6 +2734,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '3f8128e9931244ccbfcf797852b294b2'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'disposal_flagged_on'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '3fa1b2bda66f4b0ebbfa855dc5adfbd2'
                         key: {
@@ -2375,6 +2826,17 @@ declare global {
                                     name: 'x_2334487_lost_and.staff'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '4183b3c0a797448da885826ebfaba4ec'
+                        key: {
+                            name: 'x_2334487_lost_and_lost_item'
+                            element: 'state'
+                            value: 'withdrawn'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -2582,6 +3044,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '45cda37ab7504db3b29628ceb9ef106b'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'consent_given'
+                        }
+                    },
+                    {
                         table: 'sys_user_role'
                         id: '45e4189030404e1e9bf1015ebdb1eb57'
                         key: {
@@ -2703,6 +3173,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '498349fa73f8471e8ca2d7a07c9a7adf'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'linked_reports'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_form_section'
                         id: '49aeabf52a854d58a8794ed0286e4624'
                         key: {
@@ -2782,6 +3261,26 @@ declare global {
                                     name: 'x_2334487_lost_and.lost_found_admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '4b2e5348f1114948884d93d648ce11c9'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'disposal_method'
+                            value: 'donate'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '4b8d60633a7a409c968e4994df9bd79c'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'user_type'
+                            language: 'en'
                         }
                     },
                     {
@@ -2870,6 +3369,17 @@ declare global {
                             name: 'x_2334487_lost_and_custody_log'
                             element: 'timestamp'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '50bdde4b47514022a3c7c5426abf60db'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'state'
+                            value: 'rejected'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -3041,6 +3551,19 @@ declare global {
                             }
                             element: '.end_split'
                             position: '7'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '5407bf392329416cb306bfc131e7712f'
+                        key: {
+                            sys_security_acl: '79dff2c5a47344a9bd9abf4ac863194b'
+                            sys_user_role: {
+                                id: 'b00b9fac8dc74dae9214bc9d96ee6d32'
+                                key: {
+                                    name: 'x_2334487_lost_and.staff'
+                                }
+                            }
                         }
                     },
                     {
@@ -3229,6 +3752,19 @@ declare global {
                     },
                     {
                         table: 'sys_security_acl_role'
+                        id: '59f5b5a82b1f4188bbbaaca077ca064f'
+                        key: {
+                            sys_security_acl: 'c2cd886528b14dc6a3462d4a32e3d3f7'
+                            sys_user_role: {
+                                id: '45e4189030404e1e9bf1015ebdb1eb57'
+                                key: {
+                                    name: 'x_2334487_lost_and.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
                         id: '5a72421959c34372b7e3f52210509151'
                         key: {
                             sys_security_acl: 'c3852d58809e49cdbf49392b567acb06'
@@ -3259,6 +3795,17 @@ declare global {
                                     name: 'x_2334487_lost_and.lost_found_admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '5c39ce30a76b4a0faefc12ecb892ae7f'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'state'
+                            value: 'pending'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -3434,6 +3981,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '618385ddba32464994d2a3d194599af8'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'NULL'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '61bb697aa3b0477e815224a38e8783fb'
                         key: {
@@ -3487,6 +4043,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '62b83587bf3a4a3d83ea753baa8c1f80'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'disposed_on'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '630eb3c1b8c747f881d00236f6a23d63'
                         key: {
@@ -3506,6 +4070,23 @@ declare global {
                             }
                             element: 'logged_by'
                             position: '1'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '63181b80ab7c47ffb08dd43946a41ea4'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'consent_on'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '6344a163d8744b4e973d502faddef304'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'state'
                         }
                     },
                     {
@@ -3609,6 +4190,17 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: '68ab047f567a4eeda499fa388e3ad98e'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'disposal_method'
+                            value: 'recycle'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '69229e5b9efe4601965d98a2f85484f7'
                         deleted: true
@@ -3620,6 +4212,22 @@ declare global {
                                     name: 'x_2334487_lost_and.lost_found_admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '6a1113c710364962ac2f68c22470d525'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'college_id'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '6a123c241058428899555de862084b9c'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'department'
                         }
                     },
                     {
@@ -3641,6 +4249,14 @@ declare global {
                         key: {
                             name: 'x_2334487_lost_and_match'
                             element: 'rule_score'
+                        }
+                    },
+                    {
+                        table: 'sys_number'
+                        id: '6aa4bb51a7524ef4bc6abd24469d7803'
+                        key: {
+                            category: 'x_2334487_lost_and_registration'
+                            prefix: 'REG'
                         }
                     },
                     {
@@ -3899,6 +4515,21 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice_set'
+                        id: '743102f960024d038ec3e1513ee482be'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'user_type'
+                        }
+                    },
+                    {
+                        table: 'sys_db_object'
+                        id: '7449829afe7a45fb8319759ebed918aa'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '74bc99cd26564dec9c9355879745d9dc'
                         key: {
@@ -3956,6 +4587,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '76a4e070dea446e1ba2f4c61e98ada8f'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'reviewed_on'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '771be49a96a242229df3b5cd1ef4f0a0'
                         key: {
@@ -3966,6 +4605,24 @@ declare global {
                                     name: 'x_2334487_lost_and.admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '7731bc27b2444fb8b4f5b35cc637ff50'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'number'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '7803fb643398419eb8be7d4850676200'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'last_name'
+                            language: 'en'
                         }
                     },
                     {
@@ -4043,6 +4700,14 @@ declare global {
                                     sys_domain: 'global'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '7a7c292b38d74485af73654f5e22c1a8'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'last_name'
                         }
                     },
                     {
@@ -4260,6 +4925,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '80b6a165ee7a4dcbbc48428ef34a194a'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'reviewed_by'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '81a3c9c901e2493389b979c529da6be2'
                         key: {
@@ -4300,6 +4973,17 @@ declare global {
                             }
                             element: '.split'
                             position: '4'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '82fef2af7cc54a1d87a2167595fb6cc2'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'disposal_method'
+                            value: 'police'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -4426,6 +5110,25 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: '85a6c18aebe6450d95c97c3b54d988a5'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'state'
+                            value: 'approved'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_choice_set'
+                        id: '85cb286076d84bd1a89eb3a60dc3d646'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'state'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '86ec4e78e1e54b3580551f9018e7ee69'
                         key: {
@@ -4447,6 +5150,17 @@ declare global {
                                 }
                             }
                             sys_domain: 'global'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '87a912b06ef24fb9a1ca2775c61179c0'
+                        key: {
+                            name: 'x_2334487_lost_and_custody_log'
+                            element: 'event'
+                            value: 'disposed'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -4477,6 +5191,15 @@ declare global {
                         key: {
                             name: 'x_2334487_lost_and_match'
                             element: 'reviewed_by'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '889a5246cf37463ab1bdad6a04355c04'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'disposal_method'
+                            language: 'en'
                         }
                     },
                     {
@@ -4553,6 +5276,17 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: '8dbfbc9d80a94d7c92e35f933b2f76e0'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'state'
+                            value: 'disposal_review'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '8e2b23118e5f431aa98db64f3ed0ddc2'
                         key: {
@@ -4579,6 +5313,17 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: '8fab4b8d060e46889c1543b3a9f42987'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'disposal_method'
+                            value: 'institution'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '90ebada2c4a44f3fb48e5b3d530ba887'
                         key: {
@@ -4593,6 +5338,17 @@ declare global {
                         key: {
                             name: 'x_2334487_lost_and_claim'
                             element: 'proof_of_ownership'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '91aa439c16c64e98af844f65c19d857d'
+                        key: {
+                            name: 'x_2334487_lost_and_match'
+                            element: 'status'
+                            value: 'superseded'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -4848,6 +5604,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'ua_table_licensing_config'
+                        id: '9acbef0f18aa4a12a93f1c003d81448c'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '9ad5a92d3bdc4b93a6040ce4c9611f30'
                         key: {
@@ -4858,6 +5621,15 @@ declare global {
                                     name: 'x_2334487_lost_and.lost_found_admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '9ae9116723d54f85baa99c179d014cca'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'reviewed_by'
+                            language: 'en'
                         }
                     },
                     {
@@ -4885,6 +5657,17 @@ declare global {
                             name: 'x_2334487_lost_and_match'
                             element: 'reviewed_by'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '9daefdfabd8743f9a00a2e8110b116a2'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'user_type'
+                            value: 'staff'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -4919,6 +5702,14 @@ declare global {
                                     name: 'x_2334487_lost_and.staff'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'a0134a4545ea41e8ab7b37c7d6ef2559'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'first_name'
                         }
                     },
                     {
@@ -5176,6 +5967,17 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: 'ac4493b58e4c41dc963623533e33e488'
+                        key: {
+                            name: 'x_2334487_lost_and_custody_log'
+                            element: 'event'
+                            value: 'retention_extended'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: 'ac774ee8c0e44ee983016601ef88e0d1'
                         key: {
@@ -5360,6 +6162,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'b2e9575fbb9c495091bec29734fbc44a'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'retention_extended_until'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'b35e462d1a984bc9b0802e9cd921b978'
                         deleted: true
@@ -5424,6 +6235,15 @@ declare global {
                             value: 'approved'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'b767e26546be44aaaf02bb1d98d1c730'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'email'
+                            language: 'en'
                         }
                     },
                     {
@@ -5590,6 +6410,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'bd89926417ba4edf9faa353b69548511'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'consent_on'
+                        }
+                    },
+                    {
                         table: 'sys_ui_form_section'
                         id: 'bdb4d37fef974326a07771ce73f69c1e'
                         key: {
@@ -5664,6 +6492,19 @@ declare global {
                                 id: '99f3114296944914992c6ba51250f687'
                                 key: {
                                     name: 'x_2334487_lost_and.lost_found_admin'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'bf62396332024df49adcdf3600c10fbc'
+                        key: {
+                            sys_security_acl: '79dff2c5a47344a9bd9abf4ac863194b'
+                            sys_user_role: {
+                                id: '624fb2c2eb1b41a7b640a08ac42bc8c7'
+                                key: {
+                                    name: 'x_2334487_lost_and.auditor'
                                 }
                             }
                         }
@@ -5887,6 +6728,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: 'ca6a09bcacae49808bd655d8347caaef'
+                        key: {
+                            sys_security_acl: '2b3f6380f35e4424944a312dc3fe92e3'
+                            sys_user_role: {
+                                id: 'b00b9fac8dc74dae9214bc9d96ee6d32'
+                                key: {
+                                    name: 'x_2334487_lost_and.staff'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: 'cac3f3263c0140a78fe36a1ae73d7953'
                         key: {
@@ -5956,6 +6810,17 @@ declare global {
                                 }
                             }
                             sys_domain: 'global'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: 'ce84b5896d4d4de6a66d309ac8198b5a'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'disposal_method'
+                            value: 'destroy'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -6239,6 +7104,21 @@ declare global {
                         }
                     },
                     {
+                        table: 'sp_page'
+                        id: 'd6b02ac7830246ac9a55432f3861e118'
+                        key: {
+                            id: 'lf_register'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'd6ce19c800a042d49e9dd08d40fcb6e2'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'phone'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: 'd726b52d24ca452db0279c2e2d05ecd8'
                         key: {
@@ -6344,6 +7224,19 @@ declare global {
                         id: 'dac8923dd1d64135bc1bfebd9a57340a'
                         key: {
                             sys_security_acl: '0702aeedfcd242b2809d85107b66393f'
+                            sys_user_role: {
+                                id: '99f3114296944914992c6ba51250f687'
+                                key: {
+                                    name: 'x_2334487_lost_and.lost_found_admin'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'db749df5832841c48f1eaf2369c10341'
+                        key: {
+                            sys_security_acl: '2b3f6380f35e4424944a312dc3fe92e3'
                             sys_user_role: {
                                 id: '99f3114296944914992c6ba51250f687'
                                 key: {
@@ -6527,6 +7420,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'e626589911384dba9150eec907c8a2c2'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'user_type'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: 'e67b77daa7234a17a1732c281d16985c'
                         key: {
@@ -6546,6 +7447,17 @@ declare global {
                                     name: 'x_2334487_lost_and.staff'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: 'e86a88cf693946e889155bfe45c0ce6e'
+                        key: {
+                            name: 'x_2334487_lost_and_custody_log'
+                            element: 'event'
+                            value: 'disposal_review'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -6631,6 +7543,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'eb97bd3a772c4fd4b6bc7365ac81759a'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'rejection_reason'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'eba6075d9d584e19bda1ba59cbc33674'
+                        key: {
+                            sys_security_acl: '79dff2c5a47344a9bd9abf4ac863194b'
+                            sys_user_role: {
+                                id: '45e4189030404e1e9bf1015ebdb1eb57'
+                                key: {
+                                    name: 'x_2334487_lost_and.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: 'ebe679d1ea734000b10423b6517e690d'
                         key: {
@@ -6689,6 +7623,14 @@ declare global {
                                     name: 'x_2334487_lost_and.auditor'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'f0ca80e2ddd2412082794c9d6f116326'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'retention_extended_until'
                         }
                     },
                     {
@@ -6759,6 +7701,15 @@ declare global {
                             }
                             element: 'notes'
                             position: '6'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'f22124bb7ce94ad1a023bf6302fa6cac'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'state'
+                            language: 'en'
                         }
                     },
                     {
@@ -6908,6 +7859,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'f82c71656b004618ae57305a3dd158ac'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'disposal_flagged_on'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: 'f8b6561aa051489b86bd592241c6ed51'
                         key: {
@@ -6916,6 +7876,19 @@ declare global {
                                 id: 'b00b9fac8dc74dae9214bc9d96ee6d32'
                                 key: {
                                     name: 'x_2334487_lost_and.staff'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'f933930e42ec4795937251b1e87c643b'
+                        key: {
+                            sys_security_acl: 'c2cd886528b14dc6a3462d4a32e3d3f7'
+                            sys_user_role: {
+                                id: '99f3114296944914992c6ba51250f687'
+                                key: {
+                                    name: 'x_2334487_lost_and.lost_found_admin'
                                 }
                             }
                         }
@@ -6994,6 +7967,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'fb27d7222e4e491e9c2a9c467fc404ab'
+                        key: {
+                            name: 'x_2334487_lost_and_registration'
+                            element: 'first_name'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: 'fbfbebdb69a74405988e1e5a8378fd48'
                         deleted: true
@@ -7016,6 +7998,19 @@ declare global {
                             value: 'bag'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'fc7b9feb5f6d4c8da6fbd36690cfecad'
+                        key: {
+                            sys_security_acl: '2b3f6380f35e4424944a312dc3fe92e3'
+                            sys_user_role: {
+                                id: '45e4189030404e1e9bf1015ebdb1eb57'
+                                key: {
+                                    name: 'x_2334487_lost_and.admin'
+                                }
+                            }
                         }
                     },
                     {
@@ -7181,6 +8176,15 @@ declare global {
                                     sys_domain: 'global'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'feacc662e3c94cb8b736e8c0adf48aa4'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'disposed_on'
+                            language: 'en'
                         }
                     },
                     {

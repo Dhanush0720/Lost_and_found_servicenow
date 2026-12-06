@@ -1,0 +1,51 @@
+<div class="lfr">
+  <div class="lfr-card">
+    <p class="lfr-eyebrow">Campus Lost &amp; Found</p>
+    <h1 class="lfr-title">Create your account</h1>
+
+    <div ng-if="c.data.isLoggedIn && !c.data.done" class="lfr-note">
+      You are already signed in. <a href="?id=x_2334487_lost_and_portal_home">Go to Lost &amp; Found</a>
+    </div>
+
+    <div ng-if="c.data.done" class="lfr-ok" role="status">
+      <p>{{c.data.message || 'Thanks, your registration was received.'}}</p>
+      <a class="lfr-btn" href="?id=x_2334487_lost_and_portal_home">Back to sign-in</a>
+    </div>
+
+    <form ng-if="!c.data.done && !c.data.isLoggedIn" ng-submit="c.submit()" novalidate autocomplete="on">
+      <div class="lfr-msg" ng-if="c.data.message" role="alert">{{c.data.message}}</div>
+
+      <div class="lfr-row">
+        <label>First name<input type="text" ng-model="c.form.first_name" maxlength="40" autocomplete="given-name" required></label>
+        <label>Last name<input type="text" ng-model="c.form.last_name" maxlength="40" autocomplete="family-name" required></label>
+      </div>
+      <label>College email<input type="email" ng-model="c.form.email" maxlength="100" autocomplete="email" required>
+        <small ng-if="c.data.allowedDomains">Use your {{c.data.allowedDomains}} address. This becomes your sign-in name.</small>
+        <small ng-if="!c.data.allowedDomains">This becomes your sign-in name.</small>
+      </label>
+      <div class="lfr-row">
+        <label>College ID<input type="text" ng-model="c.form.college_id" maxlength="30" placeholder="Roll / employee no." required></label>
+        <label>Department<input type="text" ng-model="c.form.department" maxlength="80" placeholder="e.g. CSE"></label>
+      </div>
+      <label>Mobile / WhatsApp number<input type="tel" ng-model="c.form.phone" maxlength="20" autocomplete="tel" placeholder="98765 43210">
+        <small>Optional. Reports you already sent on WhatsApp from this number are linked to your account.</small>
+      </label>
+      <fieldset class="lfr-type">
+        <legend>Registering as</legend>
+        <label class="lfr-inline"><input type="radio" ng-model="c.form.user_type" value="student"> Student</label>
+        <label class="lfr-inline"><input type="radio" ng-model="c.form.user_type" value="staff"> Staff / desk</label>
+      </fieldset>
+      <div class="lfr-row">
+        <label>Password<input type="password" ng-model="c.form.password" autocomplete="new-password" required>
+          <small ng-class="{'lfr-good': c.pwOk()}">8+ characters with a letter and a number</small></label>
+        <label>Confirm password<input type="password" ng-model="c.form.password_confirm" autocomplete="new-password" required>
+          <small ng-if="c.form.password_confirm && c.form.password !== c.form.password_confirm" class="lfr-bad">Does not match</small></label>
+      </div>
+      <input type="text" ng-model="c.form.website" class="lfr-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="lfr-consent"><input type="checkbox" ng-model="c.form.consent">
+        <span>I agree to the privacy notice: {{c.data.privacyNotice}}</span></label>
+      <button type="submit" class="lfr-btn" ng-disabled="!c.canSubmit()">{{c.busy ? 'Submitting…' : 'Register'}}</button>
+      <p class="lfr-foot">The desk checks your college ID before your account is activated. Already registered? <a href="?id=x_2334487_lost_and_portal_home">Sign in</a></p>
+    </form>
+  </div>
+</div>

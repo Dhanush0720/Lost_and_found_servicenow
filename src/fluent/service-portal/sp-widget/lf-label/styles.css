@@ -1,0 +1,11 @@
+.lfl { padding: 24px; }
+.lfl-bar { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
+.lfl-btn { padding: 8px 16px; border: 0; border-radius: 8px; background: #1d5c4d; color: #fff; font-weight: 600; }
+.lfl-label { width: 90mm; padding: 4mm; border: 1px dashed #999; font-family: Arial, sans-serif; color: #000; background: #fff; }
+.lfl-top { display: flex; justify-content: space-between; font-size: 9pt; font-weight: 700; letter-spacing: .05em; }
+.lfl-code { margin: 3mm 0 1mm; } .lfl-code svg { max-width: 100%; height: auto; }
+.lfl-num { font-family: 'Courier New', monospace; font-size: 15pt; font-weight: 700; letter-spacing: .12em; text-align: center; }
+.lfl-title { font-size: 11pt; font-weight: 700; margin-top: 2mm; } .lfl-meta { font-size: 9pt; }
+.lfl-warn { margin-top: 2mm; padding: 1mm 2mm; border: 1px solid #000; font-size: 8pt; font-weight: 700; }
+.lfl-foot { margin-top: 1mm; font-size: 7pt; color: #444; }
+@media print { .no-print { display: none !important; } .lfl { padding: 0; } .lfl-label { border: 0; } }

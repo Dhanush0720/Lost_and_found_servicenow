@@ -30,6 +30,7 @@
           ng-click="c.setTab('quick_handin')">Quick hand-in</a>
         <a class="lf-a" ng-class="{'on': c.activeTab === 'report'}" href="javascript:void(0)"
           ng-click="c.openReportMode('lost')">Report item</a>
+        <a class="lf-a" ng-if="c.data.roleProfile.canViewClaims" href="?id=lf_desk">Desk console</a>
       </div>
       <div style="display:flex;align-items:center;gap:10px">
         <span class="lf-m" style="font-size:13px">Signed in as {{c.data.roleProfile.primaryRole}} ·
@@ -345,6 +346,8 @@
           <p class="lf-m" style="font-size:13px;margin-top:auto;padding-top:8px">
             Last seen: {{item.last_seen_location}} · {{c.formatShortDate(item.last_seen_date)}}
           </p>
+          <button type="button" class="lf-p sm" style="margin-top:8px;align-self:flex-start" ng-if="item.state_val === 'open'"
+            ng-disabled="c.isSubmitting" ng-click="c.withdrawLost(item)">Withdraw report</button>
         </article>
       </div>
     </div>

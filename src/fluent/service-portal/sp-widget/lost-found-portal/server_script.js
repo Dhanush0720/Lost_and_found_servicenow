@@ -69,6 +69,31 @@
             .trim();
     }
 
+    // LF-16/17: server-side validation and time-zone-correct date handling for portal input
+    var VALID_CATEGORIES = ['id_card', 'laptop', 'wallet', 'book', 'accessory', 'phone', 'keys', 'bag', 'other'];
+    function validCategory(cat) {
+        return VALID_CATEGORIES.indexOf(String(cat || '')) !== -1 ? String(cat) : 'other';
+    }
+    function validLocationId(id) {
+        if (!id) return '';
+        var lg = new GlideRecord('x_2334487_lost_and_location');
+        return lg.get(String(id)) ? lg.getUniqueValue() : '';
+    }
+    // Browser sends the user's local time ("YYYY-MM-DDTHH:mm"); interpret it in the user's time zone, reject the future
+    function parseUserDateTime(dtStr) {
+        var s = normalizeDateTime(dtStr);
+        if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s)) return null;
+        var gdt = new GlideDateTime();
+        gdt.setDisplayValue(s, 'yyyy-MM-dd HH:mm:ss');
+        var nowPlus = new GlideDateTime();
+        nowPlus.addSeconds(600);
+        if (gdt.compareTo(nowPlus) > 0) return null;
+        return gdt;
+    }
+    function text(v, max) {
+        return String(v || '').trim().substring(0, max);
+    }
+
     function attachBase64Photo(targetGr, photoData) {
         if (!photoData || !targetGr || !targetGr.getUniqueValue()) return;
         try {
@@ -109,7 +134,7 @@
                         itemTitle += ' (' + String(input.note).substring(0, 40) + ')';
                     }
                     grQuick.setValue('item_title', itemTitle);
-                    grQuick.setValue('category', input.category || 'other');
+                    grQuick.setValue('category', validCategory(input.category));
 
                     var desc = "3-Click Quick Hand-In\n";
                     desc += "Drop Desk: " + input.drop_desk + "\n";
@@ -141,19 +166,24 @@
 
             // Report Lost Item (available to all authenticated users)
             if (input.action === 'report_lost') {
-                if (!input.item_title || !input.last_seen_location || !input.last_seen_date) {
-                    data.message = "Item title, last seen location, and last seen date/time are required.";
+                var lostLocId = validLocationId(input.last_seen_location);
+                var lostWhen = parseUserDateTime(input.last_seen_date);
+                if (!text(input.item_title, 200) || !lostLocId || !input.last_seen_date) {
+                    data.message = "Item title, a valid last seen location, and last seen date/time are required.";
+                    data.messageType = "error";
+                } else if (!lostWhen) {
+                    data.message = "Last seen date/time is invalid or in the future.";
                     data.messageType = "error";
                 } else {
                     var grLost = new GlideRecord('x_2334487_lost_and_lost_item');
                     grLost.initialize();
-                    grLost.setValue('item_title', input.item_title);
-                    grLost.setValue('category', input.category || 'other');
-                    grLost.setValue('brand', input.brand || '');
-                    grLost.setValue('colour', input.colour || '');
-                    grLost.setValue('description', input.description || '');
-                    grLost.setValue('last_seen_location', input.last_seen_location);
-                    grLost.setValue('last_seen_date', normalizeDateTime(input.last_seen_date));
+                    grLost.setValue('item_title', text(input.item_title, 200));
+                    grLost.setValue('category', validCategory(input.category));
+                    grLost.setValue('brand', text(input.brand, 100));
+                    grLost.setValue('colour', text(input.colour, 50));
+                    grLost.setValue('description', text(input.description, 4000));
+                    grLost.setValue('last_seen_location', lostLocId);
+                    grLost.setValue('last_seen_date', lostWhen);
                     grLost.setValue('reporter', gs.getUserID());
                     grLost.setValue('state', 'open');
                     var lostSysId = grLost.insert();
@@ -167,20 +197,25 @@
 
             // Log Found Item (available to all authenticated users including students)
             if (input.action === 'log_found') {
-                if (!input.item_title || !input.found_location || !input.found_date) {
-                    data.message = "Item title, found location, and found date/time are required.";
+                var foundLocId = validLocationId(input.found_location);
+                var foundWhen = parseUserDateTime(input.found_date);
+                if (!text(input.item_title, 200) || !foundLocId || !input.found_date) {
+                    data.message = "Item title, a valid found location, and found date/time are required.";
+                    data.messageType = "error";
+                } else if (!foundWhen) {
+                    data.message = "Found date/time is invalid or in the future.";
                     data.messageType = "error";
                 } else {
                     var grFound = new GlideRecord('x_2334487_lost_and_found_item');
                     grFound.initialize();
-                    grFound.setValue('item_title', input.item_title);
-                    grFound.setValue('category', input.category || 'other');
-                    grFound.setValue('brand', input.brand || '');
-                    grFound.setValue('colour', input.colour || '');
-                    grFound.setValue('description', input.description || '');
-                    grFound.setValue('found_location', input.found_location);
-                    grFound.setValue('found_date', normalizeDateTime(input.found_date));
-                    grFound.setValue('storage_location', input.storage_location || 'Lost and Found Office');
+                    grFound.setValue('item_title', text(input.item_title, 200));
+                    grFound.setValue('category', validCategory(input.category));
+                    grFound.setValue('brand', text(input.brand, 100));
+                    grFound.setValue('colour', text(input.colour, 50));
+                    grFound.setValue('description', text(input.description, 4000));
+                    grFound.setValue('found_location', foundLocId);
+                    grFound.setValue('found_date', foundWhen);
+                    grFound.setValue('storage_location', text(input.storage_location, 200) || 'Lost and Found Office');
                     grFound.setValue('logged_by', gs.getUserID());
                     grFound.setValue('state', roleProfile.canManageClaims ? 'stored' : 'pending_dropoff');
                     var foundSysId = grFound.insert();
@@ -333,8 +368,33 @@
                     }
                 }
             }
+            // LF-19: reporter withdraws their own open lost report
+            if (input.action === 'withdraw_lost') {
+                var grW = new GlideRecord('x_2334487_lost_and_lost_item');
+                if (!grW.get(input.lost_item_id) || grW.getValue('reporter') !== gs.getUserID()) {
+                    data.message = "You can only withdraw your own reports.";
+                    data.messageType = "error";
+                } else if (grW.getValue('state') !== 'open') {
+                    data.message = "Only open reports can be withdrawn. Ask the desk if the item is already matched.";
+                    data.messageType = "error";
+                } else {
+                    grW.setValue('state', 'withdrawn');
+                    grW.update();
+                    var grWm = new GlideRecord('x_2334487_lost_and_match');
+                    grWm.addQuery('lost_item', grW.getUniqueValue());
+                    grWm.addQuery('status', 'suggested');
+                    grWm.query();
+                    while (grWm.next()) {
+                        grWm.setValue('status', 'superseded');
+                        grWm.update();
+                    }
+                    data.message = "Report " + grW.getValue('number') + " withdrawn.";
+                    data.messageType = "success";
+                }
+            }
         } catch (actionErr) {
-            data.message = "Operation error: " + actionErr.message;
+            gs.error('Lost & Found portal action failed: ' + actionErr.message);
+            data.message = "The action could not be completed. Please try again or contact the desk."; // LF-22: no internal details
             data.messageType = "error";
         }
         }
@@ -1108,7 +1168,18 @@
         data.ageingItems.sort(function(a, b) { return b.days_stored - a.days_stored; });
     }
 
-    var recoveryRate = totalFoundAll > 0 ? Math.round((totalReturnedFound / totalFoundAll) * 100) : 0;
+    // LF-32: recovery rate = lost reports returned to their owner / lost reports (withdrawn excluded)
+    var gaRecAll = new GlideAggregate('x_2334487_lost_and_lost_item');
+    gaRecAll.addQuery('state', '!=', 'withdrawn');
+    gaRecAll.addAggregate('COUNT');
+    gaRecAll.query();
+    var recAll = gaRecAll.next() ? parseInt(gaRecAll.getAggregate('COUNT'), 10) : 0;
+    var gaRecRet = new GlideAggregate('x_2334487_lost_and_lost_item');
+    gaRecRet.addQuery('state', 'returned');
+    gaRecRet.addAggregate('COUNT');
+    gaRecRet.query();
+    var recRet = gaRecRet.next() ? parseInt(gaRecRet.getAggregate('COUNT'), 10) : 0;
+    var recoveryRate = recAll > 0 ? Math.round((recRet / recAll) * 100) : 0;
 
     // Integration details are admin-only and never include endpoint URLs or keys (LF-02)
     data.integrationStatus = null;

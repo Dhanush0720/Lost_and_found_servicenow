@@ -1,4 +1,4 @@
-import { GlideRecord, gs } from '@servicenow/glide'
+import { GlideRecord, GlideSysAttachment, gs } from '@servicenow/glide'
 import { RESTMessageV2 } from '@servicenow/glide/sn_ws'
 import { computeMatchScore, getBand, upsertMatchSuggestion } from './scoring-engine.ts'
 
@@ -16,7 +16,8 @@ import { computeMatchScore, getBand, upsertMatchSuggestion } from './scoring-eng
  * answer cannot be parsed, nothing changes: the rule-based suggestions remain (fallback).
  *
  * Privacy: only category, title, brand, colour, a sanitised description, location name and date
- * are sent. No names, phone numbers, emails, WhatsApp IDs or user references leave the instance.
+ * are sent, plus (if ai.use_photos) the new item's own photo, never for ID cards or wallets.
+ * No names, phone numbers, emails, WhatsApp IDs or user references leave the instance.
  */
 
 var P = 'x_2334487_lost_and.ai.'
@@ -29,6 +30,7 @@ export interface AiConfig {
     weight: number
     maxCandidates: number
     minRuleScore: number
+    usePhotos: boolean
 }
 
 export interface AiVerdict {
@@ -58,6 +60,7 @@ export function getAiConfig(): AiConfig | null {
         weight: clampInt(gs.getProperty(P + 'weight', '40'), 0, 100, 40),
         maxCandidates: clampInt(gs.getProperty(P + 'max_candidates', '8'), 1, 20, 8),
         minRuleScore: clampInt(gs.getProperty(P + 'min_rule_score', '15'), 0, 100, 15),
+        usePhotos: String(gs.getProperty(P + 'use_photos', 'true')) === 'true',
     }
 }
 
@@ -140,8 +143,33 @@ export function blendScore(ruleScore: number, aiScore: number, weight: number): 
     return Math.round((ruleScore * (100 - weight)) / 100 + (aiScore * weight) / 100)
 }
 
+// Photos of these categories can show personal data (ID cards, card numbers) and are never sent to the AI provider
+var NO_PHOTO_CATEGORIES = ['id_card', 'wallet']
+var MAX_PHOTO_BYTES = 1500000
+
+/** Returns a data: URL for the newest image attached to the record, or '' (privacy-excluded, too large or none). */
+export function photoDataUrl(gr: GlideRecord): string {
+    try {
+        if (NO_PHOTO_CATEGORIES.indexOf(String(gr.getValue('category') || '')) !== -1) return ''
+        var att = new GlideRecord('sys_attachment')
+        att.addQuery('table_name', gr.getTableName())
+        att.addQuery('table_sys_id', gr.getUniqueValue())
+        att.addQuery('content_type', 'IN', 'image/jpeg,image/png,image/webp')
+        att.orderByDesc('sys_created_on')
+        att.setLimit(1)
+        att.query()
+        if (!att.next()) return ''
+        if (parseInt(String(att.getValue('size_bytes') || '0'), 10) > MAX_PHOTO_BYTES) return ''
+        var b64 = new GlideSysAttachment().getContentBase64(att)
+        return b64 ? 'data:' + att.getValue('content_type') + ';base64,' + b64 : ''
+    } catch (e: any) {
+        gs.warn('AI matching: photo skipped: ' + (e && e.message ? e.message : e))
+        return ''
+    }
+}
+
 /** One chat-completions call. Returns the assistant message text, or null on any failure. */
-function callModel(cfg: AiConfig, prompt: string): string | null {
+function callModel(cfg: AiConfig, prompt: string, imageUrl?: string): string | null {
     try {
         var req = new RESTMessageV2()
         req.setEndpoint(cfg.endpoint)
@@ -156,7 +184,15 @@ function callModel(cfg: AiConfig, prompt: string): string | null {
                 temperature: 0,
                 messages: [
                     { role: 'system', content: 'You are a careful matching assistant. Output strict JSON only.' },
-                    { role: 'user', content: prompt },
+                    {
+                        role: 'user',
+                        content: imageUrl
+                            ? [
+                                  { type: 'text', text: prompt },
+                                  { type: 'image_url', image_url: { url: imageUrl } },
+                              ]
+                            : prompt,
+                    },
                 ],
             })
         )
@@ -222,7 +258,11 @@ function rerank(anchor: GlideRecord, anchorKind: 'lost' | 'found'): void {
         summaries.push(summarize(rec, otherKind))
     }
 
-    var content = callModel(cfg, buildPrompt(anchorKind, summarize(anchor, anchorKind), summaries))
+    var image = cfg.usePhotos ? photoDataUrl(anchor) : ''
+    var prompt = buildPrompt(anchorKind, summarize(anchor, anchorKind), summaries)
+    if (image) prompt += '\n\nA photo of the ' + anchorKind + ' item is attached. Use visible details (model, stickers, damage, colour) when rating candidates.'
+    var content = callModel(cfg, prompt, image)
+    if (content === null && image) content = callModel(cfg, prompt) // provider may refuse images: retry text-only
     if (content === null) return
     var verdicts = parseAiResponse(content, pool.length)
 

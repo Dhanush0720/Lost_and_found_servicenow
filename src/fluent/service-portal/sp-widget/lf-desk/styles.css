@@ -1,0 +1,26 @@
+.lfd { max-width: 1200px; margin: 0 auto; padding: 28px 16px 60px; color: #1f1b14; }
+.lfd-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.lfd-head h1 { margin: 2px 0 0; font-size: 28px; font-weight: 700; }
+.lfd-eyebrow { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #8a7f6a; }
+.lfd-nav { display: flex; gap: 14px; } .lfd-nav a { color: #1d5c4d; font-weight: 600; }
+.lfd-msg { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; background: #eef2f6; }
+.lfd-msg.success { background: #e7f3ec; color: #1d4d33; } .lfd-msg.error { background: #fbeae6; color: #7c2a1d; }
+.lfd-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.lfd-kpi { background: #fff; border: 1px solid #e2ddd2; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.lfd-kpi b { font-size: 24px; font-variant-numeric: tabular-nums; } .lfd-kpi span { font-weight: 600; font-size: 13px; } .lfd-kpi small { color: #7a7262; font-size: 12px; }
+.lfd-kpi.warn { border-color: #d9a441; background: #fff8ea; }
+.lfd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.lfd-panel { background: #fff; border: 1px solid #e2ddd2; border-radius: 10px; padding: 18px; margin-bottom: 14px; }
+.lfd-panel h2 { margin: 0 0 10px; font-size: 17px; font-weight: 700; } .lfd-panel h2 small { font-weight: 400; color: #7a7262; font-size: 13px; }
+.lfd-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.lfd-row input { flex: 1; min-width: 200px; padding: 9px 11px; border: 1px solid #cfc8b8; border-radius: 8px; }
+.lfd-btn { display: inline-block; padding: 8px 14px; border: 1px solid #1d5c4d; border-radius: 8px; background: #1d5c4d; color: #fff; font-weight: 600; cursor: pointer; text-decoration: none; }
+.lfd-btn.ghost { background: #fff; color: #1d5c4d; } .lfd-btn[disabled] { opacity: .5; }
+.lfd-hint { color: #7a7262; font-size: 13px; margin: 6px 0; }
+.lfd-item { margin-top: 12px; padding: 12px; border-radius: 8px; background: #f7f5f0; } .lfd-item p { margin: 0 0 4px; }
+.lfd-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.lfd-table th { text-align: left; font-weight: 600; color: #5b5444; border-bottom: 1px solid #e2ddd2; padding: 6px 8px; }
+.lfd-table td { border-bottom: 1px solid #f0ece3; padding: 8px; vertical-align: top; } .lfd-table small { color: #7a7262; }
+.lfd-actions { white-space: nowrap; text-align: right; } .lfd-actions .lfd-btn { margin-left: 6px; }
+.lfd .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 800px) { .lfd-grid { grid-template-columns: 1fr; } .lfd-actions { white-space: normal; } }

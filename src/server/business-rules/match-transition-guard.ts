@@ -1,6 +1,7 @@
 import { GlideRecord, gs } from '@servicenow/glide'
+import { restoreSupersededForItems } from './scoring-engine.ts'
 
-var VALID_STATUSES = ['suggested', 'accepted', 'rejected']
+var VALID_STATUSES = ['suggested', 'accepted', 'rejected', 'superseded']
 
 function abortMatch(current: GlideRecord, msg: string): void {
     gs.addErrorMessage(msg)
@@ -21,7 +22,8 @@ function hasOtherAcceptedMatch(field: string, itemId: string, excludeMatchId: st
  * Before insert/update on Match Suggestion (LF-04). Enforces:
  * - status must be one of suggested / accepted / rejected
  * - new suggestions start as suggested
- * - allowed transitions: suggested -> accepted | rejected, accepted -> rejected (undo, only with no active claim)
+ * - allowed transitions: suggested -> accepted | rejected | superseded, superseded -> suggested,
+ *   accepted -> rejected (undo, only with no active claim)
  * - accepting requires the Lost Item to be Open, the Found Item to be Stored, and no other accepted match on either item
  */
 export function guardMatchTransition(current: GlideRecord, previous: GlideRecord): void {
@@ -46,6 +48,9 @@ export function guardMatchTransition(current: GlideRecord, previous: GlideRecord
     var matchId = current.getUniqueValue()
 
     if (oldStatus === 'suggested' && newStatus === 'rejected') return
+    // System closes/reopens suggestions when another match is accepted or undone, or a rescore falls below threshold (LF-11/12)
+    if (oldStatus === 'suggested' && newStatus === 'superseded') return
+    if (oldStatus === 'superseded' && newStatus === 'suggested') return
 
     if (oldStatus === 'suggested' && newStatus === 'accepted') {
         var lost = new GlideRecord('x_2334487_lost_and_lost_item')
@@ -105,4 +110,7 @@ export function onMatchUnaccepted(current: GlideRecord, _previous: GlideRecord):
         found.setValue('matched_on', '')
         found.update()
     }
+
+    // Suggestions closed only because of this acceptance become reviewable again (LF-11)
+    restoreSupersededForItems(lostId, foundId)
 }

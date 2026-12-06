@@ -62,3 +62,11 @@ export const propAiMinRuleScore = Property({
     value: 15,
     description: 'Candidates below this rule-based score are not sent to the AI',
 })
+
+export const propAiUsePhotos = Property({
+    $id: Now.ID['prop_ai_use_photos'],
+    name: 'x_2334487_lost_and.ai.use_photos',
+    type: 'boolean',
+    value: true,
+    description: 'Send the new item photo (max 1.5 MB) with the AI request. Never sent for ID cards or wallets.',
+})

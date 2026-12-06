@@ -1,0 +1,22 @@
+.lfr { min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 48px 16px; background: #f4f1ea; font-family: inherit; }
+.lfr-card { width: 100%; max-width: 560px; background: #fff; border: 1px solid #e2ddd2; border-radius: 14px; padding: 32px; box-shadow: 0 8px 30px rgba(30, 25, 10, .06); }
+.lfr-eyebrow { margin: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #8a7f6a; }
+.lfr-title { margin: 6px 0 22px; font-size: 26px; font-weight: 700; color: #1f1b14; }
+.lfr label { display: block; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: #3b352a; }
+.lfr input[type=text], .lfr input[type=email], .lfr input[type=tel], .lfr input[type=password] { display: block; width: 100%; margin-top: 5px; padding: 10px 12px; border: 1px solid #cfc8b8; border-radius: 8px; font-size: 14px; font-weight: 400; }
+.lfr input:focus { outline: 2px solid #1d5c4d; outline-offset: 1px; }
+.lfr small { display: block; margin-top: 4px; font-weight: 400; color: #7a7262; }
+.lfr .lfr-good { color: #1d6b3f; } .lfr .lfr-bad { color: #a33a2a; }
+.lfr-row { display: flex; gap: 12px; } .lfr-row > label { flex: 1; }
+.lfr-type { border: 0; padding: 0; margin: 0 0 14px; } .lfr-type legend { font-size: 13px; font-weight: 600; color: #3b352a; margin-bottom: 6px; }
+.lfr .lfr-inline { display: inline-flex; gap: 6px; align-items: center; margin-right: 18px; font-weight: 400; }
+.lfr .lfr-consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 12px; line-height: 1.5; color: #5b5444; }
+.lfr .lfr-consent input { margin-top: 3px; }
+.lfr-hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
+.lfr-btn { display: inline-block; width: 100%; margin-top: 6px; padding: 12px; border: 0; border-radius: 8px; background: #1d5c4d; color: #fff; font-size: 15px; font-weight: 600; text-align: center; cursor: pointer; }
+.lfr-btn[disabled] { background: #9fb5ad; cursor: not-allowed; }
+.lfr-msg { margin-bottom: 16px; padding: 10px 12px; border-radius: 8px; background: #fbeae6; color: #7c2a1d; font-size: 13px; }
+.lfr-ok p { margin: 0 0 18px; padding: 14px; border-radius: 8px; background: #e7f3ec; color: #1d4d33; }
+.lfr-note { padding: 12px; border-radius: 8px; background: #eef2f6; }
+.lfr-foot { margin: 14px 0 0; font-size: 12px; color: #7a7262; text-align: center; }
+@media (max-width: 520px) { .lfr-row { flex-direction: column; gap: 0; } .lfr-card { padding: 22px; } }

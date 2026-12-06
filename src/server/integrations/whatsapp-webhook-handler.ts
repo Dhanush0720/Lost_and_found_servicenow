@@ -240,26 +240,39 @@ function findLocationFromText(text: string): { sysId: string; name: string } {
 }
 
 /**
- * Resolves a ServiceNow sys_user record matching the WhatsApp phone number (last 10 digits).
+ * Resolves the active sys_user who owns this WhatsApp number (LF-15).
+ * 1. Exact match on the normalised number (+<digits>), as stored by portal self-registration.
+ * 2. Otherwise a last-10-digit match, accepted only when exactly one active user has it (no guessing).
  */
 function findUserByPhone(phoneRaw: string): { sysId: string; name: string } {
     try {
         var digits = String(phoneRaw || '').replace(/[^0-9]/g, '')
-        if (digits.length < 7) return { sysId: '', name: '' }
-        var tail = digits.length >= 10 ? digits.slice(-10) : digits
+        if (digits.length < 10) return { sysId: '', name: '' }
+        var tail = digits.slice(-10)
+
+        var exact = new GlideRecord('sys_user')
+        exact.addActiveQuery()
+        exact.addQuery('mobile_phone', 'IN', '+' + digits + ',' + digits)
+        exact.setLimit(2)
+        exact.query()
+        if (exact.next()) {
+            return { sysId: exact.getUniqueValue(), name: exact.getValue('name') || exact.getValue('user_name') || '' }
+        }
 
         var grUser = new GlideRecord('sys_user')
         grUser.addActiveQuery()
         var qc = grUser.addQuery('mobile_phone', 'ENDSWITH', tail)
         qc.addOrCondition('phone', 'ENDSWITH', tail)
-        grUser.setLimit(1)
+        grUser.setLimit(2)
         grUser.query()
-        if (grUser.next()) {
-            return {
-                sysId: grUser.getUniqueValue(),
-                name: grUser.getValue('name') || grUser.getValue('user_name') || '',
-            }
+        var found: { sysId: string; name: string } = { sysId: '', name: '' }
+        var hits = 0
+        while (grUser.next()) {
+            hits++
+            found = { sysId: grUser.getUniqueValue(), name: grUser.getValue('name') || grUser.getValue('user_name') || '' }
         }
+        if (hits === 1) return found
+        if (hits > 1) gs.warn('WhatsApp sender matches more than one user; report left unassigned until the owner registers.')
     } catch (e: any) {
         gs.warn('WhatsApp user lookup skipped: ' + e.message)
     }
@@ -614,7 +627,8 @@ export function handleWhatsAppInbound(request: any, response: any): void {
         var replyMessage = ''
         var replySentBySn = false
         var photoAttached = false
-        var portalUrl = 'https://dev502183.service-now.com/lost_found'
+        // LF-35: instance URL from the platform, not hard-coded
+        var portalUrl = String(gs.getProperty('glide.servlet.uri', '') || '').replace(/\/+$/, '') + '/lost_found'
 
         if (isLost) {
             var grLost = new GlideRecord('x_2334487_lost_and_lost_item')
@@ -622,7 +636,8 @@ export function handleWhatsAppInbound(request: any, response: any): void {
             grLost.setValue('item_title', itemTitle)
             grLost.setValue('category', category)
             if (matchedLocationId) grLost.setValue('last_seen_location', matchedLocationId)
-            if (matchedUser.sysId) grLost.setValue('reporter', matchedUser.sysId)
+            // Unknown numbers stay unassigned (not owned by the integration user); registering with this number links them (LF-15)
+            grLost.setValue('reporter', matchedUser.sysId || '')
             if (msgId) grLost.setValue('wa_message_id', msgId)
             if (cleanDigitsPhone) grLost.setValue('wa_phone', cleanDigitsPhone)
             // Sender identity lives in dedicated, ACL-protected fields; description holds only the message (LF-03)
@@ -644,8 +659,10 @@ export function handleWhatsAppInbound(request: any, response: any): void {
                 'Category: ' + categoryDisplay + '\n' +
                 'Last Seen: ' + matchedLocationName + '\n' +
                 (photoAttached ? 'Photo: Attached\n' : '') +
-                'Status: Open (AI matching active)\n\n' +
-                'Track online: ' + portalUrl
+                'Status: Open (matching active)\n\n' +
+                (matchedUser.sysId
+                    ? 'Track online: ' + portalUrl
+                    : 'To track and claim online, register with this WhatsApp number: ' + portalUrl + '?id=lf_register')
 
             if (senderPhone) {
                 replySentBySn = sendWhatsAppReply(senderPhone, replyMessage)

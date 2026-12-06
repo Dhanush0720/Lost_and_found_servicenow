@@ -90,6 +90,7 @@ export const x_2334487_lost_and_lost_item = Table({
                 matched: { label: 'Matched', value: 'matched' },
                 returned: { label: 'Returned', value: 'returned' },
                 closed: { label: 'Closed', value: 'closed' },
+                withdrawn: { label: 'Withdrawn by reporter', value: 'withdrawn' },
             },
             dropdown: 'dropdown_with_none',
         }),

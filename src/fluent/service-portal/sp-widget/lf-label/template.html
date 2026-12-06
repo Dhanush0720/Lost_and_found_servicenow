@@ -1,0 +1,20 @@
+<div class="lfl">
+  <p ng-if="c.data.denied">Only desk staff and security can print labels.</p>
+  <p ng-if="c.data.notFound">Item not found.</p>
+  <div ng-if="c.data.item">
+    <div class="lfl-bar no-print">
+      <button type="button" class="lfl-btn" ng-click="c.print()">Print label</button>
+      <a href="?id=lf_desk">Back to desk console</a>
+    </div>
+    <div class="lfl-label">
+      <div class="lfl-top"><span>CAMPUS LOST &amp; FOUND</span><span>{{c.data.item.category}}</span></div>
+      <div class="lfl-code" ng-bind-html="c.barcode"></div>
+      <div class="lfl-num">{{c.data.item.number}}</div>
+      <div class="lfl-title">{{c.data.item.title}}<span ng-if="c.data.item.colour"> · {{c.data.item.colour}}</span></div>
+      <div class="lfl-meta">Found {{c.data.item.found_date}}<span ng-if="c.data.item.found_location"> at {{c.data.item.found_location}}</span></div>
+      <div class="lfl-meta" ng-if="c.data.item.storage">Storage: {{c.data.item.storage}}</div>
+      <div class="lfl-warn">Release only against an approved claim in the Lost &amp; Found app.</div>
+      <div class="lfl-foot">Printed {{c.data.item.printed}} by {{c.data.item.printed_by}}</div>
+    </div>
+  </div>
+</div>

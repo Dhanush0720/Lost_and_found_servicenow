@@ -68,6 +68,7 @@ export const x_2334487_lost_and_match = Table({
                 suggested: { label: 'Suggested', value: 'suggested' },
                 accepted: { label: 'Accepted', value: 'accepted' },
                 rejected: { label: 'Rejected', value: 'rejected' },
+                superseded: { label: 'Superseded', value: 'superseded' },
             },
             dropdown: 'dropdown_with_none',
         }),
