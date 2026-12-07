@@ -6,8 +6,6 @@ import { criteriaLostFoundUsers } from '../catalog/lost-found-catalog.now'
 // Application: this app's scope (scopeId in now.config.json), so the KB belongs to Lost & Found.
 // Publish/retire flows: the platform's instant flows, the same pair the out-of-box Knowledge base uses.
 // Without them the "Validate Flow Engine selection" rule aborts the insert on install.
-// Article numbers are set here because install writes records directly and the number default never runs;
-// KB009xxxx sits far above this instance's counter.
 export const kbLostFoundHelp = Record({
     $id: Now.ID['kb_lost_found_help'],
     table: 'kb_knowledge_base',
@@ -34,7 +32,6 @@ Record({
     table: 'kb_knowledge',
     data: {
         kb_knowledge_base: kbLostFoundHelp,
-        number: 'KB0090001',
         short_description: 'How to report something you lost',
         workflow_state: 'published',
         text: `<p>Report it as soon as you notice. Every item handed in at the desk is checked against open reports, and the desk reviews likely matches before you hear about them.</p>
@@ -55,7 +52,6 @@ Record({
     table: 'kb_knowledge',
     data: {
         kb_knowledge_base: kbLostFoundHelp,
-        number: 'KB0090002',
         short_description: 'Handing in something you found',
         workflow_state: 'published',
         text: `<p>Thank you for handing it in. Record it first, then bring it to the Lost &amp; Found desk.</p>
@@ -73,7 +69,6 @@ Record({
     table: 'kb_knowledge',
     data: {
         kb_knowledge_base: kbLostFoundHelp,
-        number: 'KB0090003',
         short_description: 'Claiming your item and picking it up',
         workflow_state: 'published',
         text: `<ol>
