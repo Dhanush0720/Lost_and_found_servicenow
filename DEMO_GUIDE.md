@@ -35,6 +35,9 @@ If the app has no address for someone, nothing is sent. Examples are a portal us
    - The daily ageing alert in Flow Designer sends to `lostandfound-desk@example.edu`. Change it to the real desk address in the flow (*Daily Ageing Found Items Desk Alert*).
 6. **Bridge:** set `BRIDGE_API_KEY` to the same value as `x_2334487_lost_and.openwa.api_key`.
 7. **Legacy cleanup:** run `tools/fix-legacy-whatsapp-pii.bg.js` once, in dry-run mode first.
+8. **Desk group on older records (optional):** run `tools/backfill-desk-assignment.bg.js` in dry-run mode, then with `DRY_RUN = false`, to set the Desk Staff group on found items and claims created before routing existed.
+9. **Lost reports by email (optional):** in **System Properties → Email Properties**, switch on *Email receiving*, and make sure the instance mailbox can receive. Users email the instance address with the subject `Lost: <item>`.
+10. **ATF:** set `sn_atf.runner.enabled` to `true` (System Properties) before running the test.
 
 ## 3. What's new and where it lives (all ServiceNow-native)
 
@@ -48,6 +51,13 @@ If the app has no address for someone, nothing is sent. Examples are a portal us
 | Desk alerts (new claim, high-confidence match, registration) and owner emails (claim rejected or completed) | Email notifications | **System Notification → Email → Notifications** |
 | AI matching with photos | Async business rules, REST call to the free Gemini tier, rule-based fallback | Match records: *Scoring method*, *AI similarity*, *AI reasoning* |
 | Audit trail | Table auditing, custody log | Record history; Custody Log list |
+| Report from the catalog | Service Catalog category and record producers | Service Catalog → **Lost & Found** → *Report a lost item* / *Hand in a found item* |
+| Report by email | Inbound email action | Email the instance with the subject `Lost: <item>` |
+| Named events and event-driven emails | Event registry, notifications on events | **System Policy → Events → Registry**, search `x_2334487_lost_and` |
+| Desk queue | `assignment_group` on found items and claims | **Lost and Found → Found Items for My Group** and **Claims to Verify** |
+| Rules for integrations | Data policies | **System Policy → Rules → Data Policies** |
+| Help articles | Knowledge base *Lost & Found Help* | Student portal home, *Help*; or **Knowledge → Articles** |
+| Automated platform test | ATF | **Automated Test Framework → Tests**, *Lost & Found: lost report to returned custody* |
 
 Key figure definitions used by the desk console:
 - **Recovery rate:** lost reports returned divided by all lost reports, excluding withdrawn ones.
@@ -84,6 +94,14 @@ Key figure definitions used by the desk console:
    - a disposal approval in the Desk console (*Disposal approvals waiting for you*)
    - the reports
    - `AUDIT_REPORT.md`, showing the app was self-audited and its findings fixed
+
+10. **Platform extras (one minute).**
+    - Open Service Catalog → *Lost & Found* and show the two record producers. A future date is refused.
+    - Open **Claims to Verify**: claims arrive in the Desk Staff queue.
+    - Open the ATF test and its last result: 15 green steps, including the blocked self-approval.
+    - Open the event registry entries and the notification *Found Item in Disposal Review*, triggered by `item.disposal_review`.
+
+Demo records already on the PDI (created 2026-12-07): LOST0001053 (grey boAt Rockerz 450 headphones, Library, Rahul Student), FOUND0001067 (the same headphones, handed in by Priya Staff, now *Handover pending*), claim CLM0001060 (desk walk-in, approved), FOUND0001068 (blue Milton water bottle, Sports Ground, in *Disposal review*).
 
 To demo disposal without waiting 60 days:
 1. Set a stored test item's *Found date* to more than 60 days ago.
@@ -130,9 +148,24 @@ Items marked [x] were run on the instance on 2026-12-06 (results noted). The res
 - [ ] With the AI on and a photo attached, the match shows *Rule-based + AI*. ID card photos are never sent.
 - [ ] Desk console figures match the lists (open the list views to compare).
 
+Run on 2026-12-07:
+
+- [x] ATF *Lost & Found: lost report to returned custody*: passed, 15 of 15 steps.
+- [x] *Report a lost item* submitted as `lf.student`: LOST0001053, reporter set, state Open.
+- [x] *Hand in a found item* submitted as `lf.staff`: FOUND0001067, state Stored (desk user), storage Lost and Found Office, group Desk Staff. A suggestion scored 98.
+- [x] `match.high` fired (parm1 98) and processed; the student and desk emails were generated.
+- [x] `claim.approved` fired for CLM0001060 (parm1 claimant, parm2 approver); the claimant email was generated; the found item went to Handover pending with a *Released* custody entry.
+- [x] `item.disposal_review` fired for FOUND0001068 (parm1 recycle). No desk email: the admin triggered it and is the group's only member, and notifications skip the event creator.
+- [x] A student can read all three help articles.
+- [ ] The catalog date check refuses a future date (client script; not run in a browser).
+- [ ] A `Lost: <item>` email creates a lost report (email receiving is off on the PDI).
+- [ ] Data policies refuse a REST update that approves a claim without an approver.
+- [ ] The student portal home shows the Help list.
+
 ## 7. Known limits
 
 - **AI:** free-tier limits are low. When the AI fails, matching simply uses the rule-based scores. AI reasons are short and can be wrong, which is why staff still decide.
 - **Sign-up link:** the registration page is reached by direct link (posters, WhatsApp replies). The standard login page has no "Register" link, because changing it means cloning the built-in login widget.
 - **Response targets:** "overdue" is a target (default 4 hours, set by `x_2334487_lost_and.review.target_hours`) rather than a ServiceNow SLA. SLAs need task-based tables, and these tables are not task-based.
 - **Disposal period:** the 60-day threshold is set inside the flow. Change it in Flow Designer.
+- **Help article numbers** are blank, because the app install does not number records. The links still work.

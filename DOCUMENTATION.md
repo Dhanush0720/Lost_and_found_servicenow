@@ -51,6 +51,10 @@ The app replaces the register with one system:
 | Desk confirms drop-off | Desk | State moves to **Stored**; custody *Received* and *Stored* are written with the desk user as handler. |
 | Withdraw | The reporter | An open lost report can be withdrawn by its own reporter (state **Withdrawn by reporter**); its suggestions are closed. |
 
+Reporting channels: the portal, the quick hand-in, WhatsApp, the **Service Catalog** (category *Lost & Found*: *Report a lost item* and *Hand in a found item*), and **email** with the subject `Lost: <item>`. The catalog and email paths create the same records as the portal, so matching, guards and custody work the same way.
+
+New found items and new claims are assigned to the **Lost & Found - Desk Staff** group (`assignment_group`), unless a group is already set.
+
 ### 2.2 Matching
 
 The rule-based engine (`src/server/business-rules/scoring-engine.ts`) compares a lost report with a found item of the **same category** and awards points only for fields both records have:
@@ -111,7 +115,7 @@ Enforced by *Claim Validation and Integrity Guard* (`claim-validation.ts`) and *
 
 | Claim state | Effect |
 |---|---|
-| Approved | Found item → **Handover pending**; custody *Released*. Flow *Claim Approved* creates a handover task assigned to the approver and emails the claimant. |
+| Approved | Found item → **Handover pending**; custody *Released*. Event `claim.approved` emails the claimant; flow *Claim Approved Handover* creates a handover task assigned to the approver. |
 | Completed | Both items → **Returned** with *Returned on*; custody *Returned*; open handover tasks closed; owner emailed. |
 | Rejected | The accepted match → Rejected; lost report → Open (if no other accepted match); found item → Stored; superseded suggestions restored; owner emailed. |
 
@@ -119,6 +123,7 @@ Enforced by *Claim Validation and Integrity Guard* (`claim-validation.ts`) and *
 
 - **Daily at 08:00** the flow *Lost & Found - Flag Unclaimed Items for Disposal Review* moves found items that are **Stored**, found more than **60 days** ago and not under an extension, to **Disposal review**.
 - The *Found Item Retention Lifecycle Guard* refuses this for items with an active claim or accepted match, stamps *Disposal flagged on* and suggests a method by category: ID cards → college admin office; phones, laptops, wallets → police; books, bags, accessories → donate; anything else → recycle.
+- Entering Disposal review fires the event `item.disposal_review` (parm1 = suggested method), which emails the Desk Staff group.
 - The flow *Lost & Found - Disposal Approval* asks the **Lost & Found - Desk Staff** group (any one member) to approve.
   - Approved → **Disposed**, *Disposed on* set, custody *Disposed*, open suggestions retracted. Disposed is final.
   - Rejected ("Keep item") → back to **Stored** with *Retention extended until* = today + 30 days (property `retention.extension_days`), custody *Retention extended*.
@@ -151,12 +156,17 @@ Enforced by *Claim Validation and Integrity Guard* (`claim-validation.ts`) and *
 | Layer | ServiceNow feature | Source |
 |---|---|---|
 | Data | 7 custom tables, auditing on, unique indexes on WhatsApp message IDs and lost/found pairs | `src/fluent/tables/` |
-| Business logic | 24 business rules (before/after/async) calling TypeScript modules | `src/fluent/business-rules/`, `src/server/business-rules/` |
+| Business logic | 26 business rules (before/after/async) calling TypeScript modules; 2 data policies | `src/fluent/business-rules/`, `src/server/business-rules/`, `src/fluent/data-policies/` |
+| Events | 3 registered events: `match.high`, `claim.approved`, `item.disposal_review` | `src/fluent/notifications/events.now.ts`, `src/server/business-rules/events.ts` |
+| Service Catalog | Category *Lost & Found* with 2 record producers and date checks | `src/fluent/catalog/`, `src/server/catalog/` |
+| Inbound email | Inbound action for subjects starting with `Lost:` | `src/fluent/email/`, `src/server/email/` |
+| Knowledge | Knowledge base *Lost & Found Help* with 3 articles, listed on the student portal home | `src/fluent/knowledge/` |
+| Testing | ATF test for the core path, plus Node unit tests | `src/fluent/tests/`, `tests/` |
 | Automation | 4 Flow Designer flows (claim approved, daily ageing alert, retention review, disposal approval) | `src/fluent/flows/` |
 | Integrations | Scripted REST API (WhatsApp inbound), outbound REST to Twilio / OpenWA / AI endpoint | `src/fluent/integrations/`, `src/server/integrations/` |
 | Security | 6 roles, 2 groups, 56 ACLs (table and field level), cross-scope privileges | `src/fluent/security/` |
 | User interface | Service Portal `/lost_found` with 4 widgets; platform forms, UI policies and an application menu | `src/fluent/service-portal/`, `src/fluent/forms/`, `src/fluent/navigation/` |
-| Notifications | 10 email notifications (record- and event-triggered) | `src/fluent/notifications/` |
+| Notifications | 11 email notifications (record- and event-triggered) | `src/fluent/notifications/` |
 | Reporting | 6 native reports | `src/fluent/reports/reports.now.ts` |
 
 ### 3.1 Tables
@@ -200,22 +210,29 @@ The custody log cannot be edited or deleted (*Custody Log Append-Only Guard*), e
 | `lf_desk` | `lf-desk` | Desk roles | Key figures, registrations to review, lookup by item number or barcode, confirm drop-off, overdue reviews, disposal queue and approvals |
 | `lf_label` | `lf-label` | Desk roles | Printable shelf label with a Code 39 barcode of the item number |
 
-Application menu **Lost and Found**: Lost & Found Portal, Lost Items, Found Items, Match Suggestions, Claims, Custody Log, Locations, Desk Console, Registration Requests, Disposal Review.
+Application menu **Lost and Found**: Lost & Found Portal, Lost Items, Found Items, Match Suggestions, Claims, Custody Log, Locations, Desk Console, Registration Requests, Disposal Review, Found Items for My Group, Claims to Verify (the last two filter on *One of My Groups*).
+
+The student home also lists the *Lost & Found Help* articles, linked to the standard `kb_article` page.
 
 ### 3.4 Email notifications
 
 | Notification | Sent to | When |
 |---|---|---|
-| Match Suggested — Under Desk Review | Reporter of the lost item | A High suggestion exists |
-| High-Confidence Match — Desk Review | Desk Staff group | A suggestion's band changes to High |
+| Match Suggested — Under Desk Review | Reporter of the lost item | Event `match.high`, suggestion still open |
+| High-Confidence Match — Desk Review | Desk Staff group | Event `match.high` |
 | Match Accepted — Ready to Claim | Reporter of the lost item | A match is accepted |
 | Claim Submitted — Desk Verification Needed | Desk Staff group | A claim is submitted |
-| Claim Approved — Ready for Pickup | Claimant and the lost item's reporter | Claim approved |
+| Claim Approved — Ready for Pickup | Claimant and the lost item's reporter | Event `claim.approved` |
+| Found Item in Disposal Review | Desk Staff group | Event `item.disposal_review` |
 | Claim Not Approved | Claimant | Claim rejected |
 | Item Returned — Claim Completed | Claimant | Claim completed |
 | Registration Received — Desk Review Needed | Desk Staff group | New registration request |
 | Registration Approved — Account Active | Applicant | Event `registration.decided`, approved |
 | Registration Not Approved | Applicant | Event `registration.decided`, rejected |
+
+Events are fired from the business rules that own the state change: `match.high` from *High Match Alert (event and WhatsApp)* when a suggestion becomes High (parm1 = score); `claim.approved` from *Claim Verification State Change* (parm1 = claimant, parm2 = approver); `item.disposal_review` from the found item lifecycle rule (parm1 = suggested method). The *Claim Approved Handover* flow no longer sends its own email; it only creates the handover task.
+
+Like every ServiceNow notification, these skip the user who caused the event ("Send to event creator" is off).
 
 ### 3.5 Reports
 
@@ -278,18 +295,28 @@ npm test
 |---|---|---|
 | `scoring-engine.test.ts` | 10 | Score bands, brand/colour contradictions, synonyms, date conflicts |
 | `ai-matcher.test.ts` | 16 | AI off / no key, one batched call, auth header, no personal data in the prompt, returned items excluded, score blending, HTTP 429 and garbage-reply fallback, accepted matches untouched |
-| `workflow.test.ts` | 30 | Match transitions incl. superseded/restore, registration guard and decision, WhatsApp report linking, retention lifecycle, disposal method suggestions, photo privacy |
+| `workflow.test.ts` | 39 | Match transitions incl. superseded/restore, registration guard and decision, WhatsApp report linking, retention lifecycle, disposal method suggestions, photo privacy, the three events and their parameters, the `Lost:` email parser, desk group routing |
 
-Last run (2026-12-07): **56 passed, 0 failed.**
+Last run (2026-12-07): **65 passed, 0 failed.**
 
 Limits: the mock is not the platform. ACLs, flows, notifications, portal widgets and the WhatsApp handler are not covered by these tests; they were checked on the instance (below) or not at all.
+
+**ATF test** *Lost & Found: lost report to returned custody* (`src/fluent/tests/core-path-test.now.ts`), server steps only:
+1. Creates a desk user (Kavya Menon) and a student (Arjun Reddy), a location and a lost report for a black Samsung Galaxy S23.
+2. As the desk, logs a matching found item and checks a suggestion with score 50 or more exists, then accepts it.
+3. As the student, submits a claim with proof.
+4. As the desk, tries to approve with the student as approver: the update must be refused.
+5. Approves with the desk user, checks the found item is *Handover pending* and that a *Released* custody entry exists.
+
+ATF needs `sn_atf.runner.enabled = true`. Run it from the test record (**Run Test**) or with `npx now-sdk cicd test run --test-name "Lost & Found: lost report to returned custody"`. Last run on the PDI (2026-12-07): **passed, 15 of 15 steps.** ATF rolls back its records when the test ends, so events it fires are processed after the records are gone and show state *error*; that is expected.
 
 ### 5.2 Checked on the instance
 
 See `DEMO_GUIDE.md` section 6 for the full checklist, with the date and result of each item that was actually run. In short:
 
 - **Done:** registration form validation and a successful sign-up; approve and reject from the Desk console (emails created); desk lookup, confirm drop-off, disposal method; disposal approval and "Keep item"; label page with barcode; withdraw lost report; all 10 menu modules open; all 6 reports exist; every portal tab, chip and the match queue.
-- **Not done yet:** signing in as a newly approved student; the student portal view; running the scheduled retention flow itself; real email delivery (needs an SMTP account); WhatsApp end to end; AI with a real key and photo; printing and scanning a label.
+- **Done (2026-12-07):** both record producers submitted as demo users; the match.high, claim.approved and item.disposal_review events fired and processed, and their emails were generated; desk group routing on found items and claims; the help articles are readable by a student.
+- **Not done yet:** signing in as a newly approved student; the student portal view, including the Help list; running the scheduled retention flow itself; real email delivery (needs an SMTP account); the `Lost:` inbound email (needs inbound email reading); the data policies through a web service or import; WhatsApp end to end; AI with a real key and photo; printing and scanning a label.
 
 ## 6. Known limits and open points
 
@@ -303,6 +330,11 @@ See `DEMO_GUIDE.md` section 6 for the full checklist, with the date and result o
 - **Sign-up link** is reached directly (`?id=lf_register`); the standard login page has no Register link.
 - **Virtual Agent** topic is not in the SDK; `DEMO_GUIDE.md` section 5 describes building it by hand.
 - **Existing WhatsApp records** created before the privacy fix need `tools/fix-legacy-whatsapp-pii.bg.js` (run in dry-run mode first).
+- **Records from before desk routing** have no assignment group. `tools/backfill-desk-assignment.bg.js` sets it (dry run by default). It has not been run.
+- **Help article numbers are blank.** The app install writes the articles directly, so the platform never numbers them. The portal links by sys_id, so this only shows in list views.
+- **Inbound email** needs **System Properties → Email Properties → Email receiving** on, plus an inbound mailbox. Only users with the student role (desk roles include it) can create reports by email; the sender's email must match their account.
+- **Data policies** apply to web service and import writes. On forms, the existing UI policies do the same job, so the data policies do not run in the browser.
+- **Desk notifications skip the person who caused them.** If `admin` is the only desk member and also triggers the change, no desk email is created. Add the real desk staff to the group.
 
 ## 7. Repository layout
 
@@ -310,8 +342,31 @@ See `DEMO_GUIDE.md` section 6 for the full checklist, with the date and result o
 src/fluent/            Fluent metadata: tables, rules, flows, ACLs, portal, notifications, reports
 src/server/            TypeScript logic used by business rules and the REST API
 tests/                 Node tests with a Glide mock
-tools/                 One-off background script (legacy PII cleanup)
+tools/                 One-off background scripts (legacy PII cleanup, desk group backfill)
 whatsapp-sync.js       OpenWA ⇄ ServiceNow bridge (runs on a local machine)
 DEMO_GUIDE.md          Setup, demo script, instance checklist
 AUDIT_REPORT.md        Self-audit and fix status
 ```
+
+## 8. Platform features: status
+
+Branch `feat/servicenow-native`, deployed to the PDI on 2026-12-07.
+
+| Feature | In code or manual | How tested | Status |
+|---|---|---|---|
+| Service Catalog category and 2 record producers | Code | Unit tests for the producer scripts; both producers submitted on the PDI as a student and a desk user | Works |
+| ATF core-path test | Code | Run on the PDI with `now-sdk cicd test run` | Passed, 15 of 15 steps |
+| Events `match.high`, `claim.approved`, `item.disposal_review` and event-driven emails | Code | Unit tests; each event fired and processed on the PDI, emails generated (not delivered: no SMTP account) | Works; delivery untested |
+| Inbound email `Lost: <item>` | Code | Unit tests for the parser | Not run on the PDI: email receiving is off |
+| Assignment to Desk Staff | Code | Unit tests; checked on 2 found items and 1 claim on the PDI | Works; backfill script not run |
+| Data policies (claim approver, returned item storage) | Code | Installed and active on the PDI | Not exercised: they only apply to web service and import writes |
+| Knowledge base *Lost & Found Help* | Code | Installed on the PDI; a student can read all 3 articles | Works; portal list not viewed as a student; article numbers blank |
+
+Presentation lines:
+- **Service Catalog:** students can report a lost item or hand one in from the standard Service Catalog, and the record goes through the same matching and checks as the portal.
+- **ATF:** one automated platform test walks the whole path, from lost report to released custody, including a blocked self-approval.
+- **Events:** the app fires named events for high matches, claim approvals and disposal reviews, and the emails hang off those events, not off field changes.
+- **Inbound email:** an email with the subject "Lost: black Samsung phone" becomes a lost report for the sender.
+- **Assignment:** every new found item and claim lands in the Desk Staff group's queue, with "My Group" lists in the menu.
+- **Data policies:** the approver and returned-item rules hold for imports and integrations too, not only on forms.
+- **Knowledge:** three short help articles answer how to report, hand in and claim, and the portal links to them.
