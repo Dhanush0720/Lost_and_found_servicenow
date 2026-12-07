@@ -4,6 +4,10 @@ import { criteriaLostFoundUsers } from '../catalog/lost-found-catalog.now'
 
 // Owner: the out-of-box admin user, already used for the demo desk member in security/groups.now.ts.
 // Application: this app's scope (scopeId in now.config.json), so the KB belongs to Lost & Found.
+// Publish/retire flows: the platform's instant flows, the same pair the out-of-box Knowledge base uses.
+// Without them the "Validate Flow Engine selection" rule aborts the insert on install.
+// Article numbers are set here because install writes records directly and the number default never runs;
+// KB009xxxx sits far above this instance's counter.
 export const kbLostFoundHelp = Record({
     $id: Now.ID['kb_lost_found_help'],
     table: 'kb_knowledge_base',
@@ -13,6 +17,8 @@ export const kbLostFoundHelp = Record({
         owner: '6816f79cc0a8016401c5a33be04be441',
         application: '617a22b7d02d4bcaa694484372eb3882',
         kb_version: '3',
+        kb_publish_flow: '2222030614f75210f8779da9137d35b3',
+        kb_retire_flow: 'ea32fac859c02210f877a8ba01addda2',
         active: true,
     },
 })
@@ -28,6 +34,7 @@ Record({
     table: 'kb_knowledge',
     data: {
         kb_knowledge_base: kbLostFoundHelp,
+        number: 'KB0090001',
         short_description: 'How to report something you lost',
         workflow_state: 'published',
         text: `<p>Report it as soon as you notice. Every item handed in at the desk is checked against open reports, and the desk reviews likely matches before you hear about them.</p>
@@ -48,6 +55,7 @@ Record({
     table: 'kb_knowledge',
     data: {
         kb_knowledge_base: kbLostFoundHelp,
+        number: 'KB0090002',
         short_description: 'Handing in something you found',
         workflow_state: 'published',
         text: `<p>Thank you for handing it in. Record it first, then bring it to the Lost &amp; Found desk.</p>
@@ -65,6 +73,7 @@ Record({
     table: 'kb_knowledge',
     data: {
         kb_knowledge_base: kbLostFoundHelp,
+        number: 'KB0090003',
         short_description: 'Claiming your item and picking it up',
         workflow_state: 'published',
         text: `<ol>
