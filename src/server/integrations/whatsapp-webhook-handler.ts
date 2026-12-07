@@ -522,7 +522,7 @@ export function handleWhatsAppInbound(request: any, response: any): void {
                         'Report ID: ' + recentRec.number + '\n' +
                         (followPhotoAttached ? 'Attached your follow-up photo.\n' : '') +
                         (appendNote ? 'Added your follow-up details: ' + appendNote.substring(0, 120) + '\n' : '') +
-                        'View portal: https://dev502183.service-now.com/lost_found'
+                        'View portal: ' + String(gs.getProperty('glide.servlet.uri', '') || '').replace(/\/+$/, '') + '/lost_found'
                     var followReplySent = senderPhone ? sendWhatsAppReply(senderPhone, followReply) : false
 
                     response.setStatus(200)

@@ -48,7 +48,7 @@ export const DailyAgeingAlertFlow = Flow(
                     action.core.sendEmail,
                     { $id: Now.ID['act_email_ageing_alert'] },
                     {
-                        ah_to: 'lostandfound-desk@ramachandra.edu.in',
+                        ah_to: 'lostandfound-desk@example.edu',
                         ah_subject: `Lost & Found Daily Alert: ${wfa.dataPill(ageingFound.Count, 'integer')} found item(s) stored over 30 days`,
                         ah_body: '<p>Daily Custody Audit: One or more found items have remained in <b>Stored</b> status for over 30 days.</p><p>Please review the <b>Ageing Items</b> section on the Lost &amp; Found Desk Dashboard.</p>',
                     }

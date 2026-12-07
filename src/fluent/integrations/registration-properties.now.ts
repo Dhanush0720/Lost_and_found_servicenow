@@ -6,7 +6,7 @@ export const propRegAllowedDomains = Property({
     name: 'x_2334487_lost_and.registration.allowed_domains',
     type: 'string',
     value: '',
-    description: 'Comma-separated email domains allowed to self-register (e.g. ramachandra.edu.in). Empty allows any domain.',
+    description: 'Comma-separated email domains allowed to self-register (e.g. example.edu). Empty allows any domain.',
 })
 
 export const propRegCountryCode = Property({

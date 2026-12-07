@@ -10,7 +10,8 @@
         "build": "now-sdk build",
         "deploy": "now-sdk install",
         "transform": "now-sdk transform",
-        "types": "now-sdk dependencies"
+        "types": "now-sdk dependencies",
+        "test": "node tests/run.mjs"
     },
     "devDependencies": {
         "@servicenow/sdk": "4.14.2",

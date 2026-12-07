@@ -1,0 +1,90 @@
+import { DB, PROPS, LOG, ROLES, EVENTS, ATT_B64, HTTP, GlideRecord } from './glide-mock.ts'
+import { guardMatchTransition, onMatchUnaccepted } from '../src/server/business-rules/match-transition-guard.ts'
+import { guardRegistrationDecision, onRegistrationDecision, linkWhatsAppReports } from '../src/server/business-rules/registration.ts'
+import { guardFoundLifecycle, onFoundLifecycleChange, suggestDisposalMethod } from '../src/server/business-rules/found-item-lifecycle.ts'
+import { aiRerankFoundItem } from '../src/server/business-rules/ai-matcher.ts'
+let pass = 0, fail = 0
+const ok = (c: boolean, n: string) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n) }
+const L = 'x_2334487_lost_and_lost_item', F = 'x_2334487_lost_and_found_item', M = 'x_2334487_lost_and_match', C = 'x_2334487_lost_and_claim', R = 'x_2334487_lost_and_registration', CL = 'x_2334487_lost_and_custody_log'
+const reset = () => { for (const k of Object.keys(DB)) DB[k] = []; LOG.length = 0; ROLES.length = 0; EVENTS.length = 0; HTTP.calls.length = 0; for (const k of Object.keys(PROPS)) delete PROPS[k] }
+const pair = (cur: any, prev: any, t: string) => [GlideRecord.wrap(t, cur), GlideRecord.wrap(t, prev)] as const
+
+// ---- LF-11 superseded transitions ----
+reset()
+let [c, p] = pair({ sys_id: 'm1', status: 'superseded' }, { status: 'suggested' }, M); guardMatchTransition(c, p); ok(!c.aborted, 'suggested -> superseded allowed')
+;[c, p] = pair({ sys_id: 'm1', status: 'suggested' }, { status: 'superseded' }, M); guardMatchTransition(c, p); ok(!c.aborted, 'superseded -> suggested allowed (restore)')
+;[c, p] = pair({ sys_id: 'm1', status: 'accepted', lost_item: 'L1', found_item: 'F1' }, { status: 'superseded' }, M); guardMatchTransition(c, p); ok(c.aborted, 'superseded -> accepted blocked')
+// restore after undo
+reset()
+DB[L] = [{ sys_id: 'L1', state: 'matched', category: 'bag', item_title: 'blue bag', colour: 'blue' }, { sys_id: 'L2', state: 'open', category: 'bag', item_title: 'blue bag', colour: 'blue' }]
+DB[F] = [{ sys_id: 'F1', state: 'matched', category: 'bag', item_title: 'blue bag', colour: 'blue' }]
+DB[M] = [{ sys_id: 'mA', lost_item: 'L1', found_item: 'F1', status: 'rejected' }, { sys_id: 'mB', lost_item: 'L2', found_item: 'F1', status: 'superseded' }]
+onMatchUnaccepted(GlideRecord.wrap(M, DB[M][0]), null as any)
+ok(DB[L][0].state === 'open' && DB[F][0].state === 'stored', 'undo resets items')
+ok(DB[M][1].status === 'suggested' && DB[M][1].confidence_score >= 30, 'superseded sibling restored and rescored')
+
+// ---- registration ----
+reset(); DB[R] = []
+let reg: any = { sys_id: 'r1', number: 'REG1', state: 'approved', user_type: 'student', user: 'U1', email: 'a@college.edu', phone: '+919876543210' }
+;[c, p] = pair(reg, { state: 'pending' }, R); guardRegistrationDecision(c, p); ok(c.aborted, 'non-desk user cannot approve')
+ROLES.push('x_2334487_lost_and.staff')
+;[c, p] = pair({ ...reg }, { state: 'pending' }, R); guardRegistrationDecision(c, p); ok(!c.aborted && c.cur.reviewed_by === 'ME', 'staff approves student; reviewer stamped')
+;[c, p] = pair({ ...reg, user_type: 'staff' }, { state: 'pending' }, R); guardRegistrationDecision(c, p); ok(c.aborted, 'staff cannot approve staff account')
+ROLES.push('x_2334487_lost_and.lost_found_admin')
+;[c, p] = pair({ ...reg, user_type: 'staff' }, { state: 'pending' }, R); guardRegistrationDecision(c, p); ok(!c.aborted, 'L&F admin approves staff account')
+;[c, p] = pair({ ...reg, state: 'pending' }, { state: 'approved' }, R); guardRegistrationDecision(c, p); ok(c.aborted, 'approved cannot go back to pending')
+;[c, p] = pair({ ...reg, state: 'rejected' }, { state: 'pending' }, R); guardRegistrationDecision(c, p); ok(!c.aborted && !!c.cur.rejection_reason, 'rejection gets default reason')
+// apply
+DB['sys_user'] = [{ sys_id: 'U1', active: false, mobile_phone: '+919876543210' }, { sys_id: 'GUEST', user_name: 'guest' }]
+DB['sys_user_group'] = [{ sys_id: 'G1', name: 'Lost & Found - Students' }, { sys_id: 'G2', name: 'Lost & Found - Desk Staff' }]
+DB['sys_user_grmember'] = []
+DB[L] = [{ sys_id: 'W1', wa_phone: '919876543210', reporter: '', state: 'open' }, { sys_id: 'W2', wa_phone: '919876543210', reporter: 'GUEST', state: 'matched' },
+  { sys_id: 'W3', wa_phone: '911111111111', reporter: '', state: 'open' }, { sys_id: 'W4', wa_phone: '919876543210', reporter: '', state: 'returned' }]
+const regRow = { ...reg }
+onRegistrationDecision(GlideRecord.wrap(R, regRow), null as any)
+ok(DB['sys_user'][0].active === true, 'approval activates the account')
+ok(DB['sys_user_grmember'].length === 1 && DB['sys_user_grmember'][0].group === 'G1', 'student added to Students group')
+ok(DB[L][0].reporter === 'U1' && DB[L][1].reporter === 'U1' && DB[L][2].reporter === '' && DB[L][3].reporter === '', 'WhatsApp reports from this number linked (open/matched only)')
+ok(regRow.linked_reports === '2' && EVENTS.length === 1 && EVENTS[0].p1 === 'a@college.edu', 'linked count saved; decision event carries applicant email')
+onRegistrationDecision(GlideRecord.wrap(R, regRow), null as any); ok(DB['sys_user_grmember'].length === 1, 'group membership not duplicated')
+onRegistrationDecision(GlideRecord.wrap(R, { ...reg, state: 'rejected' }), null as any); ok(DB['sys_user'][0].active === false, 'rejection keeps account inactive'); ok(DB['sys_user'][0].email === '' && DB['sys_user'][0].mobile_phone === '', 'rejection clears placeholder contact details so the email is delivered')
+
+// ---- retention lifecycle ----
+reset(); DB[C] = []; DB[M] = []; DB[CL] = []
+;[c, p] = pair({ sys_id: 'F9', state: 'disposal_review', category: 'id_card' }, { state: 'stored' }, F); guardFoundLifecycle(c, p)
+ok(!c.aborted && c.cur.disposal_method === 'institution' && !!c.cur.disposal_flagged_on, 'flag: method suggested by category, date stamped')
+DB[C] = [{ found_item: 'F8', verification_state: 'submitted' }]
+;[c, p] = pair({ sys_id: 'F8', state: 'disposal_review' }, { state: 'stored' }, F); guardFoundLifecycle(c, p); ok(c.aborted, 'item with active claim cannot be flagged')
+;[c, p] = pair({ sys_id: 'F7', state: 'disposed' }, { state: 'stored' }, F); guardFoundLifecycle(c, p); ok(c.aborted, 'cannot dispose without review')
+;[c, p] = pair({ sys_id: 'F7', state: 'disposed', category: 'book' }, { state: 'disposal_review' }, F); guardFoundLifecycle(c, p); ok(!c.aborted && !!c.cur.disposed_on, 'review -> disposed stamps date')
+;[c, p] = pair({ sys_id: 'F7', state: 'stored' }, { state: 'disposed' }, F); guardFoundLifecycle(c, p); ok(c.aborted, 'disposed is final')
+;[c, p] = pair({ sys_id: 'F6', state: 'stored' }, { state: 'disposal_review' }, F); guardFoundLifecycle(c, p); ok(!c.aborted && !!c.cur.retention_extended_until, 'rejected disposal extends retention')
+DB[M] = [{ sys_id: 'x', found_item: 'F7', status: 'suggested' }]
+onFoundLifecycleChange(GlideRecord.wrap(F, { sys_id: 'F7', state: 'disposed' }), GlideRecord.wrap(F, { state: 'disposal_review' }))
+ok(DB[CL].length === 1 && DB[CL][0].event === 'disposed' && DB[M][0].status === 'superseded', 'disposal logged in custody; suggestions closed')
+ok(suggestDisposalMethod('phone') === 'police' && suggestDisposalMethod('book') === 'donate', 'valuables to police, books donated')
+
+// ---- AI photo privacy ----
+reset()
+Object.assign(PROPS, { 'x_2334487_lost_and.ai.enabled': 'true', 'x_2334487_lost_and.ai.api_key': 'k', 'x_2334487_lost_and.ai.endpoint': 'https://e.test', 'x_2334487_lost_and.ai.model': 'm' })
+DB[L] = [{ sys_id: 'L1', state: 'open', category: 'bag', item_title: 'blue bag', colour: 'blue', last_seen_date: '2026-12-01 10:00:00' }]
+DB[F] = [{ sys_id: 'F1', state: 'stored', category: 'bag', item_title: 'blue bag', colour: 'blue', found_date: '2026-12-01 12:00:00' },
+  { sys_id: 'F2', state: 'stored', category: 'id_card', item_title: 'id card' }]
+DB['sys_attachment'] = [{ sys_id: 'A1', table_name: F, table_sys_id: 'F1', content_type: 'image/jpeg', size_bytes: '1000' }, { sys_id: 'A2', table_name: F, table_sys_id: 'F2', content_type: 'image/jpeg', size_bytes: '1000' }]
+ATT_B64['A1'] = 'AAAA'; ATT_B64['A2'] = 'BBBB'
+HTTP.reply = () => ({ status: 200, body: JSON.stringify({ choices: [{ message: { content: '{"results":[{"id":1,"score":80,"reason":"same"}]}' } }] }) })
+aiRerankFoundItem(GlideRecord.wrap(F, DB[F][0]), null)
+const body = JSON.parse(HTTP.calls[0].body); const parts = body.messages[1].content
+ok(Array.isArray(parts) && parts[1].image_url.url === 'data:image/jpeg;base64,AAAA', 'item photo sent as image part')
+HTTP.calls.length = 0; DB[L][0].category = 'id_card'; DB[L].push({ sys_id: 'L3', state: 'open', category: 'id_card', item_title: 'id card' })
+aiRerankFoundItem(GlideRecord.wrap(F, DB[F][1]), null)
+ok(HTTP.calls.length === 1 && typeof JSON.parse(HTTP.calls[0].body).messages[1].content === 'string', 'ID card photo never sent (text only)')
+PROPS['x_2334487_lost_and.ai.use_photos'] = 'false'; HTTP.calls.length = 0; DB[L][0].category = 'bag'
+aiRerankFoundItem(GlideRecord.wrap(F, DB[F][0]), null)
+ok(typeof JSON.parse(HTTP.calls[0].body).messages[1].content === 'string', 'photos off by property: text only')
+PROPS['x_2334487_lost_and.ai.use_photos'] = 'true'; HTTP.calls.length = 0
+let n = 0; HTTP.reply = () => (++n === 1 ? { status: 400, body: 'image not supported' } : { status: 200, body: JSON.stringify({ choices: [{ message: { content: '{"results":[]}' } }] }) })
+aiRerankFoundItem(GlideRecord.wrap(F, DB[F][0]), null)
+ok(HTTP.calls.length === 2 && typeof JSON.parse(HTTP.calls[1].body).messages[1].content === 'string', 'image refused: retried text-only')
+console.log(`\n${pass} passed, ${fail} failed`)
+if (fail) process.exitCode = 1

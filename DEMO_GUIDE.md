@@ -23,12 +23,16 @@ If the app has no address for someone, nothing is sent. Examples are a portal us
 2. **Desk group:** in **User Administration → Groups**, open *Lost & Found - Desk Staff* and add every desk staff member. The demo data already adds `admin`. Members:
    - receive disposal approvals
    - receive the new-registration, new-claim and high-match emails
-3. **Registration domains (optional):** set `x_2334487_lost_and.registration.allowed_domains` to the college email domain, for example `ramachandra.edu.in`.
+3. **Registration domains (optional):** set `x_2334487_lost_and.registration.allowed_domains` to the college email domain, for example `example.edu`.
 4. **AI matching (optional, free):**
    - Get a key at https://aistudio.google.com/apikey.
    - Set these properties: `x_2334487_lost_and.ai.api_key`, `x_2334487_lost_and.ai.enabled = true`, and `x_2334487_lost_and.ai.model` (a free model listed in AI Studio).
    - Free-tier data may be used by Google to improve its models, so use demo data only.
-5. **Email on a PDI:** go to **System Properties → Email Properties** and switch on sending. Without it, emails are created but not sent; you can see them under **System Mailboxes → Outbound**.
+5. **Email on a PDI:** two steps are needed.
+   - Go to **System Properties → Email Properties** and switch on sending.
+   - Go to **System Mailboxes → Administration → Email Accounts** and create an SMTP account (for Gmail: server `smtp.gmail.com`, port 587, TLS/STARTTLS, SMTP AUTH, user = the Gmail address, password = a Gmail *app password*). Use a dedicated project mailbox, not a personal one.
+   - Without both, emails are created but never sent; you can see them under **System Mailboxes → Outbound**. **System Diagnostics → Email Diagnostics** shows whether an SMTP account is active.
+   - The daily ageing alert in Flow Designer sends to `lostandfound-desk@example.edu`. Change it to the real desk address in the flow (*Daily Ageing Found Items Desk Alert*).
 6. **Bridge:** set `BRIDGE_API_KEY` to the same value as `x_2334487_lost_and.openwa.api_key`.
 7. **Legacy cleanup:** run `tools/fix-legacy-whatsapp-pii.bg.js` once, in dry-run mode first.
 

@@ -28,6 +28,16 @@
 Status per issue is in the register (§13). New features and the setup/demo/test checklist are in `DEMO_GUIDE.md`.
 Executed locally with mocked platform APIs: 10/10 scoring tests, 16/16 AI tests, 29/29 tests for superseded/restore, registration, retention lifecycle and photo privacy; Code 39 barcode patterns checked against the reference table; `now-sdk build` succeeds. **Nothing in this round has run on the instance yet.**
 
+## Third review (2026-12-07)
+
+| Item | Status |
+|---|---|
+| A10 hard-coded values | Fixed: the WhatsApp follow-up reply builds the portal link from `glide.servlet.uri`; the ageing alert recipient is now a placeholder (`lostandfound-desk@example.edu`) to change in Flow Designer |
+| Metric labels | The portal KPI is now "Report to accepted match"; the Desk console keeps "Report to first match" (first suggestion). They measure different things |
+| Tests in repo | `npm test` runs the real `src/server/business-rules` files against a Glide mock: 56 passed, 0 failed |
+| Workflow review | Claim, match, found-item lifecycle and retention rules re-read against the intended workflow; no logic defects found |
+| Still open | A6 (report channel inferred from text); email delivery needs an SMTP account on the instance |
+
 ## P1 LF-09 status: AI step implemented (option A, free tier)
 
 | Item | Detail |
