@@ -732,6 +732,22 @@ declare global {
                         table: 'x_2334487_lost_and_lost_item'
                         id: 'f3ac20d3e25041bbad26656a13e427ee'
                     }
+                    dp_claim_approver: {
+                        table: 'sys_data_policy2'
+                        id: '4af4b15a02304047b0349cc3d86c47f5'
+                    }
+                    dp_claim_approver_rule: {
+                        table: 'sys_data_policy_rule'
+                        id: '24982c9d9d20491e8af0f9a39e971115'
+                    }
+                    dp_found_returned_storage: {
+                        table: 'sys_data_policy2'
+                        id: '1e9cabba328f4c74a9425ccf195db6f7'
+                    }
+                    dp_found_returned_storage_rule: {
+                        table: 'sys_data_policy_rule'
+                        id: '2f1176eb4a3d4ebe9575a42ab45c49e5'
+                    }
                     elseif_disposal_rejected: {
                         table: 'sys_hub_flow_logic_instance_v2'
                         id: 'a610815b03804f4686220460a469b1b0'
