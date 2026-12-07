@@ -62,6 +62,10 @@ export const x_2334487_lost_and_claim = Table({
             label: 'Desk override note',
             maxLength: 500,
         }),
+        assignment_group: ReferenceColumn({
+            label: 'Assignment group',
+            referenceTable: 'sys_user_group',
+        }),
         reviewed_by: ReferenceColumn({
             label: 'Reviewed by',
             referenceTable: 'sys_user',

@@ -6,6 +6,7 @@ import { aiRerankFoundItem } from '../src/server/business-rules/ai-matcher.ts'
 import { onClaimStateChange } from '../src/server/business-rules/claim-state-change.ts'
 import { onMatchBecameHigh } from '../src/server/business-rules/async-whatsapp-notifications.ts'
 import { createLostReportFromEmail } from '../src/server/email/lost-report-email.ts'
+import { routeToDeskGroup } from '../src/server/business-rules/desk-routing.ts'
 let pass = 0, fail = 0
 const ok = (c: boolean, n: string) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n) }
 const L = 'x_2334487_lost_and_lost_item', F = 'x_2334487_lost_and_found_item', M = 'x_2334487_lost_and_match', C = 'x_2334487_lost_and_claim', R = 'x_2334487_lost_and_registration', CL = 'x_2334487_lost_and_custody_log'
@@ -91,6 +92,13 @@ ok(DB[L].length === 1 && DB[L][0].item_title === 'Black Samsung Galaxy S23' && D
 createLostReportFromEmail(newLost(), null, { subject: 'LOST:   ', body_text: 'x', from_sys_id: 'U7' }, logger, null)
 createLostReportFromEmail(newLost(), null, { subject: 'Lost: blue umbrella', body_text: '', from_sys_id: '' }, logger, null)
 ok(DB[L].length === 1, 'email: empty item name or unknown sender creates nothing')
+
+// ---- desk routing ----
+reset(); DB['sys_user_group'] = [{ sys_id: 'G2', name: 'Lost & Found - Desk Staff' }]
+let routed = GlideRecord.wrap(F, { sys_id: 'F20' }); routeToDeskGroup(routed, null)
+ok(routed.cur.assignment_group === 'G2', 'new found item routed to Desk Staff')
+routed = GlideRecord.wrap(C, { sys_id: 'c20', assignment_group: 'G9' }); routeToDeskGroup(routed, null)
+ok(routed.cur.assignment_group === 'G9', 'a group chosen on the form is kept')
 
 // ---- AI photo privacy ----
 reset()

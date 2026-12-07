@@ -44,7 +44,9 @@ export function guardRegistrationDecision(current: GlideRecord, previous: GlideR
     current.setValue('reviewed_on', new GlideDateTime())
 }
 
-function groupId(name: string): string {
+export var DESK_GROUP = 'Lost & Found - Desk Staff'
+
+export function groupId(name: string): string {
     var g = new GlideRecord('sys_user_group')
     return g.get('name', name) ? g.getUniqueValue() : ''
 }
@@ -111,7 +113,7 @@ export function onRegistrationDecision(current: GlideRecord, previous: GlideReco
         user.setValue('active', true)
         user.setValue('locked_out', false)
         user.update()
-        addToGroup(userId, String(current.getValue('user_type')) === 'staff' ? 'Lost & Found - Desk Staff' : 'Lost & Found - Students')
+        addToGroup(userId, String(current.getValue('user_type')) === 'staff' ? DESK_GROUP : 'Lost & Found - Students')
         var linked = linkWhatsAppReports(userId, String(current.getValue('phone') || ''))
         if (linked > 0) {
             current.setValue('linked_reports', String(linked))

@@ -112,6 +112,10 @@ export const x_2334487_lost_and_found_item = Table({
             },
             dropdown: 'dropdown_with_none',
         }),
+        assignment_group: ReferenceColumn({
+            label: 'Assignment group',
+            referenceTable: 'sys_user_group',
+        }),
         disposal_flagged_on: DateTimeColumn({ label: 'Flagged for disposal on' }),
         disposed_on: DateTimeColumn({ label: 'Disposed on' }),
         retention_extended_until: DateTimeColumn({ label: 'Retention extended until' }),

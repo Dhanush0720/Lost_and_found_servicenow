@@ -204,3 +204,39 @@ Record({
         order: 710,
     },
 })
+
+// Both queues use the out-of-box "One of My Groups" dynamic filter (sys_filter_option_dynamic d6435e96...), so each desk sees its own group's work
+
+// Module: Found items in my group's custody
+Record({
+    $id: Now.ID['module_queue_found_items'],
+    table: 'sys_app_module',
+    data: {
+        title: 'Found Items for My Group',
+        application: lostAndFoundMenu,
+        link_type: 'LIST',
+        name: 'x_2334487_lost_and_found_item',
+        filter: 'assignment_groupDYNAMICd6435e965f510100a9ad2572f2b47744^stateINpending_dropoff,stored,matched,handover_pending,disposal_review',
+        hint: 'Items waiting for drop-off, in storage or waiting for handover, routed to your group',
+        roles: OPS_ROLES,
+        active: true,
+        order: 210,
+    },
+})
+
+// Module: Claims my group has to verify
+Record({
+    $id: Now.ID['module_queue_claims'],
+    table: 'sys_app_module',
+    data: {
+        title: 'Claims to Verify',
+        application: lostAndFoundMenu,
+        link_type: 'LIST',
+        name: 'x_2334487_lost_and_claim',
+        filter: 'assignment_groupDYNAMICd6435e965f510100a9ad2572f2b47744^verification_stateINsubmitted,approved',
+        hint: 'Submitted claims to check and approved claims waiting for handover, routed to your group',
+        roles: OPS_ROLES,
+        active: true,
+        order: 410,
+    },
+})

@@ -440,6 +440,14 @@ declare global {
                         table: 'sys_script'
                         id: '4e439f9c73304cfe990584891283480b'
                     }
+                    br_route_claim_desk: {
+                        table: 'sys_script'
+                        id: '545aa4e4dfb14f37ac2c7ba6c94d72e1'
+                    }
+                    br_route_found_item_desk: {
+                        table: 'sys_script'
+                        id: 'bab9fb5c21d74671bc5c1e7e46f7862c'
+                    }
                     br_score_lost_item: {
                         table: 'sys_script'
                         id: '09134f3eb48840eb9c247fd272c4ccec'
@@ -892,6 +900,14 @@ declare global {
                         table: 'sys_app_module'
                         id: '2a0054483db1409e841b85c7a449ce08'
                     }
+                    module_queue_claims: {
+                        table: 'sys_app_module'
+                        id: '55d4258baefd40b4819252d04fe153af'
+                    }
+                    module_queue_found_items: {
+                        table: 'sys_app_module'
+                        id: '6d98170c8a8c4f468b26bbb594c18057'
+                    }
                     module_registrations: {
                         table: 'sys_app_module'
                         id: 'ce8c1ce9f4c246fdb094f6405eadefd6'
@@ -1127,6 +1143,10 @@ declare global {
                     'src_server_business-rules_custody-log-immutable_ts': {
                         table: 'sys_module'
                         id: '237b97b75c384623b14f25ab3ebc8119'
+                    }
+                    'src_server_business-rules_desk-routing_ts': {
+                        table: 'sys_module'
+                        id: 'e99943d946d343aa84f1be8b2f264681'
                     }
                     'src_server_business-rules_events_ts': {
                         table: 'sys_module'
@@ -1693,6 +1713,28 @@ declare global {
                         id: '109ef7ce31bb4a3d868f9f6b237f9f8b'
                         key: {
                             name: 'x_2334487_lost_and_lost_item'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '10bdce19bd434a36b45fed3e06d16c6a'
+                        key: {
+                            sys_ui_section: {
+                                id: '39545d0b34874d88a401324823f7dc21'
+                                key: {
+                                    name: 'x_2334487_lost_and_found_item'
+                                    caption: 'Status'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'assignment_group'
+                            position: '1'
                         }
                     },
                     {
@@ -4008,6 +4050,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '5468b8d0825d4c46b59a76a50b58eee6'
+                        key: {
+                            name: 'x_2334487_lost_and_claim'
+                            element: 'assignment_group'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'item_option_new'
                         id: '54a5edc6c6924e47912bb7b9609b2702'
                         key: {
@@ -4389,6 +4440,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: '5f83d4ef369649ffb3291b3553a36a95'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '58e456e40e3d4b80bfae83a2bce1fc8e'
@@ -5479,6 +5531,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '7d83b44abd2348719c7e08ad1657f74f'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'assignment_group'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '7de91e0b2fea4cf7870cb78897c364ea'
                         key: {
@@ -6432,6 +6493,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '9c2ecd1fd9d34035b8ffbced7ae28304'
+                        key: {
+                            name: 'x_2334487_lost_and_claim'
+                            element: 'assignment_group'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '9cc3ec71aa714f64b42211c040500d67'
                         key: {
@@ -6697,6 +6766,14 @@ declare global {
                             value: 'keys'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'aa315dcbf7394bb3a7670d3dbdd2c14a'
+                        key: {
+                            name: 'x_2334487_lost_and_found_item'
+                            element: 'assignment_group'
                         }
                     },
                     {
@@ -7668,6 +7745,28 @@ declare global {
                     },
                     {
                         table: 'sys_ui_element'
+                        id: 'c7e646ecef31462f9c1d23fd391c656f'
+                        key: {
+                            sys_ui_section: {
+                                id: '58e456e40e3d4b80bfae83a2bce1fc8e'
+                                key: {
+                                    name: 'x_2334487_lost_and_claim'
+                                    caption: 'Claim Details'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.end_split'
+                            position: '9'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
                         id: 'c8180670662045578f658a06f0c5f006'
                         key: {
                             sys_ui_section: {
@@ -7735,6 +7834,28 @@ declare global {
                             value: 'book'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'cb5e352ad72946d6b8bd00c9b8f0ad18'
+                        key: {
+                            sys_ui_section: {
+                                id: '58e456e40e3d4b80bfae83a2bce1fc8e'
+                                key: {
+                                    name: 'x_2334487_lost_and_claim'
+                                    caption: 'Claim Details'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'proof_of_ownership'
+                            position: '10'
                         }
                     },
                     {
@@ -7871,6 +7992,7 @@ declare global {
                     {
                         table: 'sys_ui_element'
                         id: 'cf8953123df34fcea04651f1f748ff39'
+                        deleted: true
                         key: {
                             sys_ui_section: {
                                 id: '58e456e40e3d4b80bfae83a2bce1fc8e'
@@ -9134,6 +9256,28 @@ declare global {
                             name: 'x_2334487_lost_and_registration'
                             element: 'first_name'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'fb701ea88edd44b7bf73e21f319f0ca7'
+                        key: {
+                            sys_ui_section: {
+                                id: '58e456e40e3d4b80bfae83a2bce1fc8e'
+                                key: {
+                                    name: 'x_2334487_lost_and_claim'
+                                    caption: 'Claim Details'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'assignment_group'
+                            position: '8'
                         }
                     },
                     {

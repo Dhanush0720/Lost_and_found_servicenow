@@ -23,6 +23,7 @@ Form({
                     rightElements: [
                         { field: 'found_item', type: 'table_field' },
                         { field: 'approver', type: 'table_field' },
+                        { field: 'assignment_group', type: 'table_field' },
                     ],
                 },
                 {
