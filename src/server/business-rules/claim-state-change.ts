@@ -1,5 +1,6 @@
 import { GlideRecord, GlideDateTime, gs } from '@servicenow/glide'
 import { restoreSupersededForItems } from './scoring-engine.ts'
+import { CLAIM_APPROVED_EVENT } from './events.ts'
 
 /**
  * Handle Claim state transitions:
@@ -53,7 +54,8 @@ export function onClaimStateChange(current: any, previous: any): void {
             logReleased.setValue('notes', 'Released for handover - Claim ' + current.getValue('number'))
             logReleased.insert()
         }
-        // Note: handover task creation and owner email notification are handled by Flow Designer (ClaimApprovedFlow)
+        // The owner email listens for this event; the handover task is created by the Claim Approved flow
+        gs.eventQueue(CLAIM_APPROVED_EVENT, current, String(current.getValue('claimant') || ''), String(current.getValue('approver') || ''))
     }
 
     if (newState === 'completed') {

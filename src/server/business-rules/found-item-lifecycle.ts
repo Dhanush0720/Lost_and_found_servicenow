@@ -1,5 +1,6 @@
 import { GlideRecord, GlideDateTime, gs } from '@servicenow/glide'
 import { retractSuggestionsForItem } from './scoring-engine.ts'
+import { DISPOSAL_REVIEW_EVENT } from './events.ts'
 
 var P = 'x_2334487_lost_and.retention.'
 
@@ -88,6 +89,7 @@ export function onFoundLifecycleChange(current: GlideRecord, previous: GlideReco
     var id = current.getUniqueValue()
     if (newState === 'disposal_review') {
         custody(id, 'disposal_review', 'Unclaimed past retention period; awaiting desk approval. Suggested method: ' + current.getDisplayValue('disposal_method'))
+        gs.eventQueue(DISPOSAL_REVIEW_EVENT, current, String(current.getValue('disposal_method') || ''), '')
     } else if (newState === 'disposed') {
         custody(id, 'disposed', 'Disposed after approval. Method: ' + current.getDisplayValue('disposal_method'))
         retractSuggestionsForItem('found_item', id)

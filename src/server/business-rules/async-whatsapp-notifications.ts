@@ -1,5 +1,15 @@
 import { GlideRecord, gs } from '@servicenow/glide'
 import { sendWhatsAppMessage, resolveContactPhone } from '../integrations/twilio-service.ts'
+import { MATCH_HIGH_EVENT } from './events.ts'
+
+/**
+ * Async, once per suggestion reaching High (by rule score or AI re-rank). The event drives the
+ * reporter and desk emails (parm1 = confidence score); WhatsApp has no notification engine, so it is sent here.
+ */
+export function onMatchBecameHigh(current: GlideRecord, previous: GlideRecord): void {
+    gs.eventQueue(MATCH_HIGH_EVENT, current, String(current.getValue('confidence_score') || ''), '')
+    sendAsyncMatchWhatsAppAlert(current, previous)
+}
 
 /**
  * Asynchronously send WhatsApp alerts when a High-confidence Match Suggestion is created or promoted to high.

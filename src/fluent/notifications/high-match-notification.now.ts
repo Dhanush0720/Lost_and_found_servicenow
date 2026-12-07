@@ -8,8 +8,9 @@ EmailNotification({
     description: 'Notify the lost item reporter when a potential high-confidence match is under desk review',
     active: true,
     triggerConditions: {
-        onRecordInsert: true,
-        condition: 'band=high^status=suggested',
+        generationType: 'event',
+        eventName: 'x_2334487_lost_and.match.high',
+        condition: 'status=suggested',
     },
     recipientDetails: {
         recipientFields: ['lost_item.reporter'],
@@ -39,14 +40,15 @@ EmailNotification({
     },
 })
 
-export const notifClaimApproved = EmailNotification({
+EmailNotification({
     $id: Now.ID['notif_claim_approved'],
     table: 'x_2334487_lost_and_claim',
     name: 'Claim Approved — Ready for Pickup',
-    description: 'Notify the claimant when a claim is approved via Flow Designer',
+    description: 'Notify the claimant and the lost item reporter when the desk approves a claim',
     active: true,
     triggerConditions: {
-        generationType: 'triggered',
+        generationType: 'event',
+        eventName: 'x_2334487_lost_and.claim.approved',
     },
     recipientDetails: {
         recipientFields: ['claimant', 'lost_item.reporter'],

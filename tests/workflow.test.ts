@@ -3,6 +3,8 @@ import { guardMatchTransition, onMatchUnaccepted } from '../src/server/business-
 import { guardRegistrationDecision, onRegistrationDecision, linkWhatsAppReports } from '../src/server/business-rules/registration.ts'
 import { guardFoundLifecycle, onFoundLifecycleChange, suggestDisposalMethod } from '../src/server/business-rules/found-item-lifecycle.ts'
 import { aiRerankFoundItem } from '../src/server/business-rules/ai-matcher.ts'
+import { onClaimStateChange } from '../src/server/business-rules/claim-state-change.ts'
+import { onMatchBecameHigh } from '../src/server/business-rules/async-whatsapp-notifications.ts'
 let pass = 0, fail = 0
 const ok = (c: boolean, n: string) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n) }
 const L = 'x_2334487_lost_and_lost_item', F = 'x_2334487_lost_and_found_item', M = 'x_2334487_lost_and_match', C = 'x_2334487_lost_and_claim', R = 'x_2334487_lost_and_registration', CL = 'x_2334487_lost_and_custody_log'
@@ -63,6 +65,21 @@ DB[M] = [{ sys_id: 'x', found_item: 'F7', status: 'suggested' }]
 onFoundLifecycleChange(GlideRecord.wrap(F, { sys_id: 'F7', state: 'disposed' }), GlideRecord.wrap(F, { state: 'disposal_review' }))
 ok(DB[CL].length === 1 && DB[CL][0].event === 'disposed' && DB[M][0].status === 'superseded', 'disposal logged in custody; suggestions closed')
 ok(suggestDisposalMethod('phone') === 'police' && suggestDisposalMethod('book') === 'donate', 'valuables to police, books donated')
+EVENTS.length = 0
+onFoundLifecycleChange(GlideRecord.wrap(F, { sys_id: 'F9', state: 'disposal_review', disposal_method: 'institution' }), GlideRecord.wrap(F, { state: 'stored' }))
+ok(EVENTS.length === 1 && EVENTS[0].n === 'x_2334487_lost_and.item.disposal_review' && EVENTS[0].p1 === 'institution', 'disposal review fires its event with the suggested method')
+
+// ---- events behind the emails ----
+reset(); DB[F] = [{ sys_id: 'F1', state: 'matched' }]; DB[CL] = []
+onClaimStateChange(GlideRecord.wrap(C, { sys_id: 'c1', number: 'CLM1', verification_state: 'approved', found_item: 'F1', lost_item: 'L1', claimant: 'U1', approver: 'U2' }), GlideRecord.wrap(C, { verification_state: 'submitted' }))
+ok(DB[F][0].state === 'handover_pending' && DB[CL][0].event === 'released', 'approval: item to handover pending, custody released')
+ok(EVENTS.length === 1 && EVENTS[0].n === 'x_2334487_lost_and.claim.approved' && EVENTS[0].p1 === 'U1', 'approval fires claim.approved with the claimant')
+EVENTS.length = 0
+onClaimStateChange(GlideRecord.wrap(C, { sys_id: 'c1', number: 'CLM1', verification_state: 'rejected', found_item: 'F1' }), GlideRecord.wrap(C, { verification_state: 'submitted' }))
+ok(EVENTS.length === 0, 'rejection fires no approval event')
+reset(); DB[L] = []
+onMatchBecameHigh(GlideRecord.wrap(M, { sys_id: 'm9', lost_item: 'L404', band: 'high', status: 'suggested', confidence_score: 82 }), null as any)
+ok(EVENTS.length === 1 && EVENTS[0].n === 'x_2334487_lost_and.match.high' && EVENTS[0].p1 === '82', 'high match fires match.high with the score')
 
 // ---- AI photo privacy ----
 reset()

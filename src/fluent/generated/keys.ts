@@ -246,6 +246,7 @@ declare global {
                     act_claim_notify_owner: {
                         table: 'sys_hub_action_instance_v2'
                         id: '008b0cc1919b45babd43c38da76aa541'
+                        deleted: true
                     }
                     act_disposal_ask_approval: {
                         table: 'sys_hub_action_instance_v2'
@@ -727,6 +728,18 @@ declare global {
                         table: 'sys_hub_flow_logic_instance_v2'
                         id: 'a610815b03804f4686220460a469b1b0'
                     }
+                    event_claim_approved: {
+                        table: 'sysevent_register'
+                        id: '883f50b5af474559bb9b766ffc7f3b96'
+                    }
+                    event_item_disposal_review: {
+                        table: 'sysevent_register'
+                        id: '6caec3306cbd42fa864d4c9792c2f96e'
+                    }
+                    event_match_high: {
+                        table: 'sysevent_register'
+                        id: 'b91afe75e49e4fd98e79b8c257f7bfb9'
+                    }
                     event_registration_decided: {
                         table: 'sysevent_register'
                         id: '16f712accdbc46e69ebb7dd995623133'
@@ -894,6 +907,10 @@ declare global {
                     notif_claim_submitted_desk: {
                         table: 'sysevent_email_action'
                         id: '85c30c8a44f84405be5c7de96b845525'
+                    }
+                    notif_disposal_review_desk: {
+                        table: 'sysevent_email_action'
+                        id: 'b13544c09b174c76a93e6b8bf5b14a85'
                     }
                     notif_high_match: {
                         table: 'sysevent_email_action'
@@ -1106,6 +1123,10 @@ declare global {
                     'src_server_business-rules_custody-log-immutable_ts': {
                         table: 'sys_module'
                         id: '237b97b75c384623b14f25ab3ebc8119'
+                    }
+                    'src_server_business-rules_events_ts': {
+                        table: 'sys_module'
+                        id: '6163efa97633488381cd2d0f95320115'
                     }
                     'src_server_business-rules_found-item-lifecycle_ts': {
                         table: 'sys_module'

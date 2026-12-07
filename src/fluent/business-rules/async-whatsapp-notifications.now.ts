@@ -1,20 +1,17 @@
 import '@servicenow/sdk/global'
 import { BusinessRule } from '@servicenow/sdk/core'
-import {
-    sendAsyncMatchWhatsAppAlert,
-    sendAsyncClaimWhatsAppNotification,
-} from '../../server/business-rules/async-whatsapp-notifications'
+import { onMatchBecameHigh, sendAsyncClaimWhatsAppNotification } from '../../server/business-rules/async-whatsapp-notifications'
 
 export const AsyncWhatsAppMatchAlert = BusinessRule({
     $id: Now.ID['br_async_wa_match_alert'],
-    name: 'Async WhatsApp High Match Alert',
+    name: 'High Match Alert (event and WhatsApp)',
     table: 'x_2334487_lost_and_match',
     when: 'async',
     action: ['insert', 'update'],
     order: 300,
     filterCondition: 'bandCHANGESTOhigh^status=suggested',
-    description: 'Send WhatsApp notification asynchronously after commit when a match becomes high-confidence (once, not on every rescore)',
-    script: sendAsyncMatchWhatsAppAlert,
+    description: 'Once a suggestion becomes high confidence: fire x_2334487_lost_and.match.high (drives the emails) and send the WhatsApp alert',
+    script: onMatchBecameHigh,
 })
 
 export const AsyncWhatsAppClaimNotification = BusinessRule({

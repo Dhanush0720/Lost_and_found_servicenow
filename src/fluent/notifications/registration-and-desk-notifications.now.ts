@@ -76,7 +76,7 @@ EmailNotification({
     name: 'High-Confidence Match — Desk Review',
     description: 'Tell the desk group when a suggestion first becomes high confidence',
     active: true,
-    triggerConditions: { onRecordInsert: true, onRecordUpdate: true, condition: 'bandCHANGESTOhigh^status=suggested' },
+    triggerConditions: { generationType: 'event', eventName: 'x_2334487_lost_and.match.high', condition: 'status=suggested' },
     recipientDetails: { recipientGroups: [groupDesk] },
     emailContent: {
         subject: 'Lost & Found: high-confidence match ${lost_item.number} ↔ ${found_item.number} (${confidence_score})',
@@ -109,5 +109,19 @@ EmailNotification({
     emailContent: {
         subject: 'Lost & Found: ${found_item.number} returned to you',
         messageHtml: '<p>The desk recorded that item ${found_item.number} was handed over to you under claim <b>${number}</b>. If you did not receive it, contact the Lost &amp; Found desk immediately.</p>',
+    },
+})
+
+EmailNotification({
+    $id: Now.ID['notif_disposal_review_desk'],
+    table: 'x_2334487_lost_and_found_item',
+    name: 'Found Item in Disposal Review',
+    description: 'Tell the desk group an unclaimed item passed the retention period and needs a disposal decision',
+    active: true,
+    triggerConditions: { generationType: 'event', eventName: 'x_2334487_lost_and.item.disposal_review' },
+    recipientDetails: { recipientGroups: [groupDesk] },
+    emailContent: {
+        subject: 'Lost & Found: ${number} is waiting for a disposal decision',
+        messageHtml: '<p>${item_title} (${number}) was found on ${found_date} and nobody has claimed it.</p><p>Suggested method: <b>${disposal_method}</b>. Approve or keep the item in the Lost &amp; Found <b>Desk console</b> under <i>Disposal approvals waiting for you</i>.</p>',
     },
 })
