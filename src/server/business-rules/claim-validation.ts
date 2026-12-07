@@ -10,6 +10,17 @@ function isTruthyFlag(val: string | null | undefined): boolean {
     return val === '1' || val === 'true'
 }
 
+/** Desk roles take items straight into custody and may act on someone else's behalf. */
+export function isDeskUser(): boolean {
+    return (
+        gs.hasRole('admin') ||
+        gs.hasRole('x_2334487_lost_and.admin') ||
+        gs.hasRole('x_2334487_lost_and.lost_found_admin') ||
+        gs.hasRole('x_2334487_lost_and.staff') ||
+        gs.hasRole('x_2334487_lost_and.security')
+    )
+}
+
 /**
  * Enforce claim integrity before insert and update:
  * - New claims default claimant to current user (unless desk walk-in override specifies another claimant) and must start in submitted.
@@ -21,12 +32,7 @@ function isTruthyFlag(val: string | null | undefined): boolean {
  */
 export function validateClaimBeforeSave(current: GlideRecord, previous: GlideRecord): void {
     var userId = gs.getUserID()
-    var isDesk =
-        gs.hasRole('admin') ||
-        gs.hasRole('x_2334487_lost_and.admin') ||
-        gs.hasRole('x_2334487_lost_and.lost_found_admin') ||
-        gs.hasRole('x_2334487_lost_and.staff') ||
-        gs.hasRole('x_2334487_lost_and.security')
+    var isDesk = isDeskUser()
 
     var foundId = String(current.getValue('found_item') || '')
     var lostId = String(current.getValue('lost_item') || '')

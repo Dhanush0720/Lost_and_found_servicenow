@@ -1,0 +1,238 @@
+import '@servicenow/sdk/global'
+import {
+    Record,
+    CatalogItemRecordProducer,
+    CatalogClientScript,
+    SingleLineTextVariable,
+    MultiLineTextVariable,
+    SelectBoxVariable,
+    ReferenceVariable,
+    DateTimeVariable,
+} from '@servicenow/sdk/core'
+import { prepareLostReport, prepareFoundHandIn } from '../../server/catalog/record-producers'
+
+// Out-of-box "Service Catalog" (sc_catalog), queried on the development instance
+const SERVICE_CATALOG = 'e0d08b13c3330100c8b837659bba8fb4'
+
+const CATEGORY_CHOICES = {
+    id_card: { label: 'ID Card', sequence: 1 },
+    laptop: { label: 'Laptop', sequence: 2 },
+    wallet: { label: 'Wallet', sequence: 3 },
+    book: { label: 'Book', sequence: 4 },
+    accessory: { label: 'Accessory', sequence: 5 },
+    phone: { label: 'Phone', sequence: 6 },
+    keys: { label: 'Keys', sequence: 7 },
+    bag: { label: 'Bag', sequence: 8 },
+    other: { label: 'Other', sequence: 9 },
+}
+
+// Everyone with an app role except auditors: staff, security and admins all contain the student role
+export const criteriaLostFoundUsers = Record({
+    $id: Now.ID['uc_lost_found_users'],
+    table: 'user_criteria',
+    data: {
+        name: 'Lost & Found users',
+        active: true,
+        role: Now.ref('sys_user_role', { name: 'x_2334487_lost_and.student' }),
+    },
+})
+
+export const categoryLostFound = Record({
+    $id: Now.ID['sc_category_lost_found'],
+    table: 'sc_category',
+    data: {
+        title: 'Lost & Found',
+        description: 'Report something you lost on campus, or hand in something you found.',
+        sc_catalog: SERVICE_CATALOG,
+        active: true,
+    },
+})
+
+export const producerReportLost = CatalogItemRecordProducer({
+    $id: Now.ID['rp_report_lost_item'],
+    name: 'Report a lost item',
+    shortDescription: 'Tell the Lost & Found desk what you lost and where you last saw it.',
+    description:
+        '<p>We compare your report with every item handed in at the desk and email you when a likely match turns up. Add the brand, colour and anything distinctive: those details decide the match.</p>',
+    table: 'x_2334487_lost_and_lost_item',
+    catalogs: [SERVICE_CATALOG],
+    categories: [categoryLostFound],
+    availableFor: [criteriaLostFoundUsers],
+    meta: ['lost', 'missing', 'lost property'],
+    order: 100,
+    availability: 'both',
+    hideAddToCart: true,
+    hideQuantitySelector: true,
+    hideDeliveryTime: true,
+    hideSaveAsDraft: true,
+    hideAddToWishList: true,
+    redirectUrl: 'generatedRecord',
+    script: prepareLostReport,
+    variables: {
+        lost_title: SingleLineTextVariable({
+            question: 'What did you lose?',
+            exampleText: 'Black Samsung Galaxy S23, cracked corner',
+            mandatory: true,
+            mapToField: true,
+            field: 'item_title',
+            order: 100,
+        }),
+        lost_category: SelectBoxVariable({
+            question: 'Category',
+            choices: CATEGORY_CHOICES,
+            includeNone: true,
+            mandatory: true,
+            mapToField: true,
+            field: 'category',
+            order: 200,
+        }),
+        lost_brand: SingleLineTextVariable({
+            question: 'Brand',
+            exampleText: 'Samsung',
+            mapToField: true,
+            field: 'brand',
+            order: 300,
+        }),
+        lost_colour: SingleLineTextVariable({
+            question: 'Colour',
+            exampleText: 'Black',
+            mapToField: true,
+            field: 'colour',
+            order: 400,
+        }),
+        lost_where: ReferenceVariable({
+            question: 'Where did you last see it?',
+            referenceTable: 'x_2334487_lost_and_location',
+            mandatory: true,
+            mapToField: true,
+            field: 'last_seen_location',
+            order: 500,
+        }),
+        lost_when: DateTimeVariable({
+            question: 'When did you last see it?',
+            mandatory: true,
+            mapToField: true,
+            field: 'last_seen_date',
+            order: 600,
+        }),
+        lost_details: MultiLineTextVariable({
+            question: 'Anything that would help us recognise it',
+            exampleText: 'Stickers, scratches, what was inside, the case it was in',
+            mapToField: true,
+            field: 'description',
+            order: 700,
+        }),
+    },
+})
+
+export const producerHandInFound = CatalogItemRecordProducer({
+    $id: Now.ID['rp_hand_in_found_item'],
+    name: 'Hand in a found item',
+    shortDescription: 'Record something you found so its owner can get it back.',
+    description:
+        '<p>Bring the item to the Lost &amp; Found desk after you submit this. The desk confirms it has the item before anyone can claim it.</p>',
+    table: 'x_2334487_lost_and_found_item',
+    catalogs: [SERVICE_CATALOG],
+    categories: [categoryLostFound],
+    availableFor: [criteriaLostFoundUsers],
+    meta: ['found', 'hand in', 'lost property'],
+    order: 200,
+    availability: 'both',
+    hideAddToCart: true,
+    hideQuantitySelector: true,
+    hideDeliveryTime: true,
+    hideSaveAsDraft: true,
+    hideAddToWishList: true,
+    redirectUrl: 'generatedRecord',
+    script: prepareFoundHandIn,
+    variables: {
+        found_title: SingleLineTextVariable({
+            question: 'What did you find?',
+            exampleText: 'Blue Wildcraft backpack with a steel bottle',
+            mandatory: true,
+            mapToField: true,
+            field: 'item_title',
+            order: 100,
+        }),
+        found_category: SelectBoxVariable({
+            question: 'Category',
+            choices: CATEGORY_CHOICES,
+            includeNone: true,
+            mandatory: true,
+            mapToField: true,
+            field: 'category',
+            order: 200,
+        }),
+        found_brand: SingleLineTextVariable({
+            question: 'Brand',
+            mapToField: true,
+            field: 'brand',
+            order: 300,
+        }),
+        found_colour: SingleLineTextVariable({
+            question: 'Colour',
+            mapToField: true,
+            field: 'colour',
+            order: 400,
+        }),
+        found_where: ReferenceVariable({
+            question: 'Where did you find it?',
+            referenceTable: 'x_2334487_lost_and_location',
+            mandatory: true,
+            mapToField: true,
+            field: 'found_location',
+            order: 500,
+        }),
+        found_when: DateTimeVariable({
+            question: 'When did you find it?',
+            mandatory: true,
+            mapToField: true,
+            field: 'found_date',
+            order: 600,
+        }),
+        found_details: MultiLineTextVariable({
+            question: 'Description',
+            exampleText: 'Visible marks, contents. Leave out anything only the owner should know.',
+            mapToField: true,
+            field: 'description',
+            order: 700,
+        }),
+    },
+})
+
+// Same rule as the portal: a report cannot be dated in the future (10 minutes of clock drift allowed)
+CatalogClientScript({
+    $id: Now.ID['ccs_lost_when_not_future'],
+    name: 'Last seen date is not in the future',
+    type: 'onChange',
+    catalogItem: producerReportLost,
+    variableName: producerReportLost.variables.lost_when,
+    global: false,
+    uiType: 'all',
+    script: `function onChange(control, oldValue, newValue, isLoading) {
+    if (isLoading || !newValue) return;
+    var picked = getDateFromFormat(newValue, g_user_date_time_format);
+    if (picked && picked > new Date().getTime() + 600000) {
+        g_form.clearValue('lost_when');
+        g_form.showFieldMsg('lost_when', 'This date is in the future. Pick when you last saw the item.', 'error');
+    }
+}`,
+})
+
+CatalogClientScript({
+    $id: Now.ID['ccs_found_when_not_future'],
+    name: 'Found date is not in the future',
+    type: 'onChange',
+    catalogItem: producerHandInFound,
+    variableName: producerHandInFound.variables.found_when,
+    global: false,
+    uiType: 'all',
+    script: `function onChange(control, oldValue, newValue, isLoading) {
+    if (isLoading || !newValue) return;
+    var picked = getDateFromFormat(newValue, g_user_date_time_format);
+    if (picked && picked > new Date().getTime() + 600000) {
+        g_form.clearValue('found_when');
+        g_form.showFieldMsg('found_when', 'This date is in the future. Pick when you found the item.', 'error');
+    }
+}`,
+})
