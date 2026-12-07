@@ -5,6 +5,7 @@ import { guardFoundLifecycle, onFoundLifecycleChange, suggestDisposalMethod } fr
 import { aiRerankFoundItem } from '../src/server/business-rules/ai-matcher.ts'
 import { onClaimStateChange } from '../src/server/business-rules/claim-state-change.ts'
 import { onMatchBecameHigh } from '../src/server/business-rules/async-whatsapp-notifications.ts'
+import { createLostReportFromEmail } from '../src/server/email/lost-report-email.ts'
 let pass = 0, fail = 0
 const ok = (c: boolean, n: string) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n) }
 const L = 'x_2334487_lost_and_lost_item', F = 'x_2334487_lost_and_found_item', M = 'x_2334487_lost_and_match', C = 'x_2334487_lost_and_claim', R = 'x_2334487_lost_and_registration', CL = 'x_2334487_lost_and_custody_log'
@@ -80,6 +81,16 @@ ok(EVENTS.length === 0, 'rejection fires no approval event')
 reset(); DB[L] = []
 onMatchBecameHigh(GlideRecord.wrap(M, { sys_id: 'm9', lost_item: 'L404', band: 'high', status: 'suggested', confidence_score: 82 }), null as any)
 ok(EVENTS.length === 1 && EVENTS[0].n === 'x_2334487_lost_and.match.high' && EVENTS[0].p1 === '82', 'high match fires match.high with the score')
+
+// ---- lost report by email ----
+reset(); DB[L] = []
+const mailLog: string[] = []; const logger = { log: (m: string) => mailLog.push(m) }
+const newLost = () => { const g = new GlideRecord(L); g.initialize(); return g }
+createLostReportFromEmail(newLost(), null, { subject: 'Lost: Black Samsung Galaxy S23', body_text: 'Cracked corner, my college ID card was in the back cover.', from_sys_id: 'U7' }, logger, null)
+ok(DB[L].length === 1 && DB[L][0].item_title === 'Black Samsung Galaxy S23' && DB[L][0].category === 'phone' && DB[L][0].reporter === 'U7' && DB[L][0].state === 'open', 'email: title from subject, category from subject first, sender is reporter')
+createLostReportFromEmail(newLost(), null, { subject: 'LOST:   ', body_text: 'x', from_sys_id: 'U7' }, logger, null)
+createLostReportFromEmail(newLost(), null, { subject: 'Lost: blue umbrella', body_text: '', from_sys_id: '' }, logger, null)
+ok(DB[L].length === 1, 'email: empty item name or unknown sender creates nothing')
 
 // ---- AI photo privacy ----
 reset()

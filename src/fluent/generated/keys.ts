@@ -776,6 +776,10 @@ declare global {
                         table: 'sys_group_has_role'
                         id: '3a38bbfdb13345f4be71aeb3d8da87be'
                     }
+                    iea_lost_report: {
+                        table: 'sysevent_in_email_action'
+                        id: 'fb7e7cd93e2d4c5e93a068e149f79ef9'
+                    }
                     if_disposal_approved: {
                         table: 'sys_hub_flow_logic_instance_v2'
                         id: '661ff3048c95421e88a2d45c76691a78'
@@ -1163,6 +1167,10 @@ declare global {
                     'src_server_catalog_record-producers_ts': {
                         table: 'sys_module'
                         id: '5bdd4741539f4c378b4fa316392fb901'
+                    }
+                    'src_server_email_lost-report-email_ts': {
+                        table: 'sys_module'
+                        id: 'b4dfe8932b5a48a899552155d474e63d'
                     }
                     'src_server_integrations_twilio-service_ts': {
                         table: 'sys_module'

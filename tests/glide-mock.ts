@@ -44,6 +44,8 @@ export class GlideRecord {
   setWorkflow() {}
 }
 export class GlideSysAttachment { getContentBase64(att: any) { return ATT_B64[att.getUniqueValue()] || '' } }
+// Imported by the WhatsApp handler; only its pure text helpers run under test
+export class GlideAggregate {}
 export class RESTMessageV2 {
   r: any = { headers: {} }
   setEndpoint(u: string) { this.r.url = u } setHttpMethod(m: string) { this.r.method = m } setHttpTimeout(t: number) { this.r.timeout = t }
