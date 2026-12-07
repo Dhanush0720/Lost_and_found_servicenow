@@ -828,6 +828,26 @@ declare global {
                         table: 'sp_instance'
                         id: '49ceb520bcb04df78a66e0c0116d39b5'
                     }
+                    kb_article_claim_item: {
+                        table: 'kb_knowledge'
+                        id: '40c4b7437c8f48db9f7d7f6643c97fde'
+                    }
+                    kb_article_hand_in_found: {
+                        table: 'kb_knowledge'
+                        id: '7dc77d2224d549aa8fdf2fbbcbeddf92'
+                    }
+                    kb_article_report_lost: {
+                        table: 'kb_knowledge'
+                        id: 'cd8118f07d9843ab97676127f23efa89'
+                    }
+                    kb_lost_found_help: {
+                        table: 'kb_knowledge_base'
+                        id: 'c7fdbb9746954ab58eeb9b14270d7d80'
+                    }
+                    kb_lost_found_help_can_read: {
+                        table: 'kb_uc_can_read_mtom'
+                        id: '650361932cd448508470967f0a0c76ce'
+                    }
                     loc_admin_block: {
                         table: 'x_2334487_lost_and_location'
                         id: '4b6a548276c14c68b7715c82b9dc42a9'
@@ -1255,6 +1275,10 @@ declare global {
                     widget_lost_found_main: {
                         table: 'sp_widget'
                         id: 'ec5f4d9ecc27405e9c2da231cc02d0df'
+                    }
+                    xsp_kb_knowledge_read: {
+                        table: 'sys_scope_privilege'
+                        id: '7bb0053329154898865e41f227f27f1c'
                     }
                     xsp_sys_user_create: {
                         table: 'sys_scope_privilege'

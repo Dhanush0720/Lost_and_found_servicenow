@@ -48,6 +48,17 @@
     data.roleProfile = roleProfile;
     data.isAdmin = hasPlatformAdmin;
 
+    data.helpArticles = [];
+    var kb = new GlideRecord('kb_knowledge');
+    kb.addQuery('kb_knowledge_base.title', 'Lost & Found Help');
+    kb.addQuery('workflow_state', 'published');
+    kb.orderBy('short_description');
+    kb.setLimit(10);
+    kb.query();
+    while (kb.next()) {
+        data.helpArticles.push({ sys_id: kb.getUniqueValue(), title: kb.getValue('short_description') });
+    }
+
     function normalizeDateTime(dtStr) {
         if (!dtStr) return '';
         var s = String(dtStr).trim();

@@ -226,6 +226,15 @@
           </div>
         </section>
       </div>
+
+      <section class="lf-gl lf-help" aria-labelledby="lfHelpTitle" ng-if="c.data.helpArticles.length > 0">
+        <h2 id="lfHelpTitle" class="lf-h" style="font-size:18px">Help</h2>
+        <ul>
+          <li ng-repeat="a in c.data.helpArticles">
+            <a ng-href="?id=kb_article&sys_id={{a.sys_id}}">{{a.title}}</a>
+          </li>
+        </ul>
+      </section>
     </div>
 
     <!-- ==================== STUDENT MY MATCHES TAB ==================== -->
