@@ -1454,6 +1454,10 @@ declare global {
                         table: 'sys_module'
                         id: '8573f5c8898a4855ba56269acd6a8a27'
                     }
+                    'src_server_script-includes_ClaimQualifier_server_js': {
+                        table: 'sys_module'
+                        id: '56cbbfab5c744ed1b0caa459f394609b'
+                    }
                     trig_claim_approved: {
                         table: 'sys_hub_trigger_instance_v2'
                         id: 'f94ea369789648ef9a055520575ea798'

@@ -4,7 +4,9 @@ import { guardRegistrationDecision, onRegistrationDecision, linkWhatsAppReports 
 import { guardFoundLifecycle, onFoundLifecycleChange, suggestDisposalMethod } from '../src/server/business-rules/found-item-lifecycle.ts'
 import { onClaimStateChange } from '../src/server/business-rules/claim-state-change.ts'
 import { validateClaimBeforeSave } from '../src/server/business-rules/claim-validation.ts'
-import { prepareClaim, confirmClaim, confirmLostReport, confirmFoundHandIn, claimableReportsQuery } from '../src/server/catalog/record-producers.ts'
+import { readFileSync } from 'node:fs'
+import { gs } from './glide-mock.ts'
+import { prepareClaim, confirmClaim, confirmLostReport, confirmFoundHandIn } from '../src/server/catalog/record-producers.ts'
 import { sendPickupReminders } from '../src/server/scheduled/pickup-reminder.ts'
 import { onMatchBecameHigh } from '../src/server/business-rules/match-high-event.ts'
 import { createLostReportFromEmail } from '../src/server/email/lost-report-email.ts'
@@ -104,6 +106,10 @@ LOG.length = 0; confirmFoundHandIn(null, GlideRecord.wrap('x_2334487_lost_and_fo
 ok(LOG.some(l => l.includes('FOUND0000042') && l.includes('bring it to the Lost & Found desk')), 'student hand-in confirmation asks them to bring the item')
 LOG.length = 0; confirmFoundHandIn(null, GlideRecord.wrap('x_2334487_lost_and_found_item', { number: 'FOUND0000043', state: 'stored' }))
 ok(LOG.some(l => l.includes('FOUND0000043 is logged and stored')), 'desk hand-in confirmation says stored')
+const ClaimQualifier = new Function('Class', 'GlideRecord', 'gs',
+  readFileSync(new URL('../src/server/script-includes/ClaimQualifier.server.js', import.meta.url), 'utf8') + '\nreturn ClaimQualifier;'
+)({ create: () => function (this: any) { this.initialize && this.initialize() } }, GlideRecord, gs)
+const claimableReportsQuery = () => new ClaimQualifier().claimableReports()
 reset()
 DB['x_2334487_lost_and_lost_item'] = [{ sys_id: 'A', reporter: 'ME', state: 'matched' }, { sys_id: 'B', reporter: 'ME', state: 'matched' },
   { sys_id: 'D', reporter: 'ME', state: 'matched' }, { sys_id: 'E', reporter: 'ME', state: 'open' }, { sys_id: 'F', reporter: 'OTHER', state: 'matched' }]
