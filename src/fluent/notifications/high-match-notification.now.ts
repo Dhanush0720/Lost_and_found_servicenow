@@ -36,7 +36,7 @@ EmailNotification({
     },
     emailContent: {
         subject: 'Lost and Found: Your match is confirmed! Claim ${lost_item.number}',
-        messageHtml: '<p>Desk staff have confirmed a match for your lost item report <b>${lost_item.number}</b>.</p><p>Sign in to the <b>Lost &amp; Found Portal</b> (&ldquo;My matches&rdquo;) and submit your ownership claim. Describe details only the owner would know; the item photo, full description and storage desk are shared once the desk approves your claim.</p>',
+        messageHtml: '<p>Desk staff have confirmed a match for your lost item report <b>${lost_item.number}</b>.</p><p>Sign in to the <b>Lost &amp; Found</b> portal and open <b>Claim a found item</b> to submit your ownership claim. Describe details only the owner would know; the item photo, full description and storage desk are shared once the desk approves your claim.</p>',
     },
 })
 
@@ -55,6 +55,6 @@ EmailNotification({
     },
     emailContent: {
         subject: 'Lost and Found: Claim ${number} approved — ready for pickup',
-        messageHtml: '<p>Your ownership claim <b>${number}</b> has been approved.</p><p>Please visit <b>${found_item.storage_location}</b> with your college ID card to collect your item.</p>',
+        messageHtml: '<p>Your ownership claim <b>${number}</b> has been approved.</p><p>Please visit <b>${found_item.storage_location}</b> with your college ID or another photo ID. The desk will check your ID and ask you to confirm the item in person before handing it over.</p>',
     },
 })

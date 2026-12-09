@@ -44,13 +44,26 @@ export const DailyAgeingAlertFlow = Flow(
                     }
                 )
 
-                wfa.action(
-                    action.core.sendEmail,
-                    { $id: Now.ID['act_email_ageing_alert'] },
+                // The email itself is the notification "Ageing Found Items — Desk Alert", sent to the desk group
+                const oldest = wfa.action(
+                    action.core.lookUpRecord,
+                    { $id: Now.ID['act_lookup_oldest_ageing_item'] },
                     {
-                        ah_to: 'lostandfound-desk@example.edu',
-                        ah_subject: `Lost & Found Daily Alert: ${wfa.dataPill(ageingFound.Count, 'integer')} found item(s) stored over 30 days`,
-                        ah_body: '<p>Daily Custody Audit: One or more found items have remained in <b>Stored</b> status for over 30 days.</p><p>Please review the <b>Ageing Items</b> section on the Lost &amp; Found Desk Dashboard.</p>',
+                        table: 'x_2334487_lost_and_found_item',
+                        conditions:
+                            'state=stored^found_date<javascript:gs.daysAgoStart(30)^NQstate=stored^found_dateISEMPTY^sys_created_on<javascript:gs.daysAgoStart(30)',
+                        sort_column: 'found_date',
+                        sort_type: 'sort_asc',
+                    }
+                )
+                wfa.action(
+                    action.core.fireEvent,
+                    { $id: Now.ID['act_fire_ageing_alert'] },
+                    {
+                        event_name: 'x_2334487_lost_and.item.ageing_alert',
+                        table: 'x_2334487_lost_and_found_item',
+                        record: `${wfa.dataPill(oldest.Record, 'reference')}`,
+                        parm1: `${wfa.dataPill(ageingFound.Count, 'integer')}`,
                     }
                 )
             }

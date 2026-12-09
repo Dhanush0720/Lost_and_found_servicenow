@@ -36,3 +36,27 @@ export const eventDisposalReview = Record({
         fired_by: 'Business Rule: Found Item Retention Custody Trail',
     },
 })
+
+export const eventPickupReminder = Record({
+    $id: Now.ID['event_claim_pickup_reminder'],
+    table: 'sysevent_register',
+    data: {
+        suffix: 'claim.pickup_reminder',
+        event_name: 'x_2334487_lost_and.claim.pickup_reminder',
+        table: 'x_2334487_lost_and_claim',
+        description: 'An approved claim has not been collected after 3 days',
+        fired_by: 'Flow: Daily Pickup Reminder',
+    },
+})
+
+export const eventAgeingAlert = Record({
+    $id: Now.ID['event_item_ageing_alert'],
+    table: 'sysevent_register',
+    data: {
+        suffix: 'item.ageing_alert',
+        event_name: 'x_2334487_lost_and.item.ageing_alert',
+        table: 'x_2334487_lost_and_found_item',
+        description: 'Found items have been stored over 30 days (record = oldest item, parm1 = count)',
+        fired_by: 'Flow: Daily Ageing Found Items Desk Alert',
+    },
+})

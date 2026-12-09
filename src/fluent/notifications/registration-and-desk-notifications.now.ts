@@ -80,7 +80,7 @@ EmailNotification({
     recipientDetails: { recipientGroups: [groupDesk] },
     emailContent: {
         subject: 'Lost & Found: high-confidence match ${lost_item.number} ↔ ${found_item.number} (${confidence_score})',
-        messageHtml: '<p>A high-confidence match is waiting for review (score ${confidence_score}, method ${scoring_method}).</p><p>${ai_reason}</p>',
+        messageHtml: '<p>A high-confidence match is waiting for review (score ${confidence_score}, method ${scoring_method}).</p><p>${ai_reason}</p><p>Open ${URI_REF} and use <b>Accept match</b> or <b>Reject match</b>.</p>',
     },
 })
 
@@ -122,6 +122,6 @@ EmailNotification({
     recipientDetails: { recipientGroups: [groupDesk] },
     emailContent: {
         subject: 'Lost & Found: ${number} is waiting for a disposal decision',
-        messageHtml: '<p>${item_title} (${number}) was found on ${found_date} and nobody has claimed it.</p><p>Suggested method: <b>${disposal_method}</b>. Approve or keep the item in the Lost &amp; Found <b>Desk console</b> under <i>Disposal approvals waiting for you</i>.</p>',
+        messageHtml: '<p>${item_title} (${number}) was found on ${found_date} and nobody has claimed it.</p><p>Suggested method: <b>${disposal_method}</b>. Decide in the <b>Disposal Review</b> list of the Lost and Found menu.</p>',
     },
 })
