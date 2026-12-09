@@ -69,6 +69,8 @@ export const producerReportLost = CatalogItemRecordProducer({
     hideSaveAsDraft: true,
     hideAddToWishList: true,
     redirectUrl: 'catalogHomePage',
+    // Photos go in the form's own photo field; hide the catalog's separate "Add attachments" area
+    hideAttachment: true,
     script: prepareLostReport,
     postInsertScript: confirmLostReport,
     variables: {
@@ -160,6 +162,8 @@ export const producerClaimFound = CatalogItemRecordProducer({
     hideSaveAsDraft: true,
     hideAddToWishList: true,
     redirectUrl: 'catalogHomePage',
+    // Photos go in the form's own photo field; hide the catalog's separate "Add attachments" area
+    hideAttachment: true,
     script: prepareClaim,
     postInsertScript: confirmClaim,
     variables: {
@@ -205,6 +209,8 @@ export const producerHandInFound = CatalogItemRecordProducer({
     hideSaveAsDraft: true,
     hideAddToWishList: true,
     redirectUrl: 'catalogHomePage',
+    // Photos go in the form's own photo field; hide the catalog's separate "Add attachments" area
+    hideAttachment: true,
     script: prepareFoundHandIn,
     postInsertScript: confirmFoundHandIn,
     variables: {
