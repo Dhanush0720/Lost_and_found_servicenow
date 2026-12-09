@@ -9,9 +9,11 @@ export const x_2334487_lost_and_found_item = Table({
     allowWebServiceAccess: true,
     accessibleFrom: 'public',
     actions: { read: true, create: false, update: false, delete: false },
+    // Starts above the fixed numbers the demo records in sample-items.now.ts use (1001-2022)
+    // so the counter never hands out a number a demo record already holds.
     autoNumber: {
         prefix: 'FOUND',
-        number: 1000,
+        number: 10000,
         numberOfDigits: 7,
     },
     schema: {
