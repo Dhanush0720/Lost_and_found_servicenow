@@ -1,7 +1,7 @@
 import { GlideRecord, gs } from '@servicenow/glide'
-
-// ServiceNow AI Lens is reached through the platform's OneExtend API (a global namespace at runtime)
-declare const sn_one_extend: any
+// ServiceNow AI Lens is reached through the platform's OneExtend API. In a module it must be imported:
+// the sn_one_extend global only exists in classic (non-module) scripts.
+import { OneExtendUtil } from '@servicenow/glide/sn_one_extend'
 
 export var AI_LENS_CAPABILITY = 'd31eff1197a71210cf3db4d3f153af52'
 export var PHOTO_TABLES = ['x_2334487_lost_and_lost_item', 'x_2334487_lost_and_found_item']
@@ -79,7 +79,8 @@ export interface LensResult { ok: boolean; text: string; logId: string; error: s
 /** One AI Lens call for one attachment. */
 export function callAiLens(attachmentId: string): LensResult {
     try {
-        var res = sn_one_extend.OneExtendUtil.executeSecure({
+        // executeSecure (what the platform's own AI Lens code calls) is missing from the SDK's type list
+        var res: any = (OneExtendUtil as any).executeSecure({
             timeout: 120,
             executionRequests: [{
                 payload: { prompt: PHOTO_PROMPT, attachment: [attachmentId] },

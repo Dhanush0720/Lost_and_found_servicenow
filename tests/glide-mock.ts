@@ -61,3 +61,5 @@ export class RESTMessageV2 {
   setRequestHeader(k: string, v: string) { this.r.headers[k] = v } setRequestBody(b: string) { this.r.body = b }
   execute() { HTTP.calls.push(this.r); const x = HTTP.reply(JSON.parse(this.r.body)); return { getStatusCode: () => x.status, getBody: () => x.body } }
 }
+// @servicenow/glide/sn_one_extend (AI Lens); tests replace executeSecure with a fake
+export const OneExtendUtil: any = { executeSecure() { throw new Error('OneExtendUtil.executeSecure not faked') } }

@@ -1,5 +1,5 @@
 // Photo describer: guards before and after the AI Lens call, and when a photo is (not) sent again.
-import { DB, LOG, GlideRecord } from './glide-mock.ts'
+import { DB, LOG, GlideRecord, OneExtendUtil } from './glide-mock.ts'
 import {
     checkPhotoAttachment, parseLensResponse, describeItemPhoto, describePhotoOnInsert, describeNewPhotos,
     AI_LENS_CAPABILITY, SWEEP_MAX_CALLS,
@@ -11,14 +11,10 @@ const L = 'x_2334487_lost_and_lost_item', F = 'x_2334487_lost_and_found_item', A
 // Fake AI Lens: records each call and replies with whatever `lensReply` returns
 const calls: string[] = []
 let lensReply: (attId: string) => any = () => ({})
-;(globalThis as any).sn_one_extend = {
-    OneExtendUtil: {
-        executeSecure(body: any) {
-            const attId = body.executionRequests[0].payload.attachment[0]
-            calls.push(attId)
-            return { status: 'completed', capabilities: { [AI_LENS_CAPABILITY]: lensReply(attId) } }
-        },
-    },
+OneExtendUtil.executeSecure = (body: any) => {
+    const attId = body.executionRequests[0].payload.attachment[0]
+    calls.push(attId)
+    return { status: 'completed', capabilities: { [AI_LENS_CAPABILITY]: lensReply(attId) } }
 }
 const reply = (text: string, logId = '') => () => ({ status: 'success', response: text, logId })
 const reset = () => { for (const k of Object.keys(DB)) DB[k] = []; LOG.length = 0; calls.length = 0 }
