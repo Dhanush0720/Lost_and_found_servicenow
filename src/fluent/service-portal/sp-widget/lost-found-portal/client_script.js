@@ -572,4 +572,172 @@ api.controller = function ($scope, spUtil, $window, $interval) {
             c.isSubmitting = false;
         });
     };
+
+    // Report by chat. One question at a time; the answers are sent to the same server actions as the report form.
+    var CHAT_CATEGORIES = [
+        { value: 'id_card', label: 'ID Card' }, { value: 'phone', label: 'Phone' }, { value: 'wallet', label: 'Wallet' },
+        { value: 'laptop', label: 'Laptop' }, { value: 'keys', label: 'Keys' }, { value: 'bag', label: 'Bag' },
+        { value: 'book', label: 'Book' }, { value: 'accessory', label: 'Accessory' }, { value: 'other', label: 'Other' }
+    ];
+
+    function pad(n) { return ('0' + n).slice(-2); }
+    function localStamp(d) {
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    function chatSteps() {
+        var lost = c.chat.answers.mode === 'lost';
+        var locations = ((c.data && c.data.locations) || []).map(function (l) { return { value: l.sys_id, label: l.name }; });
+        return [
+            { key: 'mode', ask: 'Hello. Did you lose something, or find something?',
+              choices: [{ value: 'lost', label: 'I lost something' }, { value: 'found', label: 'I found something' }] },
+            { key: 'item_title', input: 'text',
+              ask: lost ? 'What did you lose? For example: black Samsung Galaxy S23.' : 'What did you find? For example: blue water bottle.' },
+            { key: 'category', ask: 'Which of these is it?', choices: CHAT_CATEGORIES },
+            { key: 'brand', input: 'text', optional: true, ask: 'What brand is it? Skip if there is none.' },
+            { key: 'colour', input: 'text', optional: true, ask: 'What colour is it?' },
+            { key: 'location', ask: lost ? 'Where did you last see it?' : 'Where did you find it?', choices: locations },
+            { key: 'date', input: 'datetime',
+              ask: lost ? 'When did you last see it? Pick a time, or choose one below.' : 'When did you find it? Pick a time, or choose one below.',
+              choices: [{ value: 'now', label: 'Just now' }, { value: 'hour', label: 'About an hour ago' }] },
+            { key: 'description', input: 'long', optional: true,
+              ask: lost
+                  ? 'Anything that helps the desk recognise it, like a cracked corner or a sticker? Keep one detail to yourself: you will need it to claim.'
+                  : 'Describe what anyone can see. Leave out what only the owner would know, such as the lock screen.' },
+            { key: 'confirm', ask: '',
+              choices: [{ value: 'submit', label: lost ? 'Submit report' : 'Submit found item' }, { value: 'restart', label: 'Start over' }] }
+        ];
+    }
+
+    c.chat = { open: false, messages: [], answers: {}, labels: {}, step: 0, draft: '', draftDate: null, hint: '', done: false };
+
+    function say(from, text) {
+        c.chat.messages.push({ from: from, text: text });
+        $window.setTimeout(function () {
+            var log = $window.document.getElementById('lfChatLog');
+            if (log) log.scrollTop = log.scrollHeight;
+        }, 0);
+    }
+
+    function summary() {
+        var a = c.chat.answers;
+        var l = c.chat.labels;
+        var lines = [
+            (a.mode === 'lost' ? 'Lost: ' : 'Found: ') + a.item_title,
+            'Category: ' + l.category,
+            a.brand ? 'Brand: ' + a.brand : '',
+            a.colour ? 'Colour: ' + a.colour : '',
+            (a.mode === 'lost' ? 'Last seen: ' : 'Found at: ') + l.location + ', ' + l.date,
+            a.description ? 'Details: ' + a.description : ''
+        ];
+        return 'Please check this before I file it.\n' + lines.filter(Boolean).join('\n');
+    }
+
+    function askCurrent() {
+        var step = chatSteps()[c.chat.step];
+        say('desk', step.key === 'confirm' ? summary() : step.ask);
+    }
+
+    c.chatStep = function () {
+        return chatSteps()[c.chat.step] || {};
+    };
+
+    c.chatOpen = function () {
+        c.chat.open = true;
+        if (!c.chat.messages.length) askCurrent();
+    };
+
+    c.chatClose = function () {
+        c.chat.open = false;
+    };
+
+    function chatRestart() {
+        c.chat.messages = [];
+        c.chat.answers = {};
+        c.chat.labels = {};
+        c.chat.step = 0;
+        c.chat.hint = '';
+        c.chat.done = false;
+        askCurrent();
+    }
+
+    function chatSubmit() {
+        var a = c.chat.answers;
+        c.isSubmitting = true;
+        c.chat.hint = 'Filing your report...';
+        c.server.get({
+            action: a.mode === 'lost' ? 'report_lost' : 'log_found',
+            item_title: a.item_title,
+            category: a.category,
+            brand: a.brand,
+            colour: a.colour,
+            description: a.description,
+            last_seen_location: a.location,
+            found_location: a.location,
+            last_seen_date: a.date,
+            found_date: a.date
+        }).then(function (response) {
+            c.isSubmitting = false;
+            c.chat.hint = '';
+            c.data = response.data;
+            var ok = response.data && response.data.messageType === 'success';
+            say('desk', (response.data && response.data.message) || 'Something went wrong. Please try again.');
+            if (ok) {
+                say('desk', a.mode === 'lost'
+                    ? 'The desk checks every item that is handed in against your report. You will get an email if there is a likely match.'
+                    : 'Thank you. Please bring the item to the Lost & Found desk.');
+                c.chat.step = chatSteps().length;
+                c.chat.done = true;
+            }
+        }, function () {
+            c.isSubmitting = false;
+            c.chat.hint = 'The report could not be sent. Check your connection and press Submit again.';
+        });
+    }
+
+    c.chatAnswer = function (value, label) {
+        var step = c.chatStep();
+        c.chat.hint = '';
+        if (step.key === 'confirm') {
+            say('user', label);
+            if (value === 'restart') return chatRestart();
+            return chatSubmit();
+        }
+        if (step.key === 'date') {
+            var d = new Date();
+            if (value === 'hour') d.setHours(d.getHours() - 1);
+            value = localStamp(d);
+        }
+        c.chat.answers[step.key] = value;
+        c.chat.labels[step.key] = label;
+        say('user', label);
+        c.chat.step++;
+        c.chat.draft = '';
+        c.chat.draftDate = null;
+        askCurrent();
+    };
+
+    c.chatSendText = function () {
+        var step = c.chatStep();
+        if (step.input === 'datetime') {
+            if (!c.chat.draftDate) { c.chat.hint = 'Pick a date and time, or choose one of the options.'; return; }
+            if (c.chat.draftDate.getTime() > Date.now() + 600000) { c.chat.hint = 'That time is in the future.'; return; }
+            var stamp = localStamp(c.chat.draftDate);
+            c.chat.answers.date = stamp;
+            c.chat.labels.date = stamp.replace('T', ' ');
+            say('user', c.chat.labels.date);
+            c.chat.step++;
+            c.chat.draftDate = null;
+            c.chat.hint = '';
+            return askCurrent();
+        }
+        var text = String(c.chat.draft || '').trim();
+        if (!text) {
+            c.chat.hint = step.optional ? 'Type an answer or press Skip.' : 'Please type an answer.';
+            return;
+        }
+        c.chatAnswer(text, text);
+    };
+
+    c.chatReportAnother = chatRestart;
 };

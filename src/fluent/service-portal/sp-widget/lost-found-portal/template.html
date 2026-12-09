@@ -1322,4 +1322,50 @@
       </div>
     </div>
   </div>
+
+  <!-- Report by chat: asks one question at a time, then files through report_lost / log_found -->
+  <div class="lf-chat" ng-if="c.data.roleProfile.canLogFound">
+    <button type="button" class="lf-chat-open" ng-if="!c.chat.open" ng-click="c.chatOpen()" aria-haspopup="dialog">
+      Report by chat
+    </button>
+
+    <section class="lf-chat-panel" ng-if="c.chat.open" role="dialog" aria-label="Report an item by chat">
+      <header class="lf-chat-head">
+        <h2>Report an item</h2>
+        <button type="button" class="lf-chat-x" ng-click="c.chatClose()" aria-label="Close chat">Close</button>
+      </header>
+
+      <div class="lf-chat-log" id="lfChatLog" aria-live="polite">
+        <div ng-repeat="m in c.chat.messages track by $index" class="lf-chat-msg" ng-class="m.from === 'user' ? 'is-user' : 'is-desk'">
+          <p>{{m.text}}</p>
+        </div>
+      </div>
+
+      <div class="lf-chat-reply">
+        <div class="lf-chat-chips" ng-if="c.chatStep().choices">
+          <button type="button" class="lf-p" ng-repeat="o in c.chatStep().choices track by o.value"
+            ng-click="c.chatAnswer(o.value, o.label)" ng-disabled="c.isSubmitting">{{o.label}}</button>
+        </div>
+
+        <form class="lf-chat-form" ng-if="c.chatStep().input" ng-submit="c.chatSendText()">
+          <textarea ng-if="c.chatStep().input === 'long'" class="lf-i" rows="3" ng-model="c.chat.draft"
+            aria-label="{{c.chatStep().ask}}" maxlength="4000"></textarea>
+          <input ng-if="c.chatStep().input === 'text'" class="lf-i" type="text" ng-model="c.chat.draft"
+            aria-label="{{c.chatStep().ask}}" maxlength="200" autocomplete="off">
+          <input ng-if="c.chatStep().input === 'datetime'" class="lf-i" type="datetime-local" ng-model="c.chat.draftDate"
+            aria-label="{{c.chatStep().ask}}">
+          <div class="lf-chat-actions">
+            <button type="button" class="lf-p" ng-if="c.chatStep().optional" ng-click="c.chatAnswer('', 'Skip')">Skip</button>
+            <button type="submit" class="lf-p on">Send</button>
+          </div>
+        </form>
+
+        <div class="lf-chat-actions" ng-if="c.chat.done">
+          <button type="button" class="lf-p on" ng-click="c.chatReportAnother()">Report another item</button>
+        </div>
+
+        <p class="lf-chat-hint" ng-if="c.chat.hint">{{c.chat.hint}}</p>
+      </div>
+    </section>
+  </div>
 </div>
