@@ -1350,6 +1350,10 @@ declare global {
                         table: 'sc_category'
                         id: 'be55c20a3a84486885d9852486be0017'
                     }
+                    si_claim_qualifier: {
+                        table: 'sys_script_include'
+                        id: '5307210df01a4eb0806136270f54420f'
+                    }
                     'src_server_ai-agent_match-tools_ts': {
                         table: 'sys_module'
                         id: 'b0363a0950bb4f1bb4e005c6e7ac1d27'

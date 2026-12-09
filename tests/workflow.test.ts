@@ -4,7 +4,7 @@ import { guardRegistrationDecision, onRegistrationDecision, linkWhatsAppReports 
 import { guardFoundLifecycle, onFoundLifecycleChange, suggestDisposalMethod } from '../src/server/business-rules/found-item-lifecycle.ts'
 import { onClaimStateChange } from '../src/server/business-rules/claim-state-change.ts'
 import { validateClaimBeforeSave } from '../src/server/business-rules/claim-validation.ts'
-import { prepareClaim, confirmClaim, confirmLostReport, confirmFoundHandIn } from '../src/server/catalog/record-producers.ts'
+import { prepareClaim, confirmClaim, confirmLostReport, confirmFoundHandIn, claimableReportsQuery } from '../src/server/catalog/record-producers.ts'
 import { sendPickupReminders } from '../src/server/scheduled/pickup-reminder.ts'
 import { onMatchBecameHigh } from '../src/server/business-rules/match-high-event.ts'
 import { createLostReportFromEmail } from '../src/server/email/lost-report-email.ts'
@@ -104,6 +104,13 @@ LOG.length = 0; confirmFoundHandIn(null, GlideRecord.wrap('x_2334487_lost_and_fo
 ok(LOG.some(l => l.includes('FOUND0000042') && l.includes('bring it to the Lost & Found desk')), 'student hand-in confirmation asks them to bring the item')
 LOG.length = 0; confirmFoundHandIn(null, GlideRecord.wrap('x_2334487_lost_and_found_item', { number: 'FOUND0000043', state: 'stored' }))
 ok(LOG.some(l => l.includes('FOUND0000043 is logged and stored')), 'desk hand-in confirmation says stored')
+reset()
+DB['x_2334487_lost_and_lost_item'] = [{ sys_id: 'A', reporter: 'ME', state: 'matched' }, { sys_id: 'B', reporter: 'ME', state: 'matched' },
+  { sys_id: 'D', reporter: 'ME', state: 'matched' }, { sys_id: 'E', reporter: 'ME', state: 'open' }, { sys_id: 'F', reporter: 'OTHER', state: 'matched' }]
+DB[C] = [{ sys_id: 'c1', lost_item: 'B', verification_state: 'submitted' }, { sys_id: 'c2', lost_item: 'D', verification_state: 'rejected' }]
+ok(claimableReportsQuery() === 'sys_idINA,D', 'claim form lists my matched reports without a waiting claim (rejected claim does not block)')
+DB[C].push({ sys_id: 'c3', lost_item: 'A', verification_state: 'approved' }, { sys_id: 'c4', lost_item: 'D', verification_state: 'submitted' })
+ok(claimableReportsQuery() === 'sys_idINnone', 'nothing claimable gives an empty list, not every record')
 
 // ---- daily pickup reminder (scheduled script) ----
 reset(); EVENTS.length = 0

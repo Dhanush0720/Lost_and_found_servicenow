@@ -69,3 +69,25 @@ export function confirmFoundHandIn(_producer: any, current: any): void {
         gs.addInfoMessage('Found item ' + number + ' is logged and stored.')
     }
 }
+
+/**
+ * Reference qualifier for "Your matched lost report" on Claim a found item: the current user's
+ * matched lost reports that have no claim waiting (Submitted or Approved). Called through the
+ * ClaimQualifier script include, because the portal reference picker ignores RLQUERY conditions.
+ */
+export function claimableReportsQuery(): string {
+    var ids: string[] = []
+    var lost = new GlideRecord('x_2334487_lost_and_lost_item')
+    lost.addQuery('reporter', gs.getUserID())
+    lost.addQuery('state', 'matched')
+    lost.query()
+    while (lost.next()) {
+        var open = new GlideRecord('x_2334487_lost_and_claim')
+        open.addQuery('lost_item', lost.getUniqueValue())
+        open.addQuery('verification_state', 'IN', 'submitted,approved')
+        open.setLimit(1)
+        open.query()
+        if (!open.next()) ids.push(lost.getUniqueValue())
+    }
+    return 'sys_idIN' + (ids.length ? ids.join(',') : 'none')
+}
