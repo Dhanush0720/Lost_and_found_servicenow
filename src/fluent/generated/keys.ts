@@ -463,30 +463,41 @@ declare global {
                     col_lf_desk: {
                         table: 'sp_column'
                         id: '58958ff539a3450da2eec9817475d2cb'
+                        deleted: true
                     }
                     col_lf_label: {
                         table: 'sp_column'
                         id: '4ff6cff70dcd44d1838c8e54f958c8ef'
+                        deleted: true
                     }
                     col_lf_register: {
                         table: 'sp_column'
                         id: '0ed220780ae241ff822b41cec6d9b34e'
+                        deleted: true
                     }
                     col_lost_found_main: {
                         table: 'sp_column'
                         id: '414ab781ff104e8a9c5814f0ccf55c9c'
+                        deleted: true
+                    }
+                    col_lost_found_search: {
+                        table: 'sp_column'
+                        id: 'e19636c1d16045698fc40b741c3d524f'
                     }
                     container_lf_desk: {
                         table: 'sp_container'
                         id: '8287a08e58f24d4ea87a24f46e514d89'
+                        deleted: true
                     }
                     container_lf_label: {
                         table: 'sp_container'
                         id: '480fe1b58ec74b2d9bea48cbebcfca32'
+                        deleted: true
                     }
                     container_lf_register: {
                         table: 'sp_container'
                         id: 'dcf19586b05e41e0a526c144b6b4e5b3'
+                        deleted: true
                     }
                     container_lost_found_main: {
                         table: 'sp_container'
@@ -867,18 +878,26 @@ declare global {
                     inst_lf_desk: {
                         table: 'sp_instance'
                         id: '63945ff98ea64e49b7e8556ee64779c3'
+                        deleted: true
                     }
                     inst_lf_label: {
                         table: 'sp_instance'
                         id: '74cf3d2bc66e42b98b8d9f6f7a34d8db'
+                        deleted: true
                     }
                     inst_lf_register: {
                         table: 'sp_instance'
                         id: 'bb2f398fae314c39b97f0162d6c3b674'
+                        deleted: true
                     }
                     inst_lost_found_main: {
                         table: 'sp_instance'
                         id: '49ceb520bcb04df78a66e0c0116d39b5'
+                        deleted: true
+                    }
+                    inst_lost_found_search: {
+                        table: 'sp_instance'
+                        id: '3ccac66820274041a5d585415a39cf14'
                     }
                     kb_article_claim_item: {
                         table: 'kb_knowledge'
@@ -963,6 +982,7 @@ declare global {
                     module_desk_console: {
                         table: 'sys_app_module'
                         id: '5b6ed11c2eb64a3788bf200acaf12951'
+                        deleted: true
                     }
                     module_disposal_review: {
                         table: 'sys_app_module'
@@ -1183,18 +1203,26 @@ declare global {
                     row_lf_desk: {
                         table: 'sp_row'
                         id: 'cf4c4c649fda40dbb29d0190c9ac884d'
+                        deleted: true
                     }
                     row_lf_label: {
                         table: 'sp_row'
                         id: '995169733f6e4c15b08bb6ec375cbd07'
+                        deleted: true
                     }
                     row_lf_register: {
                         table: 'sp_row'
                         id: 'ebfdec6c08b7460b96e709a7e5b58821'
+                        deleted: true
                     }
                     row_lost_found_main: {
                         table: 'sp_row'
                         id: '55ea36128f8640c4a8ad05a97b52c838'
+                        deleted: true
+                    }
+                    row_lost_found_search: {
+                        table: 'sp_row'
+                        id: '2547b2d7d9be4e399bb6ef12e51ec4db'
                     }
                     rp_hand_in_found_item: {
                         table: 'sc_cat_item_producer'
@@ -1315,18 +1343,22 @@ declare global {
                     widget_lf_desk: {
                         table: 'sp_widget'
                         id: 'cd550c3c9a834bc5bd685fb381de3815'
+                        deleted: true
                     }
                     widget_lf_label: {
                         table: 'sp_widget'
                         id: 'e9c9ff9e208c43dbaac923d819211a7f'
+                        deleted: true
                     }
                     widget_lf_register: {
                         table: 'sp_widget'
                         id: '47485954be874e498a502db63033ca47'
+                        deleted: true
                     }
                     widget_lost_found_main: {
                         table: 'sp_widget'
                         id: 'ec5f4d9ecc27405e9c2da231cc02d0df'
+                        deleted: true
                     }
                     ws_app_claims_handover: {
                         table: 'sys_ux_applicability_m2m_list'
@@ -3038,6 +3070,7 @@ declare global {
                     {
                         table: 'sp_page'
                         id: '320ab3e2431c496ca70cf0b03d8339b1'
+                        deleted: true
                         key: {
                             id: 'lf_desk'
                         }
@@ -3279,6 +3312,7 @@ declare global {
                     {
                         table: 'sp_page'
                         id: '38b39a44b9654d3abcd30cbc65ae8a2e'
+                        deleted: true
                         key: {
                             id: 'lf_label'
                         }
@@ -8657,6 +8691,7 @@ declare global {
                     {
                         table: 'sp_page'
                         id: 'd6b02ac7830246ac9a55432f3861e118'
+                        deleted: true
                         key: {
                             id: 'lf_register'
                         }

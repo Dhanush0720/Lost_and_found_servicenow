@@ -155,22 +155,6 @@ Record({
 
 
 
-// Module: Desk Console (KPIs, registrations, label lookup, disposal review)
-Record({
-    $id: Now.ID['module_desk_console'],
-    table: 'sys_app_module',
-    data: {
-        title: 'Desk Console',
-        application: lostAndFoundMenu,
-        link_type: 'DIRECT',
-        query: 'lost_found?id=lf_desk',
-        hint: 'Desk KPIs, registration approvals, label lookup and disposal review',
-        roles: OPS_ROLES,
-        active: true,
-        order: 60,
-    },
-})
-
 // Module: Registration Requests
 Record({
     $id: Now.ID['module_registrations'],
