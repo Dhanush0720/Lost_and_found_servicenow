@@ -5,6 +5,8 @@ import { guardFoundLifecycle, onFoundLifecycleChange, suggestDisposalMethod } fr
 import { onClaimStateChange } from '../src/server/business-rules/claim-state-change.ts'
 import { validateClaimBeforeSave } from '../src/server/business-rules/claim-validation.ts'
 import { readFileSync } from 'node:fs'
+import { guardLostItemDate, guardFoundItemDate } from '../src/server/business-rules/future-date-guard.ts'
+import { FLAGS } from './glide-mock.ts'
 import { gs } from './glide-mock.ts'
 import { prepareClaim, confirmClaim, confirmLostReport, confirmFoundHandIn } from '../src/server/catalog/record-producers.ts'
 import { sendPickupReminders } from '../src/server/scheduled/pickup-reminder.ts'
@@ -117,6 +119,30 @@ DB[C] = [{ sys_id: 'c1', lost_item: 'B', verification_state: 'submitted' }, { sy
 ok(claimableReportsQuery() === 'sys_idINA,D', 'claim form lists my matched reports without a waiting claim (rejected claim does not block)')
 DB[C].push({ sys_id: 'c3', lost_item: 'A', verification_state: 'approved' }, { sys_id: 'c4', lost_item: 'D', verification_state: 'submitted' })
 ok(claimableReportsQuery() === 'sys_idINnone', 'nothing claimable gives an empty list, not every record')
+{
+  const fmt = (ms: number) => new Date(ms).toISOString().slice(0, 19).replace('T', ' ')
+  const past = GlideRecord.wrap(L, { number: 'LOST1', last_seen_date: fmt(Date.now() - 3 * 36e5) })
+  LOG.length = 0; FLAGS.interactive = true; guardLostItemDate(past, null as any)
+  ok(!past.aborted && !LOG.length, 'past last-seen time is accepted unchanged')
+  const skew = GlideRecord.wrap(L, { number: 'LOST2', last_seen_date: fmt(Date.now() + 5 * 6e4) })
+  guardLostItemDate(skew, null as any)
+  ok(!skew.aborted, 'a few minutes ahead (device clock difference) is accepted')
+  const future = GlideRecord.wrap(L, { number: 'LOST3', last_seen_date: fmt(Date.now() + 3 * 36e5) })
+  guardLostItemDate(future, null as any)
+  ok(future.aborted && LOG.some(l => l.includes('"When did you last see it?" cannot be in the future')), 'form: future last-seen time is blocked with a message')
+  const foundF = GlideRecord.wrap(F, { number: 'FOUND1', found_date: fmt(Date.now() + 864e5) })
+  guardFoundItemDate(foundF, null as any)
+  ok(foundF.aborted && LOG.some(l => l.includes('"When did you find it?" cannot be in the future')), 'form: future found time is blocked with a message')
+  FLAGS.interactive = false; LOG.length = 0
+  const email = GlideRecord.wrap(L, { number: 'LOST4', last_seen_date: fmt(Date.now() + 3 * 36e5) })
+  guardLostItemDate(email, null as any)
+  const fixed = Date.parse(String(email.getValue('last_seen_date')).replace(' ', 'T') + 'Z')
+  ok(!email.aborted && Math.abs(fixed - Date.now()) < 6e4 && LOG.some(l => l.startsWith('WARN Future last_seen_date')), 'email/WhatsApp: future time is set to now and logged, report kept')
+  const empty = GlideRecord.wrap(L, { number: 'LOST5', last_seen_date: '' })
+  guardLostItemDate(empty, null as any)
+  ok(!empty.aborted, 'no date given is left alone')
+  FLAGS.interactive = true
+}
 
 // ---- daily pickup reminder (scheduled script) ----
 reset(); EVENTS.length = 0

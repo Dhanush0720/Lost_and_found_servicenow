@@ -420,6 +420,10 @@ declare global {
                         table: 'sys_script'
                         id: '3001c94d8c4d455cb207d7ab9b7ebc62'
                     }
+                    br_found_item_future_date: {
+                        table: 'sys_script'
+                        id: '316db61543bb46179ad208f1e33d0554'
+                    }
                     br_found_lifecycle_audit: {
                         table: 'sys_script'
                         id: '005d8807082a4809a537ef66c6f26dfb'
@@ -427,6 +431,10 @@ declare global {
                     br_found_lifecycle_guard: {
                         table: 'sys_script'
                         id: '5cc5182ab97444ffa44ae3f22b55f2ad'
+                    }
+                    br_lost_item_future_date: {
+                        table: 'sys_script'
+                        id: '3510071692444069b9c36d1dfcab1a9b'
                     }
                     br_match_accepted: {
                         table: 'sys_script'
@@ -1399,6 +1407,10 @@ declare global {
                     'src_server_business-rules_found-item-lifecycle_ts': {
                         table: 'sys_module'
                         id: 'fbae930465704d9ea8404fe9560a0204'
+                    }
+                    'src_server_business-rules_future-date-guard_ts': {
+                        table: 'sys_module'
+                        id: 'ce193dde77d54690a8c37943c131dcf6'
                     }
                     'src_server_business-rules_match-accepted_ts': {
                         table: 'sys_module'

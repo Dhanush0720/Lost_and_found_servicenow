@@ -6,14 +6,16 @@ export const ROLES: string[] = []
 export const EVENTS: any[] = []
 export const ATT_B64: Record<string, string> = {}
 export const HTTP: { calls: any[], reply: (body: any) => { status: number, body: string } } = { calls: [], reply: () => ({ status: 500, body: '' }) }
+export const FLAGS = { interactive: true }
 export const gs = {
+  isInteractive() { return FLAGS.interactive },
   getProperty(k: string, d?: string) { return k in PROPS ? PROPS[k] : (d ?? '') },
   warn(m: string) { LOG.push('WARN ' + m) }, error(m: string) { LOG.push('ERR ' + m) }, info(m: string) { LOG.push('INFO ' + m) },
   addErrorMessage(m: string) { LOG.push('MSG ' + m) }, addInfoMessage(m: string) { LOG.push('INFO_MSG ' + m) }, hasRole(r: string) { return ROLES.includes(r) }, getUserID() { return 'ME' }, getUserName() { return 'me' },
   daysAgoStart(n: number) { return new Date(Date.now() - n * 864e5).toISOString().slice(0, 10) + ' 00:00:00' },
   eventQueue(n: string, gr: any, p1: string, p2: string) { EVENTS.push({ n, p1 }) },
 }
-export class GlideDateTime { v: number; constructor(s?: string) { this.v = s ? Date.parse(String(s).replace(' ', 'T') + 'Z') : Date.now() } getNumericValue() { return this.v } addDaysUTC(d: number) { this.v += d * 864e5 } toString() { return new Date(this.v).toISOString() } }
+export class GlideDateTime { v: number; constructor(s?: string) { this.v = s ? Date.parse(String(s).replace(' ', 'T') + 'Z') : Date.now() } getNumericValue() { return this.v } addDaysUTC(d: number) { this.v += d * 864e5 } toString() { return new Date(this.v).toISOString() } getValue() { return new Date(this.v).toISOString().slice(0, 19).replace('T', ' ') } }
 let seq = 0
 const cmp = (r: any, [f, op, v]: any[]) => {
   const x = String(r[f] ?? '')
