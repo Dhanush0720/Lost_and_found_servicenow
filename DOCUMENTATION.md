@@ -367,7 +367,7 @@ Branch `feat/servicenow-native`. Day 1 deployed to the PDI on 2026-12-07, the da
 | Data policies (claim approver, returned item storage) | Code | Installed and active on the PDI | Not exercised: they only apply to web service and import writes |
 | Knowledge base *Lost & Found Help* | Code | Installed on the PDI; a student can read all 3 articles | Works; portal list not viewed as a student; article numbers blank |
 | Dashboard *Lost & Found Desk* (Platform Analytics) | Code | Deployed 2026-12-09 and opened in the browser: the three single scores matched list counts (28, 3, 3) and all 6 report widgets rendered | Works |
-| Workspace *Lost & Found Desk* (Next Experience) | Code | Builds; not deployed yet | Untested |
+| Workspace *Lost & Found Desk* (Next Experience) | Code | Deployed 2026-12-09; workspace, routes, screens, lists and route ACL all present on the PDI; `/now/lost-found-desk/home` shows "Page not found" for admin, while the out-of-box Asset Workspace opens | Not working yet |
 | Virtual Agent topic *Report a lost item* | Manual (`SERVICENOW_MANUAL_STEPS.md`) | Not built: no SDK API, plugin inactive on the PDI | Not done |
 | AI matcher on the Generative AI Controller | Documented (`NOW_ASSIST_NOTE.md`) | Controller not installed on the PDI, so no code change | Not done, by design |
 | SLAs for claims | Documented (`SLA_DESIGN_NOTE.md`) | Design only | Not done, by design |
