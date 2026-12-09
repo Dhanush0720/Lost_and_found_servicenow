@@ -167,7 +167,7 @@ Enforced by *Claim Validation and Integrity Guard* (`claim-validation.ts`) and *
 | Security | 6 roles, 2 groups, 56 ACLs (table and field level), cross-scope privileges | `src/fluent/security/` |
 | User interface | Service Portal `/lost_found` with 4 widgets; platform forms, UI policies and an application menu | `src/fluent/service-portal/`, `src/fluent/forms/`, `src/fluent/navigation/` |
 | Notifications | 11 email notifications (record- and event-triggered) | `src/fluent/notifications/` |
-| Reporting | 6 native reports | `src/fluent/reports/reports.now.ts` |
+| Reporting | 6 native reports; Platform Analytics dashboard *Lost & Found Desk* (3 single scores plus the 6 reports as widgets) | `src/fluent/reports/reports.now.ts`, `src/fluent/dashboards/desk-dashboard.now.ts` |
 
 ### 3.1 Tables
 
@@ -236,7 +236,7 @@ Like every ServiceNow notification, these skip the user who caused the event ("S
 
 ### 3.5 Reports
 
-Lost reports by state · Found items by category · Found items by location (hot spots) · Staff match decisions by scoring method · Items in disposal review · Registrations by state. Find them under **Reports → View / Run**, search "Lost & Found".
+Lost reports by state · Found items by category · Found items by location (hot spots) · Staff match decisions by scoring method · Items in disposal review · Registrations by state. Find them under **Reports → View / Run**, search "Lost & Found". The dashboard is under **Platform Analytics → Dashboards**, *Lost & Found Desk*; desk staff can read it, Lost & Found admins can edit it. Its widgets repeat the reports' filters (a widget cannot point at a saved report), so a change to a report's filter must be made in the dashboard file too.
 
 ### 3.6 System properties (`x_2334487_lost_and.*`)
 
@@ -361,6 +361,7 @@ Branch `feat/servicenow-native`, deployed to the PDI on 2026-12-07.
 | Assignment to Desk Staff | Code | Unit tests; checked on 2 found items and 1 claim on the PDI | Works; backfill script not run |
 | Data policies (claim approver, returned item storage) | Code | Installed and active on the PDI | Not exercised: they only apply to web service and import writes |
 | Knowledge base *Lost & Found Help* | Code | Installed on the PDI; a student can read all 3 articles | Works; portal list not viewed as a student; article numbers blank |
+| Dashboard *Lost & Found Desk* (Platform Analytics) | Code | Deployed 2026-12-09 and opened in the browser: the three single scores matched list counts (28, 3, 3) and all 6 report widgets rendered | Works |
 
 Presentation lines:
 - **Service Catalog:** students can report a lost item or hand one in from the standard Service Catalog, and the record goes through the same matching and checks as the portal.
@@ -369,4 +370,5 @@ Presentation lines:
 - **Inbound email:** an email with the subject "Lost: black Samsung phone" becomes a lost report for the sender.
 - **Assignment:** every new found item and claim lands in the Desk Staff group's queue, with "My Group" lists in the menu.
 - **Data policies:** the approver and returned-item rules hold for imports and integrations too, not only on forms.
+- **Dashboard:** one Platform Analytics page shows the desk what is waiting (open lost reports, claims to verify, claims waiting over two days) above the six reports.
 - **Knowledge:** three short help articles answer how to report, hand in and claim, and the portal links to them.

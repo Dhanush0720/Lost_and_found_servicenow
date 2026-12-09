@@ -57,6 +57,7 @@ If the app has no address for someone, nothing is sent. Examples are a portal us
 | Desk queue | `assignment_group` on found items and claims | **Lost and Found → Found Items for My Group** and **Claims to Verify** |
 | Rules for integrations | Data policies | **System Policy → Rules → Data Policies** |
 | Help articles | Knowledge base *Lost & Found Help* | Student portal home, *Help*; or **Knowledge → Articles** |
+| Desk dashboard | Platform Analytics dashboard | **Platform Analytics → Dashboards**, *Lost & Found Desk* |
 | Automated platform test | ATF | **Automated Test Framework → Tests**, *Lost & Found: lost report to returned custody* |
 
 Key figure definitions used by the desk console:
@@ -161,6 +162,7 @@ Run on 2026-12-07:
 - [ ] A `Lost: <item>` email creates a lost report (email receiving is off on the PDI).
 - [ ] Data policies refuse a REST update that approves a claim without an approver.
 - [ ] The student portal home shows the Help list.
+- [x] (2026-12-09) Dashboard *Lost & Found Desk*: single scores 28 / 3 / 3 match the lists; all six report widgets render, the disposal list shows FOUND0001068.
 
 ## 7. Known limits
 
