@@ -610,7 +610,9 @@ api.controller = function ($scope, spUtil, $window, $interval) {
         ];
     }
 
-    c.chat = { open: false, messages: [], answers: {}, labels: {}, step: 0, draft: '', draftDate: null, hint: '', done: false };
+    // Steps are built once per conversation (and again once lost/found is known): building them on every
+    // digest gives ng-repeat new arrays each time and Angular aborts with an infinite digest
+    c.chat = { open: false, messages: [], answers: {}, labels: {}, steps: [], step: 0, draft: '', draftDate: null, hint: '', done: false };
 
     function say(from, text) {
         c.chat.messages.push({ from: from, text: text });
@@ -635,17 +637,20 @@ api.controller = function ($scope, spUtil, $window, $interval) {
     }
 
     function askCurrent() {
-        var step = chatSteps()[c.chat.step];
+        var step = c.chat.steps[c.chat.step];
         say('desk', step.key === 'confirm' ? summary() : step.ask);
     }
 
     c.chatStep = function () {
-        return chatSteps()[c.chat.step] || {};
+        return c.chat.steps[c.chat.step] || {};
     };
 
     c.chatOpen = function () {
         c.chat.open = true;
-        if (!c.chat.messages.length) askCurrent();
+        if (!c.chat.messages.length) {
+            c.chat.steps = chatSteps();
+            askCurrent();
+        }
     };
 
     c.chatClose = function () {
@@ -659,6 +664,7 @@ api.controller = function ($scope, spUtil, $window, $interval) {
         c.chat.step = 0;
         c.chat.hint = '';
         c.chat.done = false;
+        c.chat.steps = chatSteps();
         askCurrent();
     }
 
@@ -688,7 +694,7 @@ api.controller = function ($scope, spUtil, $window, $interval) {
                 say('desk', a.mode === 'lost'
                     ? 'The desk checks every item that is handed in against your report. You will get an email if there is a likely match.'
                     : 'Thank you. Please bring the item to the Lost & Found desk.');
-                c.chat.step = chatSteps().length;
+                c.chat.step = c.chat.steps.length;
                 c.chat.done = true;
             }
         }, function () {
@@ -713,6 +719,7 @@ api.controller = function ($scope, spUtil, $window, $interval) {
         }
         c.chat.answers[step.key] = value;
         c.chat.labels[step.key] = label;
+        if (step.key === 'mode') c.chat.steps = chatSteps();
         say('user', label);
         c.chat.step++;
         c.chat.draft = '';
