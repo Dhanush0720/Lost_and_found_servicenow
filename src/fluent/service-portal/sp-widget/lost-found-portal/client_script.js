@@ -691,9 +691,12 @@ api.controller = function ($scope, spUtil, $window, $interval) {
             var ok = response.data && response.data.messageType === 'success';
             say('desk', (response.data && response.data.message) || 'Something went wrong. Please try again.');
             if (ok) {
-                say('desk', a.mode === 'lost'
-                    ? 'The desk checks every item that is handed in against your report. You will get an email if there is a likely match.'
-                    : 'Thank you. Please bring the item to the Lost & Found desk.');
+                var inCustody = response.data.roleProfile && response.data.roleProfile.canManageClaims;
+                if (a.mode === 'lost') {
+                    say('desk', 'The desk checks every item that is handed in against your report. You will get an email if there is a likely match.');
+                } else if (!inCustody) {
+                    say('desk', 'Thank you. Please bring the item to the Lost & Found desk.');
+                }
                 c.chat.step = c.chat.steps.length;
                 c.chat.done = true;
             }
