@@ -1253,3 +1253,10 @@ textarea.lf-i {
 @media (max-width: 480px) {
   .lf-chat { right: 16px; bottom: 16px; }
 }
+
+/* Questions swap instantly; an enter/leave transition left the previous control on screen */
+.lf-chat .ng-enter,
+.lf-chat .ng-leave {
+  transition: none !important;
+  animation: none !important;
+}

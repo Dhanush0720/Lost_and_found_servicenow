@@ -101,6 +101,18 @@
         if (gdt.compareTo(nowPlus) > 0) return null;
         return gdt;
     }
+    // The browser also sends the moment as epoch milliseconds, which does not depend on the user's
+    // ServiceNow time zone matching the browser's; prefer it when present
+    function parseEpochMs(v) {
+        var ms = parseInt(v, 10);
+        if (!ms) return null;
+        var gdt = new GlideDateTime();
+        gdt.setNumericValue(ms);
+        var nowPlus = new GlideDateTime();
+        nowPlus.addSeconds(600);
+        if (gdt.compareTo(nowPlus) > 0) return null;
+        return gdt;
+    }
     function text(v, max) {
         return String(v || '').trim().substring(0, max);
     }
@@ -178,8 +190,8 @@
             // Report Lost Item (available to all authenticated users)
             if (input.action === 'report_lost') {
                 var lostLocId = validLocationId(input.last_seen_location);
-                var lostWhen = parseUserDateTime(input.last_seen_date);
-                if (!text(input.item_title, 200) || !lostLocId || !input.last_seen_date) {
+                var lostWhen = input.when_epoch ? parseEpochMs(input.when_epoch) : parseUserDateTime(input.last_seen_date);
+                if (!text(input.item_title, 200) || !lostLocId || (!input.last_seen_date && !input.when_epoch)) {
                     data.message = "Item title, a valid last seen location, and last seen date/time are required.";
                     data.messageType = "error";
                 } else if (!lostWhen) {
@@ -209,8 +221,8 @@
             // Log Found Item (available to all authenticated users including students)
             if (input.action === 'log_found') {
                 var foundLocId = validLocationId(input.found_location);
-                var foundWhen = parseUserDateTime(input.found_date);
-                if (!text(input.item_title, 200) || !foundLocId || !input.found_date) {
+                var foundWhen = input.when_epoch ? parseEpochMs(input.when_epoch) : parseUserDateTime(input.found_date);
+                if (!text(input.item_title, 200) || !foundLocId || (!input.found_date && !input.when_epoch)) {
                     data.message = "Item title, a valid found location, and found date/time are required.";
                     data.messageType = "error";
                 } else if (!foundWhen) {

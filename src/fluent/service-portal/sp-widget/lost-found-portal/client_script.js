@@ -386,6 +386,7 @@ api.controller = function ($scope, spUtil, $window, $interval) {
             found_location: c.newReport.location,
             last_seen_date: c.newReport.date,
             found_date: c.newReport.date,
+            when_epoch: c.newReport.date ? new Date(c.newReport.date).getTime() : '',
             storage_location: c.newReport.storage_location,
             photo_data: c.newReport.photo_data
         }).then(function (response) {
@@ -675,7 +676,8 @@ api.controller = function ($scope, spUtil, $window, $interval) {
             last_seen_location: a.location,
             found_location: a.location,
             last_seen_date: a.date,
-            found_date: a.date
+            found_date: a.date,
+            when_epoch: a.epoch
         }).then(function (response) {
             c.isSubmitting = false;
             c.chat.hint = '';
@@ -706,6 +708,7 @@ api.controller = function ($scope, spUtil, $window, $interval) {
         if (step.key === 'date') {
             var d = new Date();
             if (value === 'hour') d.setHours(d.getHours() - 1);
+            c.chat.answers.epoch = d.getTime();
             value = localStamp(d);
         }
         c.chat.answers[step.key] = value;
@@ -724,6 +727,7 @@ api.controller = function ($scope, spUtil, $window, $interval) {
             if (c.chat.draftDate.getTime() > Date.now() + 600000) { c.chat.hint = 'That time is in the future.'; return; }
             var stamp = localStamp(c.chat.draftDate);
             c.chat.answers.date = stamp;
+            c.chat.answers.epoch = c.chat.draftDate.getTime();
             c.chat.labels.date = stamp.replace('T', ' ');
             say('user', c.chat.labels.date);
             c.chat.step++;
