@@ -115,7 +115,6 @@ All three opened on 2026-12-09. The catalog forms were opened, not submitted, in
 - **Desk workspace for staff:** `lf.staff` gets "Access Denied". Record the workspace as `admin`.
 - **Email:** notifications are created on the instance but not delivered (no SMTP account). Inbound email reporting was never run. Do not show either.
 - **Report by chat date picker:** the picker itself was not tried by hand; use **Just now** or **About an hour ago**.
-- **Mobile layout of the chat:** a fix that keeps the chat button above the phone tab bar is committed but not yet deployed. Record on a desktop-width window.
 - Do not say "100% accurate", "AI-powered" or "fully automatic". The desk always decides.
 
 ## 6. Records already on the instance
