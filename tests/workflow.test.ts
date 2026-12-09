@@ -5,6 +5,7 @@ import { guardFoundLifecycle, onFoundLifecycleChange, suggestDisposalMethod } fr
 import { onClaimStateChange } from '../src/server/business-rules/claim-state-change.ts'
 import { validateClaimBeforeSave } from '../src/server/business-rules/claim-validation.ts'
 import { prepareClaim } from '../src/server/catalog/record-producers.ts'
+import { sendPickupReminders } from '../src/server/scheduled/pickup-reminder.ts'
 import { onMatchBecameHigh } from '../src/server/business-rules/match-high-event.ts'
 import { createLostReportFromEmail } from '../src/server/email/lost-report-email.ts'
 import { routeToDeskGroup } from '../src/server/business-rules/desk-routing.ts'
@@ -95,6 +96,13 @@ let claimRec = GlideRecord.wrap(C, { lost_item: 'L1', proof_of_ownership: 'blue 
 ok(claimRec.cur.found_item === 'F1' && claimRec.cur.claimant === 'ME' && claimRec.cur.verification_state === 'submitted', 'catalog claim takes the found item from the accepted match')
 claimRec = GlideRecord.wrap(C, { lost_item: 'L9' }); prepareClaim(null, claimRec)
 ok(!claimRec.cur.found_item, 'no accepted match: no found item set, validation then refuses it')
+
+// ---- daily pickup reminder (scheduled script) ----
+reset(); EVENTS.length = 0
+DB[C] = [{ sys_id: 'c1', verification_state: 'approved', reviewed_on: '2020-01-01 10:00:00' },
+         { sys_id: 'c2', verification_state: 'approved', reviewed_on: new Date().toISOString().slice(0, 10) + ' 10:00:00' },
+         { sys_id: 'c3', verification_state: 'completed', reviewed_on: '2020-01-01 10:00:00' }]
+ok(sendPickupReminders() === 1 && EVENTS.filter(e => e.n === 'x_2334487_lost_and.claim.pickup_reminder').length === 1, 'pickup reminder only for claims approved over 3 days ago and not collected')
 
 // ---- events behind the emails ----
 reset(); DB[F] = [{ sys_id: 'F1', state: 'matched' }]; DB[CL] = []

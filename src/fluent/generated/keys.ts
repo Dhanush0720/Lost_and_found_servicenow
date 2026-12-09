@@ -272,6 +272,7 @@ declare global {
                     act_fire_pickup_reminder: {
                         table: 'sys_hub_action_instance_v2'
                         id: '524b9bbe49904881a46f2379087c62e0'
+                        deleted: true
                     }
                     act_log_ageing_alert: {
                         table: 'sys_hub_action_instance_v2'
@@ -288,6 +289,7 @@ declare global {
                     act_lookup_waiting_claims: {
                         table: 'sys_hub_action_instance_v2'
                         id: 'dcb11ec00a474a6eadefb5ebe92c0629'
+                        deleted: true
                     }
                     act_retention_flag: {
                         table: 'sys_hub_action_instance_v2'
@@ -852,6 +854,7 @@ declare global {
                     each_waiting_claim: {
                         table: 'sys_hub_flow_logic_instance_v2'
                         id: 'a01fa1a8e7964432a236a1d4947696c7'
+                        deleted: true
                     }
                     elseif_disposal_rejected: {
                         table: 'sys_hub_flow_logic_instance_v2'
@@ -892,6 +895,7 @@ declare global {
                     flow_daily_pickup_reminder: {
                         table: 'sys_hub_flow'
                         id: '6b0905a904e9490186e9e800570740a6'
+                        deleted: true
                     }
                     flow_disposal_approval: {
                         table: 'sys_hub_flow'
@@ -952,6 +956,10 @@ declare global {
                     inst_lost_found_search: {
                         table: 'sp_instance'
                         id: '3ccac66820274041a5d585415a39cf14'
+                    }
+                    job_daily_pickup_reminder: {
+                        table: 'sysauto_script'
+                        id: 'c7c503adce5d439cbd7378dd86b3d525'
                     }
                     kb_article_claim_item: {
                         table: 'kb_knowledge'
@@ -1438,6 +1446,10 @@ declare global {
                         id: 'a466097a8cd34872b6108687e95caf0f'
                         deleted: true
                     }
+                    'src_server_scheduled_pickup-reminder_ts': {
+                        table: 'sys_module'
+                        id: '8573f5c8898a4855ba56269acd6a8a27'
+                    }
                     trig_claim_approved: {
                         table: 'sys_hub_trigger_instance_v2'
                         id: 'f94ea369789648ef9a055520575ea798'
@@ -1449,6 +1461,7 @@ declare global {
                     trig_daily_pickup_reminder: {
                         table: 'sys_hub_trigger_instance_v2'
                         id: 'ee456c73f617494ca2c8e5f939292d26'
+                        deleted: true
                     }
                     trig_disposal_review: {
                         table: 'sys_hub_trigger_instance_v2'
