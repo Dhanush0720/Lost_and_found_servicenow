@@ -3269,6 +3269,21 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_section'
+                        id: '28e214fb942345e7a0209db9a3252aee'
+                        key: {
+                            name: 'x_2334487_lost_and_match'
+                            caption: 'Photo comparison'
+                            view: {
+                                id: 'Default view'
+                                key: {
+                                    name: 'NULL'
+                                }
+                            }
+                            sys_domain: 'global'
+                        }
+                    },
+                    {
                         table: 'item_option_new'
                         id: '298ce6fb07224b589398b1323ef85211'
                         key: {
@@ -3334,6 +3349,28 @@ declare global {
                         key: {
                             name: 'x_2334487_lost_and_lost_item'
                             element: 'wa_sender_name'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '2ab2784a95254498ab016cd1bfd7093f'
+                        key: {
+                            sys_ui_section: {
+                                id: '28e214fb942345e7a0209db9a3252aee'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Photo comparison'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'lost_item.ai_photo_status'
+                            position: '1'
                         }
                     },
                     {
@@ -4887,6 +4924,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '4f6de5b709594517b9412044ff289dc5'
+                        key: {
+                            sys_ui_section: {
+                                id: '28e214fb942345e7a0209db9a3252aee'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Photo comparison'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'found_item.ai_photo_tags'
+                            position: '7'
+                        }
+                    },
+                    {
                         table: 'par_dashboard_permission'
                         id: '4ffc2fd22dea474a8e40dcfe756cd76f'
                         key: {
@@ -6065,6 +6124,28 @@ declare global {
                                 }
                             }
                             value: 'keys'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '6778c8f06c244333a5099be09044c123'
+                        key: {
+                            sys_ui_section: {
+                                id: '28e214fb942345e7a0209db9a3252aee'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Photo comparison'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.begin_split'
+                            position: '0'
                         }
                     },
                     {
@@ -7469,6 +7550,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '88c060e1c6654f118f407a6161cb2f39'
+                        key: {
+                            sys_ui_section: {
+                                id: '28e214fb942345e7a0209db9a3252aee'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Photo comparison'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'lost_item.ai_photo_description'
+                            position: '2'
+                        }
+                    },
+                    {
                         table: 'item_option_new'
                         id: '8947eb0347864cfc84971c83abb416ea'
                         key: {
@@ -7576,6 +7679,28 @@ declare global {
                             value: 'stored'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '8c779957ecdd49a8933646c16db6c96f'
+                        key: {
+                            sys_ui_section: {
+                                id: '28e214fb942345e7a0209db9a3252aee'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Photo comparison'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.split'
+                            position: '4'
                         }
                     },
                     {
@@ -8212,6 +8337,39 @@ declare global {
                         key: {
                             name: 'x_2334487_lost_and_registration'
                             element: 'first_name'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_form_section'
+                        id: 'a04613c242f340ad922351b74b8041d4'
+                        key: {
+                            sys_ui_form: {
+                                id: '16dacc1b0a924ced91bd6c50ba6b803c'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            sys_ui_section: {
+                                id: '28e214fb942345e7a0209db9a3252aee'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Photo comparison'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
                         }
                     },
                     {
@@ -9240,6 +9398,28 @@ declare global {
                                     sys_domain: 'global'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'bdd85f2271794e459f03f922bec34eb0'
+                        key: {
+                            sys_ui_section: {
+                                id: '28e214fb942345e7a0209db9a3252aee'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Photo comparison'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'found_item.ai_photo_description'
+                            position: '6'
                         }
                     },
                     {
@@ -10973,6 +11153,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: 'ef7bd0ea7ab84f00991851618a401a3d'
+                        key: {
+                            sys_ui_section: {
+                                id: '28e214fb942345e7a0209db9a3252aee'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Photo comparison'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.end_split'
+                            position: '8'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: 'efb4944c1db0411393039bcc8ef9cf04'
                         key: {
@@ -11105,6 +11307,50 @@ declare global {
                             }
                             element: 'notes'
                             position: '6'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'f1f0a0006403428fb0a9fef936c007cd'
+                        key: {
+                            sys_ui_section: {
+                                id: '28e214fb942345e7a0209db9a3252aee'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Photo comparison'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'found_item.ai_photo_status'
+                            position: '5'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'f20db5edad61410cabcf98fdd7aee4d6'
+                        key: {
+                            sys_ui_section: {
+                                id: '28e214fb942345e7a0209db9a3252aee'
+                                key: {
+                                    name: 'x_2334487_lost_and_match'
+                                    caption: 'Photo comparison'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'lost_item.ai_photo_tags'
+                            position: '3'
                         }
                     },
                     {
