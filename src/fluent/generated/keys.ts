@@ -367,6 +367,7 @@ declare global {
                     br_async_wa_claim_notify: {
                         table: 'sys_script'
                         id: '83347a9009594327b41ceed98732af67'
+                        deleted: true
                     }
                     br_async_wa_match_alert: {
                         table: 'sys_script'
@@ -1107,22 +1108,27 @@ declare global {
                     prop_desk_phone_number: {
                         table: 'sys_properties'
                         id: 'feefb315d25c451fa4f7555e854964ad'
+                        deleted: true
                     }
                     prop_openwa_api_key: {
                         table: 'sys_properties'
                         id: '65622819397b48f6a2b30c034fcfd1e7'
+                        deleted: true
                     }
                     prop_openwa_api_url: {
                         table: 'sys_properties'
                         id: 'a5cedb3ded8c415cb11492a601d158ec'
+                        deleted: true
                     }
                     prop_openwa_enabled: {
                         table: 'sys_properties'
                         id: 'a4367b8bbeab42afa45100e211295bca'
+                        deleted: true
                     }
                     prop_openwa_session_id: {
                         table: 'sys_properties'
                         id: 'b706910aca11462bacf964e4d9b2e76d'
+                        deleted: true
                     }
                     prop_reg_allowed_domains: {
                         table: 'sys_properties'
@@ -1143,6 +1149,7 @@ declare global {
                     prop_retention_purge_enabled: {
                         table: 'sys_properties'
                         id: 'b6d73cdf614241f48ec916cf55d14469'
+                        deleted: true
                     }
                     prop_review_target_hours: {
                         table: 'sys_properties'
@@ -1151,26 +1158,32 @@ declare global {
                     prop_twilio_account_sid: {
                         table: 'sys_properties'
                         id: 'cbcc57bad27547ada967e0cca0be83d9'
+                        deleted: true
                     }
                     prop_twilio_auth_token: {
                         table: 'sys_properties'
                         id: '397f968aaae2483ba066e5a83e957940'
+                        deleted: true
                     }
                     prop_twilio_enabled: {
                         table: 'sys_properties'
                         id: 'ab5dacd180ef4531b1346218d773cc4a'
+                        deleted: true
                     }
                     prop_twilio_from_number: {
                         table: 'sys_properties'
                         id: '2893fa42198b43009a19b2b03248ca47'
+                        deleted: true
                     }
                     prop_whatsapp_provider: {
                         table: 'sys_properties'
                         id: '1397e3d232ab4b4483997f52a3beb3e8'
+                        deleted: true
                     }
                     prop_whatsapp_webhook_secret: {
                         table: 'sys_properties'
                         id: 'ccec5a742826439391a52972ce47e175'
+                        deleted: true
                     }
                     report_disposal_review: {
                         table: 'sys_report'
@@ -1199,6 +1212,7 @@ declare global {
                     route_whatsapp_inbound: {
                         table: 'sys_ws_operation'
                         id: '2dabac76a02f4422b66ec970115f9b0e'
+                        deleted: true
                     }
                     row_lf_desk: {
                         table: 'sp_row'
@@ -1243,10 +1257,15 @@ declare global {
                     'src_server_business-rules_async-whatsapp-notifications_ts': {
                         table: 'sys_module'
                         id: 'bb579c921772401eb05886b9aecc8464'
+                        deleted: true
                     }
                     'src_server_business-rules_cascade-delete-matches_ts': {
                         table: 'sys_module'
                         id: '9bbb271223e44df188f40ce1f1bf60cb'
+                    }
+                    'src_server_business-rules_category-detect_ts': {
+                        table: 'sys_module'
+                        id: 'f6c8c8c0432846509f739257ca6259af'
                     }
                     'src_server_business-rules_claim-state-change_ts': {
                         table: 'sys_module'
@@ -1275,6 +1294,10 @@ declare global {
                     'src_server_business-rules_match-accepted_ts': {
                         table: 'sys_module'
                         id: '2ff39d1fa02041b58d83d70a0ba540ea'
+                    }
+                    'src_server_business-rules_match-high-event_ts': {
+                        table: 'sys_module'
+                        id: 'df3024be0b2f4649b26010ca3c3c5c97'
                     }
                     'src_server_business-rules_match-review-stamp_ts': {
                         table: 'sys_module'
@@ -1311,10 +1334,12 @@ declare global {
                     'src_server_integrations_twilio-service_ts': {
                         table: 'sys_module'
                         id: '97bb3cb0b2dd41bfae0f228635940e0d'
+                        deleted: true
                     }
                     'src_server_integrations_whatsapp-webhook-handler_ts': {
                         table: 'sys_module'
                         id: 'a466097a8cd34872b6108687e95caf0f'
+                        deleted: true
                     }
                     trig_claim_approved: {
                         table: 'sys_hub_trigger_instance_v2'
@@ -1339,6 +1364,7 @@ declare global {
                     whatsapp_inbound_api: {
                         table: 'sys_ws_definition'
                         id: '8437529cbe2a4717b2ef91857e51170e'
+                        deleted: true
                     }
                     widget_lf_desk: {
                         table: 'sp_widget'

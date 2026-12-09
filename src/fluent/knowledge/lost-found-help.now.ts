@@ -35,12 +35,10 @@ Record({
         short_description: 'How to report something you lost',
         workflow_state: 'published',
         text: `<p>Report it as soon as you notice. Every item handed in at the desk is checked against open reports, and the desk reviews likely matches before you hear about them.</p>
-<h3>Four ways to report</h3>
+<h3>Two ways to report</h3>
 <ul>
-<li><b>Lost &amp; Found portal</b>: <i>I lost something</i> on the home page.</li>
-<li><b>Service Catalog</b>: Lost &amp; Found &gt; <i>Report a lost item</i>.</li>
+<li><b>Service Portal or Service Catalog</b>: Lost &amp; Found &gt; <i>Report a lost item</i>.</li>
 <li><b>Email</b>: send a message with the subject <code>Lost: &lt;item&gt;</code>, for example <code>Lost: Black Samsung Galaxy S23</code>. Describe it in the body. Use the email address on your Lost &amp; Found account.</li>
-<li><b>WhatsApp</b>: message the desk number. Register with the same mobile number so the report is linked to you.</li>
 </ul>
 <h3>What helps the match</h3>
 <p>Brand, colour, where and when you last saw it, and marks such as a cracked corner, stickers or a name inside. Keep one detail to yourself: you will need it to prove the item is yours.</p>`,
@@ -56,7 +54,7 @@ Record({
         workflow_state: 'published',
         text: `<p>Thank you for handing it in. Record it first, then bring it to the Lost &amp; Found desk.</p>
 <ol>
-<li>Record it in the portal (<i>I found something</i>), in the Service Catalog (<i>Hand in a found item</i>) or by WhatsApp.</li>
+<li>Record it in the Service Portal or Service Catalog: Lost &amp; Found &gt; <i>Hand in a found item</i>.</li>
 <li>Bring it to the desk. Until the desk confirms it has the item, the report shows <i>Awaiting desk drop-off</i> and nobody can claim it.</li>
 <li>The desk stores it and logs every movement in the custody log.</li>
 </ol>

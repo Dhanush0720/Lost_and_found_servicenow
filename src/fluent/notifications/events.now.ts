@@ -9,7 +9,7 @@ export const eventMatchHigh = Record({
         event_name: 'x_2334487_lost_and.match.high',
         table: 'x_2334487_lost_and_match',
         description: 'A match suggestion reached the High band (parm1 = confidence score)',
-        fired_by: 'Business Rule: High Match Alert (event and WhatsApp)',
+        fired_by: 'Business Rule: High Match Alert (event)',
     },
 })
 

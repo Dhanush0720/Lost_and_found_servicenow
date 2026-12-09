@@ -4,7 +4,7 @@ import { guardRegistrationDecision, onRegistrationDecision, linkWhatsAppReports 
 import { guardFoundLifecycle, onFoundLifecycleChange, suggestDisposalMethod } from '../src/server/business-rules/found-item-lifecycle.ts'
 import { aiRerankFoundItem } from '../src/server/business-rules/ai-matcher.ts'
 import { onClaimStateChange } from '../src/server/business-rules/claim-state-change.ts'
-import { onMatchBecameHigh } from '../src/server/business-rules/async-whatsapp-notifications.ts'
+import { onMatchBecameHigh } from '../src/server/business-rules/match-high-event.ts'
 import { createLostReportFromEmail } from '../src/server/email/lost-report-email.ts'
 import { routeToDeskGroup } from '../src/server/business-rules/desk-routing.ts'
 let pass = 0, fail = 0

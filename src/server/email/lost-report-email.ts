@@ -1,10 +1,10 @@
-import { detectWhatsAppCategory } from '../integrations/whatsapp-webhook-handler.ts'
+import { detectCategory } from '../business-rules/category-detect.ts'
 
 var SUBJECT_PREFIX = /^\s*lost\s*:\s*/i
 
 /**
  * Inbound email action "Lost: <item>". The subject after the prefix becomes the item title and the body the
- * description; the category uses the same whole-word rules as WhatsApp. The sender must be a known user,
+ * description; the category comes from whole-word rules. The sender must be a known user,
  * which the action's required role already guarantees, so the report always has a reporter to email back.
  */
 export function createLostReportFromEmail(current: any, _event: any, email: any, logger: any, _classifier: any): void {
@@ -16,8 +16,8 @@ export function createLostReportFromEmail(current: any, _event: any, email: any,
     }
     var body = String(email.body_text || '').trim()
     // The subject names the item; the body only decides when the subject alone is unclear
-    var category = detectWhatsAppCategory(title)
-    if (category === 'other') category = detectWhatsAppCategory(body)
+    var category = detectCategory(title)
+    if (category === 'other') category = detectCategory(body)
     current.setValue('item_title', title)
     current.setValue('category', category)
     current.setValue('description', body.substring(0, 4000))
