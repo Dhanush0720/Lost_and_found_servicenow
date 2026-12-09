@@ -4,7 +4,7 @@ import { guardRegistrationDecision, onRegistrationDecision, linkWhatsAppReports 
 import { guardFoundLifecycle, onFoundLifecycleChange, suggestDisposalMethod } from '../src/server/business-rules/found-item-lifecycle.ts'
 import { onClaimStateChange } from '../src/server/business-rules/claim-state-change.ts'
 import { validateClaimBeforeSave } from '../src/server/business-rules/claim-validation.ts'
-import { prepareClaim, confirmClaim } from '../src/server/catalog/record-producers.ts'
+import { prepareClaim, confirmClaim, confirmLostReport, confirmFoundHandIn } from '../src/server/catalog/record-producers.ts'
 import { sendPickupReminders } from '../src/server/scheduled/pickup-reminder.ts'
 import { onMatchBecameHigh } from '../src/server/business-rules/match-high-event.ts'
 import { createLostReportFromEmail } from '../src/server/email/lost-report-email.ts'
@@ -98,6 +98,12 @@ claimRec = GlideRecord.wrap(C, { lost_item: 'L9' }); prepareClaim(null, claimRec
 ok(!claimRec.cur.found_item, 'no accepted match: no found item set, validation then refuses it')
 LOG.length = 0; confirmClaim(null, GlideRecord.wrap(C, { number: 'CLM0000042' }))
 ok(LOG.some(l => l.startsWith('INFO_MSG Claim CLM0000042 has been sent') && l.includes('photo ID')), 'claim confirmation names the claim and asks for photo ID')
+LOG.length = 0; confirmLostReport(null, GlideRecord.wrap('x_2334487_lost_and_lost_item', { number: 'LOST0000042' }))
+ok(LOG.some(l => l.startsWith('INFO_MSG Lost report LOST0000042 has been sent')), 'lost report confirmation names the report')
+LOG.length = 0; confirmFoundHandIn(null, GlideRecord.wrap('x_2334487_lost_and_found_item', { number: 'FOUND0000042', state: 'pending_dropoff' }))
+ok(LOG.some(l => l.includes('FOUND0000042') && l.includes('bring it to the Lost & Found desk')), 'student hand-in confirmation asks them to bring the item')
+LOG.length = 0; confirmFoundHandIn(null, GlideRecord.wrap('x_2334487_lost_and_found_item', { number: 'FOUND0000043', state: 'stored' }))
+ok(LOG.some(l => l.includes('FOUND0000043 is logged and stored')), 'desk hand-in confirmation says stored')
 
 // ---- daily pickup reminder (scheduled script) ----
 reset(); EVENTS.length = 0

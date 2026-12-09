@@ -11,7 +11,7 @@ import {
     ReferenceVariable,
     DateTimeVariable,
 } from '@servicenow/sdk/core'
-import { prepareLostReport, prepareFoundHandIn, prepareClaim, confirmClaim } from '../../server/catalog/record-producers'
+import { prepareLostReport, prepareFoundHandIn, prepareClaim, confirmClaim, confirmLostReport, confirmFoundHandIn } from '../../server/catalog/record-producers'
 
 // Out-of-box "Service Catalog" (sc_catalog), queried on the development instance
 const SERVICE_CATALOG = 'e0d08b13c3330100c8b837659bba8fb4'
@@ -68,8 +68,9 @@ export const producerReportLost = CatalogItemRecordProducer({
     hideDeliveryTime: true,
     hideSaveAsDraft: true,
     hideAddToWishList: true,
-    redirectUrl: 'generatedRecord',
+    redirectUrl: 'catalogHomePage',
     script: prepareLostReport,
+    postInsertScript: confirmLostReport,
     variables: {
         lost_title: SingleLineTextVariable({
             question: 'What did you lose?',
@@ -204,8 +205,9 @@ export const producerHandInFound = CatalogItemRecordProducer({
     hideDeliveryTime: true,
     hideSaveAsDraft: true,
     hideAddToWishList: true,
-    redirectUrl: 'generatedRecord',
+    redirectUrl: 'catalogHomePage',
     script: prepareFoundHandIn,
+    postInsertScript: confirmFoundHandIn,
     variables: {
         found_title: SingleLineTextVariable({
             question: 'What did you find?',

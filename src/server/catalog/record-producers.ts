@@ -49,3 +49,23 @@ export function confirmClaim(_producer: any, current: any): void {
             'Bring your photo ID when you come to collect it.'
     )
 }
+
+/** Post-insert script of "Report a lost item": plain confirmation instead of the generic ticket page. */
+export function confirmLostReport(_producer: any, current: any): void {
+    gs.addInfoMessage(
+        'Lost report ' + current.getValue('number') + ' has been sent to the Lost & Found desk. ' +
+            'We will email you if a matching item is handed in.'
+    )
+}
+
+/** Post-insert script of "Hand in a found item": tells students to bring the item; desk entries are already stored. */
+export function confirmFoundHandIn(_producer: any, current: any): void {
+    var number = current.getValue('number')
+    if (String(current.getValue('state')) === 'pending_dropoff') {
+        gs.addInfoMessage(
+            'Thank you. Found item ' + number + ' is logged. Please bring it to the Lost & Found desk so it can be stored.'
+        )
+    } else {
+        gs.addInfoMessage('Found item ' + number + ' is logged and stored.')
+    }
+}
