@@ -166,7 +166,9 @@ export const producerClaimFound = CatalogItemRecordProducer({
             question: 'Your matched lost report',
             referenceTable: 'x_2334487_lost_and_lost_item',
             useReferenceQualifier: 'advanced',
-            referenceQual: 'javascript:"reporter=" + gs.getUserID() + "^state=matched"',
+            // My matched reports that do not already have a claim waiting (Submitted or Approved)
+            referenceQual:
+                'javascript:"reporter=" + gs.getUserID() + "^state=matched^RLQUERYx_2334487_lost_and_claim.lost_item,=0^verification_stateINsubmitted,approved^ENDRLQUERY"',
             mandatory: true,
             mapToField: true,
             field: 'lost_item',
