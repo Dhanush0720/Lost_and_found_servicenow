@@ -48,3 +48,18 @@ The *Lost & Found Desk* workspace (`/x/2334487/lost-found-desk/home`) is in the 
 ## 6. Workspace address
 
 A workspace from a scoped app opens under `/x/<vendor>/<path>`, not `/now/<path>`. On the PDI the *Lost & Found Desk* workspace opens at `/x/2334487/lost-found-desk/home` with the desk dashboard as its home page (checked 2026-12-09). `/now/lost-found-desk/home` shows "Page not found"; that is the wrong address, not a broken install.
+
+## 7. Re-activate the flows after every deploy
+
+On instances without the ServiceNow IDE app (the company lab instance is one), every
+`now-sdk install` puts the app's flows back to Draft and Inactive. After each deploy, in
+Workflow Studio open each flow below, click **Edit flow** if shown, then **Activate**:
+
+- Claim Approved Handover
+- Lost & Found - Flag Unclaimed Items for Disposal Review
+- Lost & Found - Disposal Approval
+- Daily Ageing Found Items Desk Alert
+
+Workflow Studio opens at most three flow tabs; close one before opening a fourth or the page
+stays blank. The daily pickup reminder is a scheduled job (Lost & Found - Daily Pickup
+Reminder), not a flow, and stays active after a deploy.
