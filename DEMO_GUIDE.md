@@ -57,6 +57,7 @@ If the app has no address for someone, nothing is sent. Examples are a portal us
 | Desk queue | `assignment_group` on found items and claims | **Lost and Found → Found Items for My Group** and **Claims to Verify** |
 | Rules for integrations | Data policies | **System Policy → Rules → Data Policies** |
 | Help articles | Knowledge base *Lost & Found Help* | Student portal home, *Help*; or **Knowledge → Articles** |
+| Desk workspace | Next Experience workspace | `/now/lost-found-desk/home` |
 | Desk dashboard | Platform Analytics dashboard | **Platform Analytics → Dashboards**, *Lost & Found Desk* |
 | Automated platform test | ATF | **Automated Test Framework → Tests**, *Lost & Found: lost report to returned custody* |
 
@@ -109,24 +110,9 @@ To demo disposal without waiting 60 days:
 2. In Flow Designer, open the retention flow and click **Test**.
 3. The item moves to *Disposal review*, and an approval appears for the Desk Staff group.
 
-## 5. Optional: Virtual Agent topic ("I lost something")
+## 5. Optional: Virtual Agent topic ("Report a lost item")
 
-The ServiceNow SDK used here can't create Virtual Agent topics, so this one is built by hand in the free Virtual Agent Designer (about 15 minutes):
-
-1. Go to **Conversational Interfaces → Virtual Agent → Designer** and choose **Create** → **Topic**, named "Report a lost item".
-2. Add these nodes:
-   - **Text input:** "What did you lose?"
-   - **Static choice:** category, using the same values as the *Category* field.
-   - **Reference choice:** *Location*, from table `x_2334487_lost_and_location`.
-   - **Date/time input:** "When did you last see it?"
-3. Add a **Create record** utility on `x_2334487_lost_and_lost_item`:
-   - *Reporter* = the current user
-   - *State* = Open
-   - the other fields from the inputs above
-4. Add a **Response:** "Report ${number} filed. We will email you when a match is found."
-5. Publish it, then add the Virtual Agent chat widget to the portal, or use the platform chat.
-
-The business rules and the AI step run on that record exactly as they do for portal reports.
+The SDK can't create Virtual Agent topics, and the plugin is not active on the PDI. The click-steps are in `SERVICENOW_MANUAL_STEPS.md` section 1 (about 15 minutes after activating the plugin).
 
 ## 6. Instance test checklist
 

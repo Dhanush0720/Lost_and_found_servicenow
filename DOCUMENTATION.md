@@ -7,6 +7,9 @@
 Related documents:
 - `DEMO_GUIDE.md`: one-time setup, a three-minute demo script and the instance test checklist.
 - `AUDIT_REPORT.md`: the self-audit and the status of every issue it found.
+- `SERVICENOW_MANUAL_STEPS.md`: what has to be done by hand on the instance (Virtual Agent topic, email receiving, desk group, ATF, workspace role).
+- `SLA_DESIGN_NOTE.md`: how SLAs would be added without re-parenting the claim table.
+- `NOW_ASSIST_NOTE.md`: moving the AI matcher to the Generative AI Controller.
 
 ---
 
@@ -167,6 +170,7 @@ Enforced by *Claim Validation and Integrity Guard* (`claim-validation.ts`) and *
 | Security | 6 roles, 2 groups, 56 ACLs (table and field level), cross-scope privileges | `src/fluent/security/` |
 | User interface | Service Portal `/lost_found` with 4 widgets; platform forms, UI policies and an application menu | `src/fluent/service-portal/`, `src/fluent/forms/`, `src/fluent/navigation/` |
 | Notifications | 11 email notifications (record- and event-triggered) | `src/fluent/notifications/` |
+| Workspace | Next Experience workspace *Lost & Found Desk* (`/now/lost-found-desk/home`) with desk lists; the desk dashboard is its landing page | `src/fluent/workspaces/` |
 | Reporting | 6 native reports; Platform Analytics dashboard *Lost & Found Desk* (3 single scores plus the 6 reports as widgets) | `src/fluent/reports/reports.now.ts`, `src/fluent/dashboards/desk-dashboard.now.ts` |
 
 ### 3.1 Tables
@@ -328,7 +332,8 @@ See `DEMO_GUIDE.md` section 6 for the full checklist, with the date and result o
 - **AI:** free-tier limits are low and the AI can be wrong; staff always decide. Free-tier providers may use submitted data, so use demo data only.
 - **Overdue** is a target in hours, not a ServiceNow SLA, because the tables are not task-based.
 - **Sign-up link** is reached directly (`?id=lf_register`); the standard login page has no Register link.
-- **Virtual Agent** topic is not in the SDK; `DEMO_GUIDE.md` section 5 describes building it by hand.
+- **Virtual Agent** topic is not in the SDK and the plugin is not active on the PDI; `SERVICENOW_MANUAL_STEPS.md` section 1 describes building it by hand.
+- **SLAs** are not built; `SLA_DESIGN_NOTE.md` explains why the claim table is not re-parented and proposes a task-based child table.
 - **Existing WhatsApp records** created before the privacy fix need `tools/fix-legacy-whatsapp-pii.bg.js` (run in dry-run mode first).
 - **Records from before desk routing** have no assignment group. `tools/backfill-desk-assignment.bg.js` sets it (dry run by default). It has not been run.
 - **Help article numbers are blank.** The app install writes the articles directly, so the platform never numbers them. The portal links by sys_id, so this only shows in list views.
@@ -350,7 +355,7 @@ AUDIT_REPORT.md        Self-audit and fix status
 
 ## 8. Platform features: status
 
-Branch `feat/servicenow-native`, deployed to the PDI on 2026-12-07.
+Branch `feat/servicenow-native`. Day 1 deployed to the PDI on 2026-12-07, the dashboard on 2026-12-09.
 
 | Feature | In code or manual | How tested | Status |
 |---|---|---|---|
@@ -362,6 +367,10 @@ Branch `feat/servicenow-native`, deployed to the PDI on 2026-12-07.
 | Data policies (claim approver, returned item storage) | Code | Installed and active on the PDI | Not exercised: they only apply to web service and import writes |
 | Knowledge base *Lost & Found Help* | Code | Installed on the PDI; a student can read all 3 articles | Works; portal list not viewed as a student; article numbers blank |
 | Dashboard *Lost & Found Desk* (Platform Analytics) | Code | Deployed 2026-12-09 and opened in the browser: the three single scores matched list counts (28, 3, 3) and all 6 report widgets rendered | Works |
+| Workspace *Lost & Found Desk* (Next Experience) | Code | Builds; not deployed yet | Untested |
+| Virtual Agent topic *Report a lost item* | Manual (`SERVICENOW_MANUAL_STEPS.md`) | Not built: no SDK API, plugin inactive on the PDI | Not done |
+| AI matcher on the Generative AI Controller | Documented (`NOW_ASSIST_NOTE.md`) | Controller not installed on the PDI, so no code change | Not done, by design |
+| SLAs for claims | Documented (`SLA_DESIGN_NOTE.md`) | Design only | Not done, by design |
 
 Presentation lines:
 - **Service Catalog:** students can report a lost item or hand one in from the standard Service Catalog, and the record goes through the same matching and checks as the portal.
@@ -371,4 +380,8 @@ Presentation lines:
 - **Assignment:** every new found item and claim lands in the Desk Staff group's queue, with "My Group" lists in the menu.
 - **Data policies:** the approver and returned-item rules hold for imports and integrations too, not only on forms.
 - **Dashboard:** one Platform Analytics page shows the desk what is waiting (open lost reports, claims to verify, claims waiting over two days) above the six reports.
+- **Workspace:** desk staff get one Next Experience workspace with their queues (drop-offs, storage, matches to review, claims to verify, handovers) and the dashboard as its home page.
+- **Virtual Agent:** a chat topic for reporting a lost item is specified step by step, ready to build once the plugin is switched on.
+- **Now Assist:** the AI matcher can move to the Generative AI Controller by changing one function, so the API key leaves the app.
+- **SLAs:** claim verification gets real SLAs through a new task-based table, without touching existing claim data.
 - **Knowledge:** three short help articles answer how to report, hand in and claim, and the portal links to them.
