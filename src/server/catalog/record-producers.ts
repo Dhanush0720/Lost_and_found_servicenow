@@ -37,3 +37,15 @@ export function prepareClaim(_producer: any, current: any): void {
     m.query()
     if (m.next()) current.setValue('found_item', m.getValue('found_item'))
 }
+
+/**
+ * Post-insert script of "Claim a found item". The student goes back to the catalog instead of the
+ * generic ticket page, with a plain message saying what happens next.
+ */
+export function confirmClaim(_producer: any, current: any): void {
+    gs.addInfoMessage(
+        'Claim ' + current.getValue('number') + ' has been sent to the Lost & Found desk. ' +
+            'The desk will check your answer and email you when the item is ready to collect. ' +
+            'Bring your photo ID when you come to collect it.'
+    )
+}

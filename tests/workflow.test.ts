@@ -4,7 +4,7 @@ import { guardRegistrationDecision, onRegistrationDecision, linkWhatsAppReports 
 import { guardFoundLifecycle, onFoundLifecycleChange, suggestDisposalMethod } from '../src/server/business-rules/found-item-lifecycle.ts'
 import { onClaimStateChange } from '../src/server/business-rules/claim-state-change.ts'
 import { validateClaimBeforeSave } from '../src/server/business-rules/claim-validation.ts'
-import { prepareClaim } from '../src/server/catalog/record-producers.ts'
+import { prepareClaim, confirmClaim } from '../src/server/catalog/record-producers.ts'
 import { sendPickupReminders } from '../src/server/scheduled/pickup-reminder.ts'
 import { onMatchBecameHigh } from '../src/server/business-rules/match-high-event.ts'
 import { createLostReportFromEmail } from '../src/server/email/lost-report-email.ts'
@@ -96,6 +96,8 @@ let claimRec = GlideRecord.wrap(C, { lost_item: 'L1', proof_of_ownership: 'blue 
 ok(claimRec.cur.found_item === 'F1' && claimRec.cur.claimant === 'ME' && claimRec.cur.verification_state === 'submitted', 'catalog claim takes the found item from the accepted match')
 claimRec = GlideRecord.wrap(C, { lost_item: 'L9' }); prepareClaim(null, claimRec)
 ok(!claimRec.cur.found_item, 'no accepted match: no found item set, validation then refuses it')
+LOG.length = 0; confirmClaim(null, GlideRecord.wrap(C, { number: 'CLM0000042' }))
+ok(LOG.some(l => l.startsWith('INFO_MSG Claim CLM0000042 has been sent') && l.includes('photo ID')), 'claim confirmation names the claim and asks for photo ID')
 
 // ---- daily pickup reminder (scheduled script) ----
 reset(); EVENTS.length = 0

@@ -9,7 +9,7 @@ export const HTTP: { calls: any[], reply: (body: any) => { status: number, body:
 export const gs = {
   getProperty(k: string, d?: string) { return k in PROPS ? PROPS[k] : (d ?? '') },
   warn(m: string) { LOG.push('WARN ' + m) }, error(m: string) { LOG.push('ERR ' + m) }, info(m: string) { LOG.push('INFO ' + m) },
-  addErrorMessage(m: string) { LOG.push('MSG ' + m) }, hasRole(r: string) { return ROLES.includes(r) }, getUserID() { return 'ME' }, getUserName() { return 'me' },
+  addErrorMessage(m: string) { LOG.push('MSG ' + m) }, addInfoMessage(m: string) { LOG.push('INFO_MSG ' + m) }, hasRole(r: string) { return ROLES.includes(r) }, getUserID() { return 'ME' }, getUserName() { return 'me' },
   daysAgoStart(n: number) { return new Date(Date.now() - n * 864e5).toISOString().slice(0, 10) + ' 00:00:00' },
   eventQueue(n: string, gr: any, p1: string, p2: string) { EVENTS.push({ n, p1 }) },
 }
