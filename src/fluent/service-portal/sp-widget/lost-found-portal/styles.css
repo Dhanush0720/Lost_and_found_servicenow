@@ -1250,6 +1250,8 @@ textarea.lf-i {
   color: var(--ink-3);
 }
 
-@media (max-width: 480px) {
-  .lf-chat { right: 16px; bottom: 16px; }
+/* Below 820px the portal shows a fixed bottom tab bar (12px inset, about 48px tall); sit above it */
+@media (max-width: 820px) {
+  .lf-chat { right: 16px; bottom: 72px; }
+  .lf-chat-panel { height: 480px; max-height: calc(100vh - 96px); }
 }
