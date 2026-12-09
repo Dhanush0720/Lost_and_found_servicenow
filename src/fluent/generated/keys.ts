@@ -936,6 +936,14 @@ declare global {
                         table: 'kb_uc_can_read_mtom'
                         id: '650361932cd448508470967f0a0c76ce'
                     }
+                    lf_matching_agent: {
+                        table: 'sn_aia_agent'
+                        id: 'c375f91bc4b343dab92d231e7bda7846'
+                    }
+                    lf_matching_agent_acl: {
+                        table: 'sys_security_acl'
+                        id: '3e8dd5b1daeb45b8bd1394cb9ec42a59'
+                    }
                     loc_admin_block: {
                         table: 'x_2334487_lost_and_location'
                         id: '4b6a548276c14c68b7715c82b9dc42a9'
@@ -1265,6 +1273,10 @@ declare global {
                     sc_category_lost_found: {
                         table: 'sc_category'
                         id: 'be55c20a3a84486885d9852486be0017'
+                    }
+                    'src_server_ai-agent_match-tools_ts': {
+                        table: 'sys_module'
+                        id: 'b0363a0950bb4f1bb4e005c6e7ac1d27'
                     }
                     'src_server_business-rules_ai-matcher_ts': {
                         table: 'sys_module'
@@ -2096,6 +2108,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: '0fed42908db14cf78717f3ee27ddb2b0'
+                        key: {
+                            sys_security_acl: '3e8dd5b1daeb45b8bd1394cb9ec42a59'
+                            sys_user_role: {
+                                id: '45e4189030404e1e9bf1015ebdb1eb57'
+                                key: {
+                                    name: 'x_2334487_lost_and.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'ua_table_licensing_config'
                         id: '109ef7ce31bb4a3d868f9f6b237f9f8b'
                         key: {
@@ -2449,6 +2474,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_agent_access_role_configuration'
+                        id: '1b3e85dcce824f538c151a0b384db651'
+                        key: {
+                            agent: 'c375f91bc4b343dab92d231e7bda7846'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '1b49a5fbe9234347b6dc93092bb5b337'
                         key: {
@@ -2508,6 +2540,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'sn_aia_tool'
+                        id: '1d9c0d00ded54b75aea5ce9311234b88'
+                        key: {
+                            name: 'Save Match Verdict'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '1df700a8e50d4af48eb86a11fbe8f046'
                         key: {
@@ -2541,6 +2580,15 @@ declare global {
                                     name: 'x_2334487_lost_and.lost_found_admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sn_aia_agent_tool_m2m'
+                        id: '1f524192a0cf49aaa12fc7261187890c'
+                        key: {
+                            agent: 'c375f91bc4b343dab92d231e7bda7846'
+                            tool: '1d9c0d00ded54b75aea5ce9311234b88'
+                            name: 'Save Match Verdict'
                         }
                     },
                     {
@@ -3339,6 +3387,24 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_agent_access_role_mapping'
+                        id: '37205e4cfb044e619c9fb6db238697f2'
+                        key: {
+                            agent_access_config: {
+                                id: '1b3e85dcce824f538c151a0b384db651'
+                                key: {
+                                    agent: 'c375f91bc4b343dab92d231e7bda7846'
+                                }
+                            }
+                            role: {
+                                id: '99f3114296944914992c6ba51250f687'
+                                key: {
+                                    name: 'x_2334487_lost_and.lost_found_admin'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_variable_value'
                         id: '37891c7dad904311944702d1049f3d78'
                         key: {
@@ -3466,6 +3532,24 @@ declare global {
                         key: {
                             sys_security_acl: '8774659ed3c54d1681acf0326c9ae007'
                             sys_user_role: {
+                                id: 'b00b9fac8dc74dae9214bc9d96ee6d32'
+                                key: {
+                                    name: 'x_2334487_lost_and.staff'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_agent_access_role_mapping'
+                        id: '3b7b01971fae471ab9b2dac78062aba5'
+                        key: {
+                            agent_access_config: {
+                                id: '1b3e85dcce824f538c151a0b384db651'
+                                key: {
+                                    agent: 'c375f91bc4b343dab92d231e7bda7846'
+                                }
+                            }
+                            role: {
                                 id: 'b00b9fac8dc74dae9214bc9d96ee6d32'
                                 key: {
                                     name: 'x_2334487_lost_and.staff'
@@ -4747,6 +4831,24 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_agent_access_role_mapping'
+                        id: '5ab3590a7756445e8937d29a85e28187'
+                        key: {
+                            agent_access_config: {
+                                id: '1b3e85dcce824f538c151a0b384db651'
+                                key: {
+                                    agent: 'c375f91bc4b343dab92d231e7bda7846'
+                                }
+                            }
+                            role: {
+                                id: '45e4189030404e1e9bf1015ebdb1eb57'
+                                key: {
+                                    name: 'x_2334487_lost_and.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '5ac5c8c94aa14ffda3f5f3b4cc4b8d46'
                         key: {
@@ -4968,6 +5070,14 @@ declare global {
                             name: 'x_2334487_lost_and_match'
                             element: 'rule_score'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sn_aia_version'
+                        id: '608b01d5efb548fb82841d4b7fcd3798'
+                        key: {
+                            target_id: 'c375f91bc4b343dab92d231e7bda7846'
+                            version_name: 'V1'
                         }
                     },
                     {
@@ -5851,6 +5961,20 @@ declare global {
                         }
                     },
                     {
+                        table: 'sn_aia_trigger_agent_usecase_m2m'
+                        id: '7a7240ae0233494fa7deeef9317b287e'
+                        key: {
+                            trigger_configuration: {
+                                id: 'ac3fa8956506416391b823397fa871d8'
+                                key: {
+                                    name: 'Lost and Found - new lost report'
+                                    usecase: 'NULL'
+                                }
+                            }
+                            related_resource_record: 'c375f91bc4b343dab92d231e7bda7846'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '7a7c292b38d74485af73654f5e22c1a8'
                         key: {
@@ -6605,6 +6729,19 @@ declare global {
                             cat_item: '7c8417477da040b99cf66170914c9826'
                             variable_set: 'NULL'
                             name: 'lost_title'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '91215e7dc5fb492eb65392556363c871'
+                        key: {
+                            sys_security_acl: '3e8dd5b1daeb45b8bd1394cb9ec42a59'
+                            sys_user_role: {
+                                id: '99f3114296944914992c6ba51250f687'
+                                key: {
+                                    name: 'x_2334487_lost_and.lost_found_admin'
+                                }
+                            }
                         }
                     },
                     {
@@ -7383,6 +7520,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sn_aia_trigger_configuration'
+                        id: 'ac3fa8956506416391b823397fa871d8'
+                        key: {
+                            name: 'Lost and Found - new lost report'
+                            usecase: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: 'ac4493b58e4c41dc963623533e33e488'
                         key: {
@@ -7629,6 +7774,15 @@ declare global {
                         id: 'b3e8d5c21dfb49368c74983153ab5800'
                         key: {
                             name: 'x_2334487_lost_and.security'
+                        }
+                    },
+                    {
+                        table: 'sn_aia_agent_tool_m2m'
+                        id: 'b419398fdaa746069b25f1b824382b97'
+                        key: {
+                            agent: 'c375f91bc4b343dab92d231e7bda7846'
+                            tool: 'fecdf01a63024bfa8bcbbade96f73bf2'
+                            name: 'Find Candidate Found Items'
                         }
                     },
                     {
@@ -9358,6 +9512,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: 'ebc1ceb4c7d24a568ab4cba6d764dfb8'
+                        key: {
+                            sys_security_acl: '3e8dd5b1daeb45b8bd1394cb9ec42a59'
+                            sys_user_role: {
+                                id: 'b00b9fac8dc74dae9214bc9d96ee6d32'
+                                key: {
+                                    name: 'x_2334487_lost_and.staff'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: 'ebe679d1ea734000b10423b6517e690d'
                         key: {
@@ -9612,6 +9779,13 @@ declare global {
                                     name: 'x_2334487_lost_and.staff'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sn_aia_agent_config'
+                        id: 'f3cc83e477614c5f850f1289eb6cda2b'
+                        key: {
+                            agent: 'c375f91bc4b343dab92d231e7bda7846'
                         }
                     },
                     {
@@ -10078,6 +10252,13 @@ declare global {
                         key: {
                             sc_cat_item: 'd70c8d5f44864dfeb3f47545e762a33d'
                             sc_catalog: 'e0d08b13c3330100c8b837659bba8fb4'
+                        }
+                    },
+                    {
+                        table: 'sn_aia_tool'
+                        id: 'fecdf01a63024bfa8bcbbade96f73bf2'
+                        key: {
+                            name: 'Find Candidate Found Items'
                         }
                     },
                     {
