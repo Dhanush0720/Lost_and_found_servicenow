@@ -54,7 +54,7 @@ The app replaces the register with one system:
 | Desk confirms drop-off | Desk | State moves to **Stored**; custody *Received* and *Stored* are written with the desk user as handler. |
 | Withdraw | The reporter | An open lost report can be withdrawn by its own reporter (state **Withdrawn by reporter**); its suggestions are closed. |
 
-Reporting channels: the portal, the quick hand-in, WhatsApp, the **Service Catalog** (category *Lost & Found*: *Report a lost item* and *Hand in a found item*), and **email** with the subject `Lost: <item>`. The catalog and email paths create the same records as the portal, so matching, guards and custody work the same way.
+Reporting channels: the portal, **Report by chat** on the portal home (a chat panel that asks one question at a time and files through the same server actions as the report form), the quick hand-in, WhatsApp, the **Service Catalog** (category *Lost & Found*: *Report a lost item* and *Hand in a found item*), and **email** with the subject `Lost: <item>`. The catalog and email paths create the same records as the portal, so matching, guards and custody work the same way.
 
 New found items and new claims are assigned to the **Lost & Found - Desk Staff** group (`assignment_group`), unless a group is already set.
 
@@ -366,6 +366,7 @@ Branch `feat/servicenow-native`. Day 1 deployed to the PDI on 2026-12-07, the da
 | Assignment to Desk Staff | Code | Unit tests; checked on 2 found items and 1 claim on the PDI | Works; backfill script not run |
 | Data policies (claim approver, returned item storage) | Code | Installed and active on the PDI | Not exercised: they only apply to web service and import writes |
 | Knowledge base *Lost & Found Help* | Code | Installed on the PDI; a student can read all 3 articles | Works; portal list not viewed as a student; article numbers blank |
+| Report by chat (portal home) | Code | Conversation simulated in Node against a stubbed server; not deployed yet | Untested on the instance |
 | Dashboard *Lost & Found Desk* (Platform Analytics) | Code | Deployed 2026-12-09 and opened in the browser: the three single scores matched list counts (28, 3, 3) and all 6 report widgets rendered | Works |
 | Workspace *Lost & Found Desk* (Next Experience) | Code | Deployed 2026-12-09; workspace, routes, screens, lists and route ACL all present on the PDI; `/now/lost-found-desk/home` shows "Page not found" for admin, while the out-of-box Asset Workspace opens. A server cache flush did not change it; the home route and app config match the Asset Workspace's. Cause not found | Not working yet |
 | Virtual Agent topic *Report a lost item* | Manual (`SERVICENOW_MANUAL_STEPS.md`) | Not built: no SDK API, plugin inactive on the PDI | Not done |
@@ -379,6 +380,7 @@ Presentation lines:
 - **Inbound email:** an email with the subject "Lost: black Samsung phone" becomes a lost report for the sender.
 - **Assignment:** every new found item and claim lands in the Desk Staff group's queue, with "My Group" lists in the menu.
 - **Data policies:** the approver and returned-item rules hold for imports and integrations too, not only on forms.
+- **Report by chat:** a student or staff member can report a lost or found item by answering one question at a time in a chat panel on the portal.
 - **Dashboard:** one Platform Analytics page shows the desk what is waiting (open lost reports, claims to verify, claims waiting over two days) above the six reports.
 - **Workspace:** desk staff get one Next Experience workspace with their queues (drop-offs, storage, matches to review, claims to verify, handovers) and the dashboard as its home page.
 - **Virtual Agent:** a chat topic for reporting a lost item is specified step by step, ready to build once the plugin is switched on.
