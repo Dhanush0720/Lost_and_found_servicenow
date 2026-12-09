@@ -94,30 +94,11 @@ section.page > .container-fluid,
 
 /* Signature: an item number on a small tag */
 .lf-no {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 8px 2px 6px;
-  border: 1px solid var(--line-strong);
-  border-radius: 4px 6px 6px 4px;
-  background: var(--card);
-  font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.02em;
   color: var(--ink-2);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-}
-
-.lf-no::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  border: 1px solid var(--line-strong);
-  background: var(--bg);
-  flex-shrink: 0;
 }
 
 /* Shells */
@@ -638,14 +619,7 @@ textarea.lf-i {
 }
 
 .lf-tagcard .lf-no {
-  background: rgba(255, 255, 255, 0.45);
-  border-color: rgba(110, 78, 28, 0.3);
   color: #4a3a22;
-}
-
-.lf-tagcard .lf-no::before {
-  background: #ead7ad;
-  border-color: rgba(110, 78, 28, 0.3);
 }
 
 .lf-tagcard .lf-st {
