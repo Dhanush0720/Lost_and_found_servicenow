@@ -34,6 +34,21 @@ Form({
                 },
             ],
         },
+        {
+            caption: 'Collection check',
+            content: [
+                {
+                    layout: 'two-column',
+                    leftElements: [
+                        { field: 'id_checked', type: 'table_field' },
+                        { field: 'id_type', type: 'table_field' },
+                    ],
+                    rightElements: [
+                        { field: 'item_confirmed', type: 'table_field' },
+                    ],
+                },
+            ],
+        },
     ],
 })
 

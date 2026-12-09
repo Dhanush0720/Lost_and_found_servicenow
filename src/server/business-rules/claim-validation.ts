@@ -21,6 +21,13 @@ export function isDeskUser(): boolean {
     )
 }
 
+/** Physical verification at the desk: photo ID checked, ID type recorded, owner confirmed the item in person. */
+export function physicalCheckDone(current: GlideRecord): boolean {
+    return isTruthyFlag(current.getValue('id_checked')) &&
+        !!String(current.getValue('id_type') || '') &&
+        isTruthyFlag(current.getValue('item_confirmed'))
+}
+
 /**
  * Enforce claim integrity before insert and update:
  * - New claims default claimant to current user (unless desk walk-in override specifies another claimant) and must start in submitted.
@@ -29,6 +36,7 @@ export function isDeskUser(): boolean {
  * - At most one submitted or approved claim may exist per found_item across all users.
  * - Approver (and actor transitioning to approved/completed) must not equal claimant or lost_item.reporter.
  * - Valid verification_state transitions only: submitted -> approved|rejected, approved -> completed.
+ * - Completing a claim needs the physical check at collection (photo ID checked and recorded, item confirmed in person).
  */
 export function validateClaimBeforeSave(current: GlideRecord, previous: GlideRecord): void {
     var userId = gs.getUserID()
@@ -127,6 +135,10 @@ export function validateClaimBeforeSave(current: GlideRecord, previous: GlideRec
                 (oldState === 'approved' && newState === 'completed')
             if (!validTransition) {
                 abortClaim(current, 'Invalid claim state transition from ' + oldState + ' to ' + newState + '.')
+                return
+            }
+            if (newState === 'completed' && !physicalCheckDone(current)) {
+                abortClaim(current, 'Before completing the handover, check the photo ID of the person collecting, choose the ID shown, and confirm the owner recognised the item in person.')
                 return
             }
         }

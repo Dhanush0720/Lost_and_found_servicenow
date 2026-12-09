@@ -3,6 +3,7 @@ import { guardMatchTransition, onMatchUnaccepted } from '../src/server/business-
 import { guardRegistrationDecision, onRegistrationDecision, linkWhatsAppReports } from '../src/server/business-rules/registration.ts'
 import { guardFoundLifecycle, onFoundLifecycleChange, suggestDisposalMethod } from '../src/server/business-rules/found-item-lifecycle.ts'
 import { onClaimStateChange } from '../src/server/business-rules/claim-state-change.ts'
+import { validateClaimBeforeSave } from '../src/server/business-rules/claim-validation.ts'
 import { onMatchBecameHigh } from '../src/server/business-rules/match-high-event.ts'
 import { createLostReportFromEmail } from '../src/server/email/lost-report-email.ts'
 import { routeToDeskGroup } from '../src/server/business-rules/desk-routing.ts'
@@ -69,6 +70,23 @@ ok(suggestDisposalMethod('phone') === 'police' && suggestDisposalMethod('book') 
 EVENTS.length = 0
 onFoundLifecycleChange(GlideRecord.wrap(F, { sys_id: 'F9', state: 'disposal_review', disposal_method: 'institution' }), GlideRecord.wrap(F, { state: 'stored' }))
 ok(EVENTS.length === 1 && EVENTS[0].n === 'x_2334487_lost_and.item.disposal_review' && EVENTS[0].p1 === 'institution', 'disposal review fires its event with the suggested method')
+
+// ---- physical verification at collection ----
+reset(); ROLES.push('x_2334487_lost_and.staff')
+DB[L] = [{ sys_id: 'L1', reporter: 'U1', state: 'matched' }]; DB[F] = [{ sys_id: 'F1', state: 'handover_pending' }]; DB[C] = []
+const approvedClaim = { sys_id: 'c5', number: 'CLM5', verification_state: 'approved', found_item: 'F1', lost_item: 'L1', claimant: 'U1', approver: 'U2' }
+let done = GlideRecord.wrap(C, { ...approvedClaim, verification_state: 'completed' })
+validateClaimBeforeSave(done, GlideRecord.wrap(C, { ...approvedClaim }))
+ok(done.aborted && LOG.some(l => l.includes('photo ID')), 'completing without the collection check is blocked')
+done = GlideRecord.wrap(C, { ...approvedClaim, verification_state: 'completed', id_checked: 'true', item_confirmed: 'true' })
+validateClaimBeforeSave(done, GlideRecord.wrap(C, { ...approvedClaim }))
+ok(done.aborted, 'completing without recording the ID shown is blocked')
+done = GlideRecord.wrap(C, { ...approvedClaim, verification_state: 'completed', id_checked: 'true', id_type: 'college_id', item_confirmed: 'true' })
+validateClaimBeforeSave(done, GlideRecord.wrap(C, { ...approvedClaim }))
+ok(!done.aborted, 'completing with ID checked, ID type and item confirmed is allowed')
+DB[CL] = []
+onClaimStateChange(done, GlideRecord.wrap(C, { ...approvedClaim }))
+ok(DB[CL].some(e => e.event === 'returned' && e.notes.includes('Photo ID checked (COLLEGE_ID)')), 'custody log records the collection check')
 
 // ---- events behind the emails ----
 reset(); DB[F] = [{ sys_id: 'F1', state: 'matched' }]; DB[CL] = []

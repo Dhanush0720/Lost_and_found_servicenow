@@ -2232,6 +2232,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '13b36798c1ae4b9db713138a6cb9ca46'
+                        key: {
+                            name: 'x_2334487_lost_and_claim'
+                            element: 'id_type'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'question_choice'
                         id: '13e5073e8e3d42b4a99f9eb1790390b3'
                         key: {
@@ -2567,6 +2576,20 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_policy_action'
+                        id: '1ec5dcd4d48c40c5b44ae1ca9277cdd6'
+                        key: {
+                            ui_policy: {
+                                id: 'c307532f61e74e62b5b180bd905fd943'
+                                key: {
+                                    table: 'x_2334487_lost_and_claim'
+                                    short_description: 'Show the collection check once a Claim is Approved or Completed'
+                                }
+                            }
+                            field: 'item_confirmed'
+                        }
+                    },
+                    {
                         table: 'sys_ui_section'
                         id: '1ee959e1035442cc9d4c4195141c0426'
                         key: {
@@ -2741,6 +2764,21 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_section'
+                        id: '24b8246476804ccda056fdc72634f817'
+                        key: {
+                            name: 'x_2334487_lost_and_claim'
+                            caption: 'Collection check'
+                            view: {
+                                id: 'Default view'
+                                key: {
+                                    name: 'NULL'
+                                }
+                            }
+                            sys_domain: 'global'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '24be1ecc37d342d1b214da9a986e9b0f'
                         key: {
@@ -2897,6 +2935,28 @@ declare global {
                         key: {
                             document_key: '6c93321963cb457b908b1365b83b4edc'
                             variable: 'b27b2b29ff6033008d3f5d9ad53bf164'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '28aac104156e4e31bc5a3ce0f2b67604'
+                        key: {
+                            sys_ui_section: {
+                                id: '24b8246476804ccda056fdc72634f817'
+                                key: {
+                                    name: 'x_2334487_lost_and_claim'
+                                    caption: 'Collection check'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.split'
+                            position: '3'
                         }
                     },
                     {
@@ -3069,6 +3129,20 @@ declare global {
                         key: {
                             name: 'x_2334487_lost_and_lost_item'
                             element: 'wa_message_id'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_policy_action'
+                        id: '2e29ef9d33ea43bf98f4400a7b2cc037'
+                        key: {
+                            ui_policy: {
+                                id: 'c307532f61e74e62b5b180bd905fd943'
+                                key: {
+                                    table: 'x_2334487_lost_and_claim'
+                                    short_description: 'Show the collection check once a Claim is Approved or Completed'
+                                }
+                            }
+                            field: 'id_type'
                         }
                     },
                     {
@@ -3570,6 +3644,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '3b7d0ae0778c42498ffaec46aef7c306'
+                        key: {
+                            sys_ui_section: {
+                                id: '24b8246476804ccda056fdc72634f817'
+                                key: {
+                                    name: 'x_2334487_lost_and_claim'
+                                    caption: 'Collection check'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.begin_split'
+                            position: '0'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '3beb235388b54ed5ac5494b8f488a25d'
                         key: {
@@ -3833,6 +3929,28 @@ declare global {
                             }
                             element: '.begin_split'
                             position: '0'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '43613caa81e44b5f8b02bb61f1a63ebb'
+                        key: {
+                            sys_ui_section: {
+                                id: '24b8246476804ccda056fdc72634f817'
+                                key: {
+                                    name: 'x_2334487_lost_and_claim'
+                                    caption: 'Collection check'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'item_confirmed'
+                            position: '4'
                         }
                     },
                     {
@@ -4691,6 +4809,39 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_form_section'
+                        id: '561db86c98d448589d99e4b9d746a05e'
+                        key: {
+                            sys_ui_form: {
+                                id: '7d012a9928414248a722da86e718a630'
+                                key: {
+                                    name: 'x_2334487_lost_and_claim'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            sys_ui_section: {
+                                id: '24b8246476804ccda056fdc72634f817'
+                                key: {
+                                    name: 'x_2334487_lost_and_claim'
+                                    caption: 'Collection check'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '567290177c154524a0516398649edfb4'
                         key: {
@@ -4973,6 +5124,17 @@ declare global {
                                     name: 'x_2334487_lost_and.security'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '5da5a6b0ccdc4fb9b26394a28466c2c3'
+                        key: {
+                            name: 'x_2334487_lost_and_claim'
+                            element: 'id_type'
+                            value: 'government_id'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -5581,6 +5743,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '6e62fa16d2f542c09ec13252ed5bb2e4'
+                        key: {
+                            name: 'x_2334487_lost_and_claim'
+                            element: 'id_checked'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '6f0847788f894f7ba0fcb811a1923a1c'
                         key: {
@@ -6054,6 +6225,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '7bb313c3acde4a95bec6f75158451389'
+                        key: {
+                            name: 'x_2334487_lost_and_claim'
+                            element: 'item_confirmed'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'catalog_ui_policy_action'
                         id: '7c25fa7299bb4c298337dd614ca3622b'
                         key: {
@@ -6333,6 +6513,28 @@ declare global {
                             }
                             element: 'last_seen_location'
                             position: '1'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '832c42eb388b41698a32427e1028029a'
+                        key: {
+                            sys_ui_section: {
+                                id: '24b8246476804ccda056fdc72634f817'
+                                key: {
+                                    name: 'x_2334487_lost_and_claim'
+                                    caption: 'Collection check'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.end_split'
+                            position: '5'
                         }
                     },
                     {
@@ -6682,6 +6884,14 @@ declare global {
                         key: {
                             document_key: '37ec85330def4f0196d65d2a3dd327ab'
                             variable: '334b7bb7675003007ba405225685ef72'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '8edaf827eec541a48ecd5fa0188f2a25'
+                        key: {
+                            name: 'x_2334487_lost_and_claim'
+                            element: 'id_checked'
                         }
                     },
                     {
@@ -7245,6 +7455,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'a0ce735dad9b4fa0a06082dab80f0683'
+                        key: {
+                            name: 'x_2334487_lost_and_claim'
+                            element: 'item_confirmed'
+                        }
+                    },
+                    {
                         table: 'sys_variable_value'
                         id: 'a1a9a0100a7f45519a16fc7629469105'
                         key: {
@@ -7507,6 +7725,17 @@ declare global {
                             name: 'x_2334487_lost_and_found_item'
                             element: 'brand'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: 'ab5e3968fe924d5abfd17d0ce92cf276'
+                        key: {
+                            name: 'x_2334487_lost_and_claim'
+                            element: 'id_type'
+                            value: 'college_id'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -7837,6 +8066,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice_set'
+                        id: 'b67ca271ff4b4124853ad4547cfb7d8b'
+                        key: {
+                            name: 'x_2334487_lost_and_claim'
+                            element: 'id_type'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: 'b69e49010e9b4adfabf83757f363fe82'
                         key: {
@@ -8023,6 +8260,20 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_policy_action'
+                        id: 'bc4d55f81d654abe833a75d51867d0c8'
+                        key: {
+                            ui_policy: {
+                                id: 'c307532f61e74e62b5b180bd905fd943'
+                                key: {
+                                    table: 'x_2334487_lost_and_claim'
+                                    short_description: 'Show the collection check once a Claim is Approved or Completed'
+                                }
+                            }
+                            field: 'id_checked'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: 'bc7d331b9655456d815a2357799a3689'
                         key: {
@@ -8103,6 +8354,17 @@ declare global {
                         key: {
                             sc_cat_item: '7c8417477da040b99cf66170914c9826'
                             sc_category: 'be55c20a3a84486885d9852486be0017'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: 'be919613d29e4fcebeef5089a4ff71ff'
+                        key: {
+                            name: 'x_2334487_lost_and_claim'
+                            element: 'id_type'
+                            value: 'other'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -8260,6 +8522,14 @@ declare global {
                         key: {
                             sc_cat_item: 'd70c8d5f44864dfeb3f47545e762a33d'
                             sc_category: 'be55c20a3a84486885d9852486be0017'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_policy'
+                        id: 'c307532f61e74e62b5b180bd905fd943'
+                        key: {
+                            table: 'x_2334487_lost_and_claim'
+                            short_description: 'Show the collection check once a Claim is Approved or Completed'
                         }
                     },
                     {
@@ -8556,6 +8826,14 @@ declare global {
                             }
                             element: 'proof_of_ownership'
                             position: '10'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_policy'
+                        id: 'cb8114f22fdd4db2beb12f579382967a'
+                        key: {
+                            table: 'x_2334487_lost_and_claim'
+                            short_description: 'Require the ID shown when completing a Claim'
                         }
                     },
                     {
@@ -9285,6 +9563,14 @@ declare global {
                     },
                     {
                         table: 'sys_dictionary'
+                        id: 'e22dc159cf8543aba615602ebaf2d750'
+                        key: {
+                            name: 'x_2334487_lost_and_claim'
+                            element: 'id_type'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
                         id: 'e2554614045c4be2a5ff01416b72c5af'
                         key: {
                             name: 'x_2334487_lost_and_match'
@@ -9327,6 +9613,20 @@ declare global {
                         key: {
                             name: 'x_2334487_lost_and_match'
                             element: 'ai_reason'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_policy_action'
+                        id: 'e537c9b849024bd184c3d112748f5f84'
+                        key: {
+                            ui_policy: {
+                                id: 'cb8114f22fdd4db2beb12f579382967a'
+                                key: {
+                                    table: 'x_2334487_lost_and_claim'
+                                    short_description: 'Require the ID shown when completing a Claim'
+                                }
+                            }
+                            field: 'id_type'
                         }
                     },
                     {
@@ -9592,6 +9892,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: 'ef2a2e8845cd47d4a06be437c9bbee5f'
+                        key: {
+                            sys_ui_section: {
+                                id: '24b8246476804ccda056fdc72634f817'
+                                key: {
+                                    name: 'x_2334487_lost_and_claim'
+                                    caption: 'Collection check'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'id_checked'
+                            position: '1'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: 'efb4944c1db0411393039bcc8ef9cf04'
                         key: {
@@ -9624,6 +9946,28 @@ declare global {
                                     name: 'x_2334487_lost_and.auditor'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'f05169cb642049d7be95ee6192609d03'
+                        key: {
+                            sys_ui_section: {
+                                id: '24b8246476804ccda056fdc72634f817'
+                                key: {
+                                    name: 'x_2334487_lost_and_claim'
+                                    caption: 'Collection check'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'id_type'
+                            position: '2'
                         }
                     },
                     {

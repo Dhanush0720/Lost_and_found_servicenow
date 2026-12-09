@@ -9,7 +9,7 @@ export const HTTP: { calls: any[], reply: (body: any) => { status: number, body:
 export const gs = {
   getProperty(k: string, d?: string) { return k in PROPS ? PROPS[k] : (d ?? '') },
   warn(m: string) { LOG.push('WARN ' + m) }, error(m: string) { LOG.push('ERR ' + m) }, info(m: string) { LOG.push('INFO ' + m) },
-  addErrorMessage(m: string) { LOG.push('MSG ' + m) }, hasRole(r: string) { return ROLES.includes(r) }, getUserID() { return 'ME' },
+  addErrorMessage(m: string) { LOG.push('MSG ' + m) }, hasRole(r: string) { return ROLES.includes(r) }, getUserID() { return 'ME' }, getUserName() { return 'me' },
   eventQueue(n: string, gr: any, p1: string, p2: string) { EVENTS.push({ n, p1 }) },
 }
 export class GlideDateTime { v: number; constructor(s?: string) { this.v = s ? Date.parse(String(s).replace(' ', 'T') + 'Z') : Date.now() } getNumericValue() { return this.v } addDaysUTC(d: number) { this.v += d * 864e5 } toString() { return new Date(this.v).toISOString() } }

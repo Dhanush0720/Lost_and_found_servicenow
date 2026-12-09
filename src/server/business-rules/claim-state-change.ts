@@ -86,7 +86,7 @@ export function onClaimStateChange(current: any, previous: any): void {
             logReturned.setValue('event', 'returned')
             logReturned.setValue('handled_by', gs.getUserID())
             logReturned.setValue('timestamp', now)
-            logReturned.setValue('notes', 'Returned to owner - Claim ' + claimNumber)
+            logReturned.setValue('notes', ('Returned to owner - Claim ' + claimNumber + '. Photo ID checked (' + (current.getDisplayValue('id_type') || 'not recorded') + '), owner confirmed the item in person.').substring(0, 254))
             logReturned.insert()
         }
 

@@ -73,6 +73,23 @@ export const x_2334487_lost_and_claim = Table({
         reviewed_on: DateTimeColumn({
             label: 'Reviewed on',
         }),
+        id_checked: BooleanColumn({
+            label: 'Photo ID checked at collection',
+            default: false,
+        }),
+        id_type: ChoiceColumn({
+            label: 'ID shown',
+            choices: {
+                college_id: { label: 'College ID card', value: 'college_id' },
+                government_id: { label: 'Government photo ID', value: 'government_id' },
+                other: { label: 'Other photo ID', value: 'other' },
+            },
+            dropdown: 'dropdown_with_none',
+        }),
+        item_confirmed: BooleanColumn({
+            label: 'Owner confirmed the item in person',
+            default: false,
+        }),
     },
 })
 
