@@ -492,6 +492,58 @@ declare global {
                         table: 'sp_container'
                         id: 'b705904c3d68454faeb7edcf726d88b2'
                     }
+                    dash_desk_decisions_by_method: {
+                        table: 'par_dashboard_widget'
+                        id: 'bf69fd2919bc4fccb1579acfea969c13'
+                    }
+                    dash_desk_disposal_review_list: {
+                        table: 'par_dashboard_widget'
+                        id: '8c5223dadbf94c9395643241faca9e33'
+                    }
+                    dash_desk_found_by_category: {
+                        table: 'par_dashboard_widget'
+                        id: 'd529c6da660d47249257c668ebd80547'
+                    }
+                    dash_desk_found_by_location: {
+                        table: 'par_dashboard_widget'
+                        id: 'da0f32d2597b43ab857a4c304cf3c389'
+                    }
+                    dash_desk_heading_queue: {
+                        table: 'par_dashboard_widget'
+                        id: '47fd26927f084fcb90484862610718f2'
+                    }
+                    dash_desk_heading_reports: {
+                        table: 'par_dashboard_widget'
+                        id: '1e6ff200c8e9476c85caca3a7213b8fc'
+                    }
+                    dash_desk_lost_by_state: {
+                        table: 'par_dashboard_widget'
+                        id: 'cc6cf72e0b624d969ae634a5c2c2a448'
+                    }
+                    dash_desk_registrations_by_state: {
+                        table: 'par_dashboard_widget'
+                        id: '268e0f96ff8b4d82a750c40699ac3712'
+                    }
+                    dash_desk_score_claims_overdue: {
+                        table: 'par_dashboard_widget'
+                        id: 'c2fb8325ea74457a82f42097823ef003'
+                    }
+                    dash_desk_score_claims_to_verify: {
+                        table: 'par_dashboard_widget'
+                        id: '205b1df6d01c4f038cd7d8e7a54fcd4b'
+                    }
+                    dash_desk_score_open_lost: {
+                        table: 'par_dashboard_widget'
+                        id: 'cee001bad6034b70b0b003aa78fad11a'
+                    }
+                    dash_desk_tab_today: {
+                        table: 'par_dashboard_tab'
+                        id: '797a42e7234244f2b3810fb9532c3c3e'
+                    }
+                    dash_lost_found_desk: {
+                        table: 'par_dashboard'
+                        id: '02a7e935e4c84b1bb242e4e9318dcbca'
+                    }
                     demo_admin_in_desk_group: {
                         table: 'sys_user_grmember'
                         id: '28d5a23182b341d29223fa2bc1a607f7'
@@ -1689,6 +1741,21 @@ declare global {
                         }
                     },
                     {
+                        table: 'par_dashboard_permission'
+                        id: '0d80d48ad4274dda8408548ab19ac87d'
+                        key: {
+                            dashboard: '02a7e935e4c84b1bb242e4e9318dcbca'
+                            user: 'NULL'
+                            group: 'NULL'
+                            role: {
+                                id: '45e4189030404e1e9bf1015ebdb1eb57'
+                                key: {
+                                    name: 'x_2334487_lost_and.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '0d8fda7e3d6643dd8a1e0df41451dc79'
                         key: {
@@ -2049,6 +2116,14 @@ declare global {
                             cat_item: 'd70c8d5f44864dfeb3f47545e762a33d'
                             variable_set: 'NULL'
                             name: 'found_title'
+                        }
+                    },
+                    {
+                        table: 'par_dashboard_canvas'
+                        id: '192ccd0e9b5e4139924830e204280fa3'
+                        key: {
+                            dashboard: '02a7e935e4c84b1bb242e4e9318dcbca'
+                            dashboard_tab: '797a42e7234244f2b3810fb9532c3c3e'
                         }
                     },
                     {
@@ -3854,6 +3929,21 @@ declare global {
                         }
                     },
                     {
+                        table: 'par_dashboard_permission'
+                        id: '4ffc2fd22dea474a8e40dcfe756cd76f'
+                        key: {
+                            dashboard: '02a7e935e4c84b1bb242e4e9318dcbca'
+                            user: 'NULL'
+                            group: 'NULL'
+                            role: {
+                                id: '99f3114296944914992c6ba51250f687'
+                                key: {
+                                    name: 'x_2334487_lost_and.lost_found_admin'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '5036226692964dd5aefb514f58d46789'
                         key: {
@@ -5127,6 +5217,14 @@ declare global {
                         key: {
                             name: 'x_2334487_lost_and_claim'
                             element: 'verification_state'
+                        }
+                    },
+                    {
+                        table: 'par_dashboard_visibility'
+                        id: '72460c2cea50465da86e49366089d261'
+                        key: {
+                            dashboard: '02a7e935e4c84b1bb242e4e9318dcbca'
+                            experience: '08c73d60537101100834ddeeff7b1287'
                         }
                     },
                     {
@@ -9079,6 +9177,21 @@ declare global {
                                 id: 'b3e8d5c21dfb49368c74983153ab5800'
                                 key: {
                                     name: 'x_2334487_lost_and.security'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'par_dashboard_permission'
+                        id: 'f3a19a91573145ae9abb5093527156c2'
+                        key: {
+                            dashboard: '02a7e935e4c84b1bb242e4e9318dcbca'
+                            user: 'NULL'
+                            group: 'NULL'
+                            role: {
+                                id: 'b00b9fac8dc74dae9214bc9d96ee6d32'
+                                key: {
+                                    name: 'x_2334487_lost_and.staff'
                                 }
                             }
                         }
