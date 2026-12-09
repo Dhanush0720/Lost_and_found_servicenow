@@ -11,7 +11,7 @@ import {
     ReferenceVariable,
     DateTimeVariable,
 } from '@servicenow/sdk/core'
-import { prepareLostReport, prepareFoundHandIn } from '../../server/catalog/record-producers'
+import { prepareLostReport, prepareFoundHandIn, prepareClaim } from '../../server/catalog/record-producers'
 
 // Out-of-box "Service Catalog" (sc_catalog), queried on the development instance
 const SERVICE_CATALOG = 'e0d08b13c3330100c8b837659bba8fb4'
@@ -136,6 +136,49 @@ export const producerReportLost = CatalogItemRecordProducer({
             tooltip: 'A photo of the item, or of a similar one if you have no photo of your own',
             mandatory: true,
             order: 800,
+        }),
+    },
+})
+
+export const producerClaimFound = CatalogItemRecordProducer({
+    $id: Now.ID['rp_claim_found_item'],
+    name: 'Claim a found item',
+    shortDescription: 'The desk matched a found item to your report: claim it here.',
+    description:
+        '<p>Choose your lost report that the desk has matched. Then describe something only the owner would know. The desk checks your answer, and at collection it checks your photo ID and asks you to confirm the item in person.</p>',
+    table: 'x_2334487_lost_and_claim',
+    catalogs: [SERVICE_CATALOG],
+    categories: [categoryLostFound],
+    availableFor: [criteriaLostFoundUsers],
+    meta: ['claim', 'collect', 'lost property'],
+    order: 150,
+    availability: 'both',
+    hideAddToCart: true,
+    hideQuantitySelector: true,
+    hideDeliveryTime: true,
+    hideSaveAsDraft: true,
+    hideAddToWishList: true,
+    redirectUrl: 'generatedRecord',
+    script: prepareClaim,
+    variables: {
+        claim_lost: ReferenceVariable({
+            question: 'Your matched lost report',
+            referenceTable: 'x_2334487_lost_and_lost_item',
+            useReferenceQualifier: 'advanced',
+            referenceQual: 'javascript:"reporter=" + gs.getUserID() + "^state=matched"',
+            mandatory: true,
+            mapToField: true,
+            field: 'lost_item',
+            order: 100,
+        }),
+        claim_proof: MultiLineTextVariable({
+            question: 'Proof of ownership',
+            exampleText: 'What is inside, the lock screen picture, a scratch only you know about, where you bought it',
+            tooltip: 'At least 20 characters. Do not repeat what the match email told you.',
+            mandatory: true,
+            mapToField: true,
+            field: 'proof_of_ownership',
+            order: 200,
         }),
     },
 })

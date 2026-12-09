@@ -4,6 +4,7 @@ import { guardRegistrationDecision, onRegistrationDecision, linkWhatsAppReports 
 import { guardFoundLifecycle, onFoundLifecycleChange, suggestDisposalMethod } from '../src/server/business-rules/found-item-lifecycle.ts'
 import { onClaimStateChange } from '../src/server/business-rules/claim-state-change.ts'
 import { validateClaimBeforeSave } from '../src/server/business-rules/claim-validation.ts'
+import { prepareClaim } from '../src/server/catalog/record-producers.ts'
 import { onMatchBecameHigh } from '../src/server/business-rules/match-high-event.ts'
 import { createLostReportFromEmail } from '../src/server/email/lost-report-email.ts'
 import { routeToDeskGroup } from '../src/server/business-rules/desk-routing.ts'
@@ -87,6 +88,13 @@ ok(!done.aborted, 'completing with ID checked, ID type and item confirmed is all
 DB[CL] = []
 onClaimStateChange(done, GlideRecord.wrap(C, { ...approvedClaim }))
 ok(DB[CL].some(e => e.event === 'returned' && e.notes.includes('Photo ID checked (COLLEGE_ID)')), 'custody log records the collection check')
+
+// ---- Claim a found item (catalog) ----
+reset(); DB[M] = [{ sys_id: 'm1', lost_item: 'L1', found_item: 'F7', status: 'rejected' }, { sys_id: 'm2', lost_item: 'L1', found_item: 'F1', status: 'accepted' }]
+let claimRec = GlideRecord.wrap(C, { lost_item: 'L1', proof_of_ownership: 'blue sticker on the back' }); prepareClaim(null, claimRec)
+ok(claimRec.cur.found_item === 'F1' && claimRec.cur.claimant === 'ME' && claimRec.cur.verification_state === 'submitted', 'catalog claim takes the found item from the accepted match')
+claimRec = GlideRecord.wrap(C, { lost_item: 'L9' }); prepareClaim(null, claimRec)
+ok(!claimRec.cur.found_item, 'no accepted match: no found item set, validation then refuses it')
 
 // ---- events behind the emails ----
 reset(); DB[F] = [{ sys_id: 'F1', state: 'matched' }]; DB[CL] = []
