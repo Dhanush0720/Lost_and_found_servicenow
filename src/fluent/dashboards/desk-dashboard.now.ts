@@ -233,7 +233,8 @@ export const dashboardDesk = Dashboard({
                 },
                 {
                     $id: Now.ID['dash_desk_disposal_review_list'],
-                    component: 'list-simple',
+                    // The SDK leaves 'list-simple' unresolved on install; this is the simple list macroponent's sys_id
+                    component: '2b1c080881e05dc63b917044290b233f',
                     name: 'Items in disposal review',
                     componentProps: {
                         listTitle: 'Items in disposal review',
