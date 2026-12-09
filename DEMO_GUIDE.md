@@ -57,7 +57,7 @@ If the app has no address for someone, nothing is sent. Examples are a portal us
 | Desk queue | `assignment_group` on found items and claims | **Lost and Found → Found Items for My Group** and **Claims to Verify** |
 | Rules for integrations | Data policies | **System Policy → Rules → Data Policies** |
 | Help articles | Knowledge base *Lost & Found Help* | Student portal home, *Help*; or **Knowledge → Articles** |
-| Desk workspace | Next Experience workspace | `/now/lost-found-desk/home` |
+| Desk workspace | Next Experience workspace | `/x/2334487/lost-found-desk/home` |
 | Desk dashboard | Platform Analytics dashboard | **Platform Analytics → Dashboards**, *Lost & Found Desk* |
 | Automated platform test | ATF | **Automated Test Framework → Tests**, *Lost & Found: lost report to returned custody* |
 

@@ -43,15 +43,8 @@ System Properties → set `sn_atf.runner.enabled` to `true` (done on the PDI on 
 
 ## 5. Workspace access for desk users
 
-The *Lost & Found Desk* workspace (`/now/lost-found-desk/home`) is in the app. Next Experience workspaces normally also need the `canvas_user` role. If a desk user (staff role) gets a "no access" page, add `canvas_user` to that user or to the staff role.
+The *Lost & Found Desk* workspace (`/x/2334487/lost-found-desk/home`) is in the app. Next Experience workspaces normally also need the `canvas_user` role. If a desk user (staff role) gets a "no access" page, add `canvas_user` to that user or to the staff role.
 
-## 6. Workspace shows "Page not found" (open issue)
+## 6. Workspace address
 
-On the PDI (2026-12-09) `/now/lost-found-desk/home` shows "Page not found" for `admin`, although every workspace record from the app is installed and the out-of-box Asset Workspace opens. A server cache flush (`cache.do`) did not help. Things still to try, in order:
-
-1. Open **All → Workspace Experience → Administration → All Workspaces** (or the `sys_ux_page_registry` list), open *Lost & Found Desk*, and check that it is listed and active.
-2. Open it in UI Builder (`/now/builder/ui/experience/<workspace sys_id>`) and use **Preview** on the home page.
-3. Temporarily deactivate the route ACL `lost-found-desk.*` and reload, to rule out route access.
-4. If none of these help, create a workspace with the same name in **Workspace Builder** and point its home page at the *Lost & Found Desk* dashboard. The desk lists can be added there from the same conditions as in `src/fluent/workspaces/desk-workspace.now.ts`.
-
-Until then, desk staff use the dashboard (**Platform Analytics → Dashboards → Lost & Found Desk**) and the application menu modules *Found Items for My Group* and *Claims to Verify*.
+A workspace from a scoped app opens under `/x/<vendor>/<path>`, not `/now/<path>`. On the PDI the *Lost & Found Desk* workspace opens at `/x/2334487/lost-found-desk/home` with the desk dashboard as its home page (checked 2026-12-09). `/now/lost-found-desk/home` shows "Page not found"; that is the wrong address, not a broken install.

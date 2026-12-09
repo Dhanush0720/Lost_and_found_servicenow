@@ -170,7 +170,7 @@ Enforced by *Claim Validation and Integrity Guard* (`claim-validation.ts`) and *
 | Security | 6 roles, 2 groups, 56 ACLs (table and field level), cross-scope privileges | `src/fluent/security/` |
 | User interface | Service Portal `/lost_found` with 4 widgets; platform forms, UI policies and an application menu | `src/fluent/service-portal/`, `src/fluent/forms/`, `src/fluent/navigation/` |
 | Notifications | 11 email notifications (record- and event-triggered) | `src/fluent/notifications/` |
-| Workspace | Next Experience workspace *Lost & Found Desk* (`/now/lost-found-desk/home`) with desk lists; the desk dashboard is its landing page | `src/fluent/workspaces/` |
+| Workspace | Next Experience workspace *Lost & Found Desk* (`/x/2334487/lost-found-desk/home`) with desk lists; the desk dashboard is its landing page | `src/fluent/workspaces/` |
 | Reporting | 6 native reports; Platform Analytics dashboard *Lost & Found Desk* (3 single scores plus the 6 reports as widgets) | `src/fluent/reports/reports.now.ts`, `src/fluent/dashboards/desk-dashboard.now.ts` |
 
 ### 3.1 Tables
@@ -366,9 +366,9 @@ Branch `feat/servicenow-native`. Day 1 deployed to the PDI on 2026-12-07, the da
 | Assignment to Desk Staff | Code | Unit tests; checked on 2 found items and 1 claim on the PDI | Works; backfill script not run |
 | Data policies (claim approver, returned item storage) | Code | Installed and active on the PDI | Not exercised: they only apply to web service and import writes |
 | Knowledge base *Lost & Found Help* | Code | Installed on the PDI; a student can read all 3 articles | Works; portal list not viewed as a student; article numbers blank |
-| Report by chat (portal home) | Code | Conversation simulated in Node against a stubbed server; not deployed yet | Untested on the instance |
+| Report by chat (portal home) | Code | Deployed 2026-12-09. On the PDI as admin: the panel opens and every question, button and the summary work. The first submit was refused ("Last seen date/time is invalid or in the future") because users without a time zone are read in the system zone, not the browser's. Fixed by sending the time as epoch milliseconds (also used by the report form); fix not deployed yet | Works up to submit; submit fix untested on the instance |
 | Dashboard *Lost & Found Desk* (Platform Analytics) | Code | Deployed 2026-12-09 and opened in the browser: the three single scores matched list counts (28, 3, 3) and all 6 report widgets rendered | Works |
-| Workspace *Lost & Found Desk* (Next Experience) | Code | Deployed 2026-12-09; workspace, routes, screens, lists and route ACL all present on the PDI; `/now/lost-found-desk/home` shows "Page not found" for admin, while the out-of-box Asset Workspace opens. A server cache flush did not change it; the home route and app config match the Asset Workspace's. Cause not found | Not working yet |
+| Workspace *Lost & Found Desk* (Next Experience) | Code | Deployed 2026-12-09; opens at `/x/2334487/lost-found-desk/home` with the desk dashboard (single scores, charts, disposal list) as its home page. The earlier "Page not found" came from using the `/now/` address. The left-hand desk lists were not opened | Works (home page); lists not checked |
 | Virtual Agent topic *Report a lost item* | Manual (`SERVICENOW_MANUAL_STEPS.md`) | Not built: no SDK API, plugin inactive on the PDI | Not done |
 | AI matcher on the Generative AI Controller | Documented (`NOW_ASSIST_NOTE.md`) | Controller not installed on the PDI, so no code change | Not done, by design |
 | SLAs for claims | Documented (`SLA_DESIGN_NOTE.md`) | Design only | Not done, by design |
