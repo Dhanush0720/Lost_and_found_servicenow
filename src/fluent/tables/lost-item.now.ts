@@ -88,6 +88,33 @@ export const x_2334487_lost_and_lost_item = Table({
         returned_on: DateTimeColumn({
             label: 'Returned on',
         }),
+        // AI Lens photo analysis (written by the photo describer, never by users)
+        ai_photo_description: MultiLineTextColumn({
+            label: 'AI photo description',
+            maxLength: 1000,
+            readOnly: true,
+        }),
+        ai_photo_tags: StringColumn({
+            label: 'AI photo tags',
+            maxLength: 500,
+            readOnly: true,
+        }),
+        ai_photo_status: ChoiceColumn({
+            label: 'AI photo status',
+            readOnly: true,
+            choices: {
+                pending: { label: 'Pending', value: 'pending' },
+                done: { label: 'Done', value: 'done' },
+                no_image: { label: 'No usable image', value: 'no_image' },
+                error: { label: 'Error', value: 'error' },
+            },
+            dropdown: 'dropdown_with_none',
+        }),
+        ai_photo_source: StringColumn({
+            label: 'AI photo source attachment',
+            maxLength: 32,
+            readOnly: true,
+        }),
         state: ChoiceColumn({
             label: 'State',
             default: 'open',

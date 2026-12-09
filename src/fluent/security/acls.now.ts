@@ -723,3 +723,184 @@ Acl({
     adminOverrides: true,
     description: 'Only Lost & Found admins can delete registration requests',
 })
+
+// ════════════════════════════════════════════════════
+// AI PHOTO FIELDS — The AI description reveals what the photo shows, so it gets the same protection
+// as the photos: desk roles and auditors read it; only the photo describer (server script) writes it
+// ════════════════════════════════════════════════════
+
+Acl({
+    $id: Now.ID['acl_lost_item_ai_photo_description_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_lost_item',
+    field: 'ai_photo_description',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
+    adminOverrides: true,
+    description: 'AI photo analysis is visible to desk roles and auditors only',
+})
+
+Acl({
+    $id: Now.ID['acl_lost_item_ai_photo_description_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_lost_item',
+    field: 'ai_photo_description',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'AI photo analysis is written by the photo describer only',
+})
+
+Acl({
+    $id: Now.ID['acl_lost_item_ai_photo_tags_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_lost_item',
+    field: 'ai_photo_tags',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
+    adminOverrides: true,
+    description: 'AI photo analysis is visible to desk roles and auditors only',
+})
+
+Acl({
+    $id: Now.ID['acl_lost_item_ai_photo_tags_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_lost_item',
+    field: 'ai_photo_tags',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'AI photo analysis is written by the photo describer only',
+})
+
+Acl({
+    $id: Now.ID['acl_lost_item_ai_photo_status_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_lost_item',
+    field: 'ai_photo_status',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
+    adminOverrides: true,
+    description: 'AI photo analysis is visible to desk roles and auditors only',
+})
+
+Acl({
+    $id: Now.ID['acl_lost_item_ai_photo_status_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_lost_item',
+    field: 'ai_photo_status',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'AI photo analysis is written by the photo describer only',
+})
+
+Acl({
+    $id: Now.ID['acl_lost_item_ai_photo_source_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_lost_item',
+    field: 'ai_photo_source',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
+    adminOverrides: true,
+    description: 'AI photo analysis is visible to desk roles and auditors only',
+})
+
+Acl({
+    $id: Now.ID['acl_lost_item_ai_photo_source_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_lost_item',
+    field: 'ai_photo_source',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'AI photo analysis is written by the photo describer only',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_ai_photo_description_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'ai_photo_description',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
+    adminOverrides: true,
+    description: 'AI photo analysis is visible to desk roles and auditors only',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_ai_photo_description_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'ai_photo_description',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'AI photo analysis is written by the photo describer only',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_ai_photo_tags_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'ai_photo_tags',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
+    adminOverrides: true,
+    description: 'AI photo analysis is visible to desk roles and auditors only',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_ai_photo_tags_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'ai_photo_tags',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'AI photo analysis is written by the photo describer only',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_ai_photo_status_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'ai_photo_status',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
+    adminOverrides: true,
+    description: 'AI photo analysis is visible to desk roles and auditors only',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_ai_photo_status_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'ai_photo_status',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'AI photo analysis is written by the photo describer only',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_ai_photo_source_read'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'ai_photo_source',
+    operation: 'read',
+    roles: [roleAdmin, lostFoundAdmin, roleStaff, roleSecurity, roleAuditor],
+    adminOverrides: true,
+    description: 'AI photo analysis is visible to desk roles and auditors only',
+})
+
+Acl({
+    $id: Now.ID['acl_found_item_ai_photo_source_write'],
+    type: 'record',
+    table: 'x_2334487_lost_and_found_item',
+    field: 'ai_photo_source',
+    operation: 'write',
+    roles: [roleAdmin],
+    adminOverrides: true,
+    description: 'AI photo analysis is written by the photo describer only',
+})
