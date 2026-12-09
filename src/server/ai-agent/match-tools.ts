@@ -1,6 +1,5 @@
 import { GlideRecordSecure, gs } from '@servicenow/glide'
 import { computeMatchScore, getBand, upsertMatchSuggestion } from '../business-rules/scoring-engine.ts'
-import { blendScore, sanitizeForAi } from '../business-rules/ai-matcher.ts'
 
 /**
  * Script tools for the native ServiceNow AI Agent "Lost and Found Matching Agent".
@@ -17,6 +16,24 @@ var FOUND = 'x_2334487_lost_and_found_item'
 var MIN_RULE_SCORE = 15
 var MAX_CANDIDATES = 8
 var MATCH_THRESHOLD = 30
+
+/** Removes anything that could identify a person before item text is shown to the agent. */
+export function sanitizeForAi(text: string): string {
+    return String(text || '')
+        .replace(/\[WA_(?:ID|PHONE):[^\]]*\]/g, ' ')
+        .replace(/^.*(?:Received|Reported) via WhatsApp.*$/gim, ' ')
+        .replace(/^\s*Full Message:.*$/gim, ' ')
+        .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email]')
+        .replace(/\+?\d[\d\s-]{5,}\d/g, '[number]')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .substring(0, 400)
+}
+
+/** final = round(rule * (100 - weight) / 100 + ai * weight / 100) */
+export function blendScore(ruleScore: number, aiScore: number, weight: number): number {
+    return Math.round((ruleScore * (100 - weight)) / 100 + (aiScore * weight) / 100)
+}
 
 function clampInt(raw: any, min: number, max: number, fallback: number): number {
     var n = parseInt(String(raw), 10)

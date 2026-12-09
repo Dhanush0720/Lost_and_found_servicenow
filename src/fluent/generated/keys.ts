@@ -351,18 +351,22 @@ declare global {
                     br_ai_rerank_found_insert: {
                         table: 'sys_script'
                         id: '01a480ca79c14e2f9bb218dddefe712d'
+                        deleted: true
                     }
                     br_ai_rerank_found_update: {
                         table: 'sys_script'
                         id: '0f29ceb17503402ab0edb623acf9aee6'
+                        deleted: true
                     }
                     br_ai_rerank_lost_insert: {
                         table: 'sys_script'
                         id: '1be00abb192a4cad84d5cc4801eea21d'
+                        deleted: true
                     }
                     br_ai_rerank_lost_update: {
                         table: 'sys_script'
                         id: '90e133a63e3c40fabba1cb4cf7b270a1'
+                        deleted: true
                     }
                     br_async_wa_claim_notify: {
                         table: 'sys_script'
@@ -1100,30 +1104,37 @@ declare global {
                     prop_ai_api_key: {
                         table: 'sys_properties'
                         id: '74cd38b1d7ca4dabb423e900aa980e91'
+                        deleted: true
                     }
                     prop_ai_enabled: {
                         table: 'sys_properties'
                         id: '87171b3e87b441bd9632b60831ba3dcf'
+                        deleted: true
                     }
                     prop_ai_endpoint: {
                         table: 'sys_properties'
                         id: '3090a697675e45dc928560cfe6d79c0a'
+                        deleted: true
                     }
                     prop_ai_max_candidates: {
                         table: 'sys_properties'
                         id: '850df3658a5b4778b50563a3c2e651d0'
+                        deleted: true
                     }
                     prop_ai_min_rule_score: {
                         table: 'sys_properties'
                         id: 'f254ce6d7eaf4d79b5608fd237289830'
+                        deleted: true
                     }
                     prop_ai_model: {
                         table: 'sys_properties'
                         id: '3b94e31d2a924bf2a4aa794c7a3b15d5'
+                        deleted: true
                     }
                     prop_ai_use_photos: {
                         table: 'sys_properties'
                         id: 'fc45e9811cbe4245854a69e55a6f7667'
+                        deleted: true
                     }
                     prop_ai_weight: {
                         table: 'sys_properties'
@@ -1281,6 +1292,7 @@ declare global {
                     'src_server_business-rules_ai-matcher_ts': {
                         table: 'sys_module'
                         id: '22e3eaf545e54d7b90d43e1148961398'
+                        deleted: true
                     }
                     'src_server_business-rules_async-whatsapp-notifications_ts': {
                         table: 'sys_module'

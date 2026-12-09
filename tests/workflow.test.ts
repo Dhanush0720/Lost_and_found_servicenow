@@ -2,7 +2,6 @@ import { DB, PROPS, LOG, ROLES, EVENTS, ATT_B64, HTTP, GlideRecord } from './gli
 import { guardMatchTransition, onMatchUnaccepted } from '../src/server/business-rules/match-transition-guard.ts'
 import { guardRegistrationDecision, onRegistrationDecision, linkWhatsAppReports } from '../src/server/business-rules/registration.ts'
 import { guardFoundLifecycle, onFoundLifecycleChange, suggestDisposalMethod } from '../src/server/business-rules/found-item-lifecycle.ts'
-import { aiRerankFoundItem } from '../src/server/business-rules/ai-matcher.ts'
 import { onClaimStateChange } from '../src/server/business-rules/claim-state-change.ts'
 import { onMatchBecameHigh } from '../src/server/business-rules/match-high-event.ts'
 import { createLostReportFromEmail } from '../src/server/email/lost-report-email.ts'
@@ -100,27 +99,5 @@ ok(routed.cur.assignment_group === 'G2', 'new found item routed to Desk Staff')
 routed = GlideRecord.wrap(C, { sys_id: 'c20', assignment_group: 'G9' }); routeToDeskGroup(routed, null)
 ok(routed.cur.assignment_group === 'G9', 'a group chosen on the form is kept')
 
-// ---- AI photo privacy ----
-reset()
-Object.assign(PROPS, { 'x_2334487_lost_and.ai.enabled': 'true', 'x_2334487_lost_and.ai.api_key': 'k', 'x_2334487_lost_and.ai.endpoint': 'https://e.test', 'x_2334487_lost_and.ai.model': 'm' })
-DB[L] = [{ sys_id: 'L1', state: 'open', category: 'bag', item_title: 'blue bag', colour: 'blue', last_seen_date: '2026-12-01 10:00:00' }]
-DB[F] = [{ sys_id: 'F1', state: 'stored', category: 'bag', item_title: 'blue bag', colour: 'blue', found_date: '2026-12-01 12:00:00' },
-  { sys_id: 'F2', state: 'stored', category: 'id_card', item_title: 'id card' }]
-DB['sys_attachment'] = [{ sys_id: 'A1', table_name: F, table_sys_id: 'F1', content_type: 'image/jpeg', size_bytes: '1000' }, { sys_id: 'A2', table_name: F, table_sys_id: 'F2', content_type: 'image/jpeg', size_bytes: '1000' }]
-ATT_B64['A1'] = 'AAAA'; ATT_B64['A2'] = 'BBBB'
-HTTP.reply = () => ({ status: 200, body: JSON.stringify({ choices: [{ message: { content: '{"results":[{"id":1,"score":80,"reason":"same"}]}' } }] }) })
-aiRerankFoundItem(GlideRecord.wrap(F, DB[F][0]), null)
-const body = JSON.parse(HTTP.calls[0].body); const parts = body.messages[1].content
-ok(Array.isArray(parts) && parts[1].image_url.url === 'data:image/jpeg;base64,AAAA', 'item photo sent as image part')
-HTTP.calls.length = 0; DB[L][0].category = 'id_card'; DB[L].push({ sys_id: 'L3', state: 'open', category: 'id_card', item_title: 'id card' })
-aiRerankFoundItem(GlideRecord.wrap(F, DB[F][1]), null)
-ok(HTTP.calls.length === 1 && typeof JSON.parse(HTTP.calls[0].body).messages[1].content === 'string', 'ID card photo never sent (text only)')
-PROPS['x_2334487_lost_and.ai.use_photos'] = 'false'; HTTP.calls.length = 0; DB[L][0].category = 'bag'
-aiRerankFoundItem(GlideRecord.wrap(F, DB[F][0]), null)
-ok(typeof JSON.parse(HTTP.calls[0].body).messages[1].content === 'string', 'photos off by property: text only')
-PROPS['x_2334487_lost_and.ai.use_photos'] = 'true'; HTTP.calls.length = 0
-let n = 0; HTTP.reply = () => (++n === 1 ? { status: 400, body: 'image not supported' } : { status: 200, body: JSON.stringify({ choices: [{ message: { content: '{"results":[]}' } }] }) })
-aiRerankFoundItem(GlideRecord.wrap(F, DB[F][0]), null)
-ok(HTTP.calls.length === 2 && typeof JSON.parse(HTTP.calls[1].body).messages[1].content === 'string', 'image refused: retried text-only')
 console.log(`\n${pass} passed, ${fail} failed`)
 if (fail) process.exitCode = 1

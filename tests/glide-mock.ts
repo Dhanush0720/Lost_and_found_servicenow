@@ -43,6 +43,8 @@ export class GlideRecord {
   setAbortAction(b: boolean) { this.aborted = b }
   setWorkflow() {}
 }
+// Same behaviour as GlideRecord in the mock; ACLs are not simulated
+export class GlideRecordSecure extends GlideRecord {}
 export class GlideSysAttachment { getContentBase64(att: any) { return ATT_B64[att.getUniqueValue()] || '' } }
 // Imported by the WhatsApp handler; only its pure text helpers run under test
 export class GlideAggregate {}

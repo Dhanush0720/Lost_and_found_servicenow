@@ -1,6 +1,6 @@
 # Lost & Found: setup, demo and how it works
 
-Everything here runs on a free ServiceNow Personal Developer Instance (PDI). The only external piece is the optional AI step, which uses the free Google Gemini API tier.
+Everything here runs on a free ServiceNow Personal Developer Instance (PDI). Nothing external is used. The AI matching runs as a native ServiceNow AI Agent, which needs an instance with the AI Agents application.
 
 ## 1. How do emails and WhatsApp messages reach people?
 
@@ -24,10 +24,10 @@ If the app has no address for someone, nothing is sent. Examples are a portal us
    - receive disposal approvals
    - receive the new-registration, new-claim and high-match emails
 3. **Registration domains (optional):** set `x_2334487_lost_and.registration.allowed_domains` to the college email domain, for example `example.edu`.
-4. **AI matching (optional, free):**
-   - Get a key at https://aistudio.google.com/apikey.
-   - Set these properties: `x_2334487_lost_and.ai.api_key`, `x_2334487_lost_and.ai.enabled = true`, and `x_2334487_lost_and.ai.model` (a free model listed in AI Studio).
-   - Free-tier data may be used by Google to improve its models, so use demo data only.
+4. **AI matching (instance with AI Agents):**
+   - Turn on the Now Assist panel in **Now Assist Admin → Now Assist panel** (needed for the Playground).
+   - Open **AI Agent Studio** and test *Lost and Found Matching Agent* in the Playground, for example "Find matches for lost report LOST0002009".
+   - To run it on every new lost report, open the agent, go to **Triggers** and set *Lost and Found - new lost report* to active.
 5. **Email on a PDI:** two steps are needed.
    - Go to **System Properties → Email Properties** and switch on sending.
    - Go to **System Mailboxes → Administration → Email Accounts** and create an SMTP account (for Gmail: server `smtp.gmail.com`, port 587, TLS/STARTTLS, SMTP AUTH, user = the Gmail address, password = a Gmail *app password*). Use a dedicated project mailbox, not a personal one.
@@ -49,7 +49,7 @@ If the app has no address for someone, nothing is sent. Examples are a portal us
 | Shelf labels with barcode | Service Portal page, Code 39 barcode | Desk console → find an item → **Print label** |
 | Reports for a dashboard | Native reports (`sys_report`) | **Reports → View / Run**, search "Lost & Found"; add them to a dashboard from the report menu |
 | Desk alerts (new claim, high-confidence match, registration) and owner emails (claim rejected or completed) | Email notifications | **System Notification → Email → Notifications** |
-| AI matching with photos | Async business rules, REST call to the free Gemini tier, rule-based fallback | Match records: *Scoring method*, *AI similarity*, *AI reasoning* |
+| AI matching | Native AI Agent (AI Agent Studio) with two script tools, rule-based fallback | Match records: *Scoring method*, *AI similarity*, *AI reasoning* |
 | Audit trail | Table auditing, custody log | Record history; Custody Log list |
 | Report from the catalog | Service Catalog category and record producers | Service Catalog → **Lost & Found** → *Report a lost item* / *Hand in a found item* |
 | Report by email | Inbound email action | Email the instance with the subject `Lost: <item>` |
@@ -80,8 +80,8 @@ Key figure definitions used by the desk console:
 4. **Find.**
    - As `admin`, log found "wireless earbuds" (white, small case, scratched, Library).
    - The rules already link "AirPods" and "earbuds" through the synonym list.
-   - A few seconds later the AI adds its own rating. Open the match: it shows *AI similarity* and the AI's one-line reason.
-   - To show the AI catching what rules miss, also log a found "neckband earphones" (colour: charcoal) against a lost "Boat Rockerz" (colour: black). The wording differs, so the rule score is low, and the AI's view moves it.
+   - Run the AI Agent on the lost report (Playground, or automatically if the trigger is on). Open the match: it shows *AI similarity* and the agent's one-line reason.
+   - To show the agent catching what rules miss, also log a found "neckband earphones" (colour: charcoal) against a lost "Boat Rockerz" (colour: black). The wording differs, so the rule score is low, and the agent's view moves it.
 5. **Accept.** Accept the match after confirming. Other suggestions for these items close as *Superseded*. The student gets an email telling them to claim.
 6. **Claim.**
    - As the student, submit proof of at least 20 characters.
@@ -132,7 +132,7 @@ Items marked [x] were run on the instance on 2026-12-06 (results noted). The res
 - [x] Desk console: lookup by number and short number, "not found" message, Confirm drop-off and disposal method all work.
 - [x] The label page renders the item and its Code 39 barcode. (Printing and scanning with a real scanner not run.)
 - [ ] The label prints, and a barcode scanner (or a phone scanning app) reads the item number.
-- [ ] With the AI on and a photo attached, the match shows *Rule-based + AI*. ID card photos are never sent.
+- [x] In the AI Agent Playground, the agent saves a match that shows *Rule-based + AI* with its reason (company instance, 2026-12-09). Trigger not tried.
 - [ ] Desk console figures match the lists (open the list views to compare).
 
 Run on 2026-12-07:
@@ -152,7 +152,7 @@ Run on 2026-12-07:
 
 ## 7. Known limits
 
-- **AI:** free-tier limits are low. When the AI fails, matching simply uses the rule-based scores. AI reasons are short and can be wrong, which is why staff still decide.
+- **AI:** the agent needs the AI Agents application, which a free PDI usually lacks; without it the rule-based scores stand alone. The agent does not look at photos, and its reasons can be wrong, which is why staff still decide.
 - **Sign-up link:** the registration page is reached by direct link (posters, WhatsApp replies). The standard login page has no "Register" link, because changing it means cloning the built-in login widget.
 - **Response targets:** "overdue" is a target (default 4 hours, set by `x_2334487_lost_and.review.target_hours`) rather than a ServiceNow SLA. SLAs need task-based tables, and these tables are not task-based.
 - **Disposal period:** the 60-day threshold is set inside the flow. Change it in Flow Designer.

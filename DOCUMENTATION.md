@@ -9,7 +9,6 @@ Related documents:
 - `AUDIT_REPORT.md`: the self-audit and the status of every issue it found.
 - `SERVICENOW_MANUAL_STEPS.md`: what has to be done by hand on the instance (Virtual Agent topic, email receiving, desk group, ATF, workspace role).
 - `SLA_DESIGN_NOTE.md`: how SLAs would be added without re-parenting the claim table.
-- `NOW_ASSIST_NOTE.md`: moving the AI matcher to the Generative AI Controller.
 
 ---
 
@@ -24,7 +23,7 @@ Lost property on a campus is usually handled with a paper register at a security
 The app replaces the register with one system:
 
 1. Anyone can report a **lost** item or hand in a **found** item: on the web portal, with a three-click "quick hand-in", or by WhatsApp.
-2. A **matching engine** compares every lost report with every found item of the same category and suggests likely pairs with a confidence score. An optional AI step re-ranks the suggestions.
+2. A **matching engine** compares every lost report with every found item of the same category and suggests likely pairs with a confidence score. A native ServiceNow AI Agent can review the suggestions and add its own judgement.
 3. **Desk staff decide.** The system never matches or releases anything on its own.
 4. The owner **claims** the item with proof of ownership. The desk verifies it and hands the item over.
 5. Every movement of a found item is written to an **append-only custody log**.
@@ -82,12 +81,15 @@ The rule-based engine (`src/server/business-rules/scoring-engine.ts`) compares a
 
 Suggestions are rescored when either item's matching fields change. A suggestion whose rescore falls below 30 is closed as **Superseded**.
 
-**AI re-ranking (optional, off by default)** (`ai-matcher.ts`): an async business rule sends the item and up to 8 same-category candidates with a rule score of at least 15 to an OpenAI-compatible chat endpoint (default: the free Google Gemini tier) in **one** request. The AI returns a 0–100 similarity and a one-line reason for each.
+**AI Agent (native ServiceNow)** (`src/fluent/ai-agent/matching-agent.now.ts`, tools in `src/server/ai-agent/match-tools.ts`): the *Lost and Found Matching Agent* runs in AI Agent Studio on the instance's own LLM, so no data leaves ServiceNow. It needs the AI Agents application (`sn_aia`).
 
-- Final score = `rule × (100 − weight)% + AI × weight%`; the default weight is 40.
-- Only title, category, brand, colour, a cleaned description (phone numbers, emails and WhatsApp headers removed), location name and date are sent. No names, phone numbers or user IDs. ID-card photos are never sent.
-- If the AI is off, has no key, times out, errors or replies with something unreadable, the rule-based scores stay as they are and a warning is logged.
-- Accepted or rejected matches are never rescored.
+- Tool *Find Candidate Found Items* returns the lost report and up to 8 stored found items in the same category with a rule score of at least 15.
+- The agent judges each candidate (synonyms, colour shades, contradicting brand or marks, place and time) and gives a 0–100 score with a short reason.
+- Tool *Save Match Verdict* saves pairs it scores 50 or higher as a suggestion. Final score = `rule × (100 − weight)% + agent × weight%`; the default weight is 40 (`ai.weight`).
+- Only title, category, brand, colour, a cleaned description (phone numbers, emails and WhatsApp headers removed), location name and date reach the agent. No names, phone numbers or user IDs.
+- Only staff, lost_found_admin and admin can run it. A record-create trigger on new open lost reports deploys inactive; switch it on in AI Agent Studio.
+- The agent never accepts or rejects. Accepted or rejected matches are never rescored. Photos are not used by the agent.
+- Without the AI Agents application, the rule-based scores stand on their own.
 - Match records show *Scoring method*, *Rule-based score*, *AI similarity* and *AI reasoning*, so staff can see why a pair was suggested.
 
 ### 2.3 Desk decision on a match
@@ -166,7 +168,7 @@ Enforced by *Claim Validation and Integrity Guard* (`claim-validation.ts`) and *
 | Knowledge | Knowledge base *Lost & Found Help* with 3 articles, listed on the student portal home | `src/fluent/knowledge/` |
 | Testing | ATF test for the core path, plus Node unit tests | `src/fluent/tests/`, `tests/` |
 | Automation | 4 Flow Designer flows (claim approved, daily ageing alert, retention review, disposal approval) | `src/fluent/flows/` |
-| Integrations | Scripted REST API (WhatsApp inbound), outbound REST to Twilio / OpenWA / AI endpoint | `src/fluent/integrations/`, `src/server/integrations/` |
+| Integrations | AI Agent (AI Agent Studio) | `src/fluent/integrations/`, `src/server/integrations/` |
 | Security | 6 roles, 2 groups, 56 ACLs (table and field level), cross-scope privileges | `src/fluent/security/` |
 | User interface | Service Portal `/lost_found` with 4 widgets; platform forms, UI policies and an application menu | `src/fluent/service-portal/`, `src/fluent/forms/`, `src/fluent/navigation/` |
 | Notifications | 11 email notifications (record- and event-triggered) | `src/fluent/notifications/` |
@@ -246,14 +248,7 @@ Lost reports by state · Found items by category · Found items by location (hot
 
 | Property | Default | Meaning |
 |---|---|---|
-| `ai.enabled` | false | Turn the AI re-ranking on |
-| `ai.endpoint` | Gemini OpenAI-compatible URL | Chat completions endpoint |
-| `ai.model` | gemini-flash-latest | Model name |
-| `ai.api_key` | (empty) | API key (keep it secret; never commit it) |
-| `ai.weight` | 40 | AI share of the final score, 0–100 |
-| `ai.max_candidates` | 8 | Candidates per AI request |
-| `ai.min_rule_score` | 15 | Minimum rule score for a candidate to be sent |
-| `ai.use_photos` | true | Send item photos (never ID cards) |
+| `ai.weight` | 40 | AI Agent share of the final score, 0–100 |
 | `registration.allowed_domains` | (empty) | Comma-separated allowed email domains; empty allows any |
 | `registration.default_country_code` | 91 | Added to 10-digit mobile numbers |
 | `registration.max_per_hour` | 30 | Rate limit for registration requests |
@@ -298,10 +293,10 @@ npm test
 | File | Tests | Covers |
 |---|---|---|
 | `scoring-engine.test.ts` | 10 | Score bands, brand/colour contradictions, synonyms, date conflicts |
-| `ai-matcher.test.ts` | 16 | AI off / no key, one batched call, auth header, no personal data in the prompt, returned items excluded, score blending, HTTP 429 and garbage-reply fallback, accepted matches untouched |
-| `workflow.test.ts` | 39 | Match transitions incl. superseded/restore, registration guard and decision, WhatsApp report linking, retention lifecycle, disposal method suggestions, photo privacy, the three events and their parameters, the `Lost:` email parser, desk group routing |
+| `match-tools.test.ts` | 15 | AI Agent tools: lookup by number, same-category stored candidates only, no personal data given to the agent, unknown or missing numbers, score blending and the weight property, low scores not saved, accepted matches untouched |
+| `workflow.test.ts` | 35 | Match transitions incl. superseded/restore, registration guard and decision, WhatsApp report linking, retention lifecycle, disposal method suggestions, the three events and their parameters, the `Lost:` email parser, desk group routing |
 
-Last run (2026-12-07): **65 passed, 0 failed.**
+Last run (2026-12-09): **60 passed, 0 failed.**
 
 Limits: the mock is not the platform. ACLs, flows, notifications, portal widgets and the WhatsApp handler are not covered by these tests; they were checked on the instance (below) or not at all.
 
@@ -329,7 +324,7 @@ See `DEMO_GUIDE.md` section 6 for the full checklist, with the date and result o
 - **Retention period** (60 days) is set inside the flow, not in a property.
 - **Report channel** (portal / quick hand-in / WhatsApp) is partly inferred from description text ("3-Click Quick Hand-In") because there is no `source` field; channel counts on the dashboard can be off if someone types that phrase.
 - **Two "time to match" figures:** the portal shows *Report to accepted match* (average to an accepted match); the Desk console shows *Report to first match* (average to the first suggestion). They measure different things on purpose.
-- **AI:** free-tier limits are low and the AI can be wrong; staff always decide. Free-tier providers may use submitted data, so use demo data only.
+- **AI:** the AI Agent needs the AI Agents application and does not use photos. It can be wrong; staff always decide.
 - **Overdue** is a target in hours, not a ServiceNow SLA, because the tables are not task-based.
 - **Sign-up link** is reached directly (`?id=lf_register`); the standard login page has no Register link.
 - **Virtual Agent** topic is not in the SDK and the plugin is not active on the PDI; `SERVICENOW_MANUAL_STEPS.md` section 1 describes building it by hand.
@@ -371,7 +366,7 @@ Branch `feat/servicenow-native`. Day 1 deployed to the PDI on 2026-12-07, the da
 | Dashboard *Lost & Found Desk* (Platform Analytics) | Code | Deployed 2026-12-09 and opened in the browser: the three single scores matched list counts (28, 3, 3) and all 6 report widgets rendered | Works |
 | Workspace *Lost & Found Desk* (Next Experience) | Code | Deployed 2026-12-09; opens at `/x/2334487/lost-found-desk/home` with the desk dashboard (single scores, charts, disposal list) as its home page. The earlier "Page not found" came from using the `/now/` address. The left-hand desk lists were not opened | Works (home page); lists not checked |
 | Virtual Agent topic *Report a lost item* | Manual (`SERVICENOW_MANUAL_STEPS.md`) | Not built: no SDK API, plugin inactive on the PDI | Not done |
-| AI matcher on the Generative AI Controller | Documented (`NOW_ASSIST_NOTE.md`) | Controller not installed on the PDI, so no code change | Not done, by design |
+| AI Agent *Lost and Found Matching Agent* | Code | Deployed 2026-12-09 to the company instance (AI Agents app present). Playground: LOST0002009 saved FOUND0002009 as High with the agent's reason; LOST0001005 had no candidate; an unknown number was refused. The trigger was not tested | Works (Playground) |
 | SLAs for claims | Documented (`SLA_DESIGN_NOTE.md`) | Design only | Not done, by design |
 
 Presentation lines:
@@ -385,6 +380,5 @@ Presentation lines:
 - **Dashboard:** one Platform Analytics page shows the desk what is waiting (open lost reports, claims to verify, claims waiting over two days) above the six reports.
 - **Workspace:** desk staff get one Next Experience workspace with their queues (drop-offs, storage, matches to review, claims to verify, handovers) and the dashboard as its home page.
 - **Virtual Agent:** a chat topic for reporting a lost item is specified step by step, ready to build once the plugin is switched on.
-- **Now Assist:** the AI matcher can move to the Generative AI Controller by changing one function, so the API key leaves the app.
 - **SLAs:** claim verification gets real SLAs through a new task-based table, without touching existing claim data.
 - **Knowledge:** three short help articles answer how to report, hand in and claim, and the portal links to them.
