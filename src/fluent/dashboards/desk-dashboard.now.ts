@@ -1,5 +1,6 @@
 import '@servicenow/sdk/global'
 import { Dashboard } from '@servicenow/sdk/core'
+import { workspaceDesk } from '../workspaces/desk-workspace.now'
 
 // Widgets carry their own data binding; the six charts below repeat the filters and groupings of
 // the reports in reports/reports.now.ts, because a dashboard widget cannot point at a sys_report.
@@ -259,5 +260,5 @@ export const dashboardDesk = Dashboard({
         { $id: Now.ID['dash_desk_perm_lf_admin'], role: Now.ref('sys_user_role', { name: 'x_2334487_lost_and.lost_found_admin' }), canRead: true, canWrite: true },
         { $id: Now.ID['dash_desk_perm_admin'], role: Now.ref('sys_user_role', { name: 'x_2334487_lost_and.admin' }), canRead: true, canWrite: true, canShare: true },
     ],
-    visibilities: [],
+    visibilities: [{ $id: Now.ID['dash_desk_in_workspace'], experience: workspaceDesk }],
 })

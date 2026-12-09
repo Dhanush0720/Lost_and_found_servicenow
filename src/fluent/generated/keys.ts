@@ -1328,6 +1328,190 @@ declare global {
                         table: 'sp_widget'
                         id: 'ec5f4d9ecc27405e9c2da231cc02d0df'
                     }
+                    ws_app_claims_handover: {
+                        table: 'sys_ux_applicability_m2m_list'
+                        id: '5e867fdb3e8e47cdb9eaf0307bef25e6'
+                    }
+                    ws_app_claims_verify: {
+                        table: 'sys_ux_applicability_m2m_list'
+                        id: 'bd282da107054403922901e7c3e0ac7c'
+                    }
+                    ws_app_found_disposal: {
+                        table: 'sys_ux_applicability_m2m_list'
+                        id: '9db186255b3e46fcacb358bbba950fb3'
+                    }
+                    ws_app_found_dropoff: {
+                        table: 'sys_ux_applicability_m2m_list'
+                        id: '72937b04707f4d4890e98f2dfc6a018a'
+                    }
+                    ws_app_found_my_group: {
+                        table: 'sys_ux_applicability_m2m_list'
+                        id: '85ac3f8200d84ad5a8e5205a9b354942'
+                    }
+                    ws_app_found_stored: {
+                        table: 'sys_ux_applicability_m2m_list'
+                        id: 'b2b858622f4d44e89f08620d164e3417'
+                    }
+                    ws_app_lost_open: {
+                        table: 'sys_ux_applicability_m2m_list'
+                        id: '4511a484b6084ef693a9734e7dad9f41'
+                    }
+                    ws_app_matches_suggested: {
+                        table: 'sys_ux_applicability_m2m_list'
+                        id: '2e1c2b7cfb454f2390ad1e436e249eee'
+                    }
+                    ws_cat_claims: {
+                        table: 'sys_ux_list_category'
+                        id: '96aeb840b167418c93d8254c9387ddd9'
+                    }
+                    ws_cat_found: {
+                        table: 'sys_ux_list_category'
+                        id: '7a9897995a734c0ba960372769340e14'
+                    }
+                    ws_cat_lost: {
+                        table: 'sys_ux_list_category'
+                        id: '304ceb34a8cd44859a6f358aacfe2d28'
+                    }
+                    ws_cat_matches: {
+                        table: 'sys_ux_list_category'
+                        id: '9ae18c0c817e41d986289b9526f4fc6e'
+                    }
+                    ws_desk_applicability: {
+                        table: 'sys_ux_applicability'
+                        id: '5f6914173cde46efa0de278470b76a14'
+                    }
+                    ws_desk_list_config: {
+                        table: 'sys_ux_list_menu_config'
+                        id: '3a020b60491e4ffa83645cb7a4893741'
+                    }
+                    ws_list_claims_handover: {
+                        table: 'sys_ux_list'
+                        id: '26c4d30b5d254eba99c5c6e657c59e07'
+                    }
+                    ws_list_claims_verify: {
+                        table: 'sys_ux_list'
+                        id: '0c21fbb2b9f949cdaea37ec8e50c48d9'
+                    }
+                    ws_list_found_disposal: {
+                        table: 'sys_ux_list'
+                        id: 'ce05fddd489c4d83a6050610ab756712'
+                    }
+                    ws_list_found_dropoff: {
+                        table: 'sys_ux_list'
+                        id: 'af2edeb908ba4c5d89a9f8a2c320075c'
+                    }
+                    ws_list_found_my_group: {
+                        table: 'sys_ux_list'
+                        id: '4c8c0661ce11412cac9d8f60f237190d'
+                    }
+                    ws_list_found_stored: {
+                        table: 'sys_ux_list'
+                        id: '8b68efc8ad114741870ac51b5c5417b5'
+                    }
+                    ws_list_lost_open: {
+                        table: 'sys_ux_list'
+                        id: '3401e37340054626b284a843f09b6c97'
+                    }
+                    ws_list_matches_suggested: {
+                        table: 'sys_ux_list'
+                        id: '69a027fc56c94f75a1395010391a8799'
+                    }
+                    ws_lost_found_desk: {
+                        table: 'sys_ux_page_registry'
+                        id: '4e63656ae7f6430495877cc28d5be626'
+                    }
+                    ws_lost_found_desk_route: {
+                        table: 'sys_security_acl'
+                        id: '93b470ed0f564a63b119fc62982a866f'
+                    }
+                    ws_lost_found_desk_sys_ux_app_config_workspace: {
+                        table: 'sys_ux_app_config'
+                        id: '5d220fbc91f64186b848b7790c85b2ec'
+                    }
+                    ws_lost_found_desk_sys_ux_app_route_home: {
+                        table: 'sys_ux_app_route'
+                        id: '10e8e6de4a2740448349e5751c38f441'
+                    }
+                    ws_lost_found_desk_sys_ux_app_route_list: {
+                        table: 'sys_ux_app_route'
+                        id: '35e07e03aeef437fa973b81e02754b3a'
+                    }
+                    ws_lost_found_desk_sys_ux_app_route_record: {
+                        table: 'sys_ux_app_route'
+                        id: 'a6191140b3d94e9dab3e72d30e16a03e'
+                    }
+                    'ws_lost_found_desk_sys_ux_app_route_simple-list': {
+                        table: 'sys_ux_app_route'
+                        id: 'cee70b6bb47c4bcb8e200479159f8b1c'
+                    }
+                    ws_lost_found_desk_sys_ux_macroponent_record: {
+                        table: 'sys_ux_macroponent'
+                        id: 'd9b2af6ff51a4c628be2a64a7c9e39a1'
+                    }
+                    ws_lost_found_desk_sys_ux_page_property_chrome_footer: {
+                        table: 'sys_ux_page_property'
+                        id: '2a1e8c90057e4c1abd215039a7d274b2'
+                    }
+                    ws_lost_found_desk_sys_ux_page_property_chrome_header: {
+                        table: 'sys_ux_page_property'
+                        id: '67b6bee9191f43a7a5d3a025935d0835'
+                    }
+                    ws_lost_found_desk_sys_ux_page_property_chrome_tab: {
+                        table: 'sys_ux_page_property'
+                        id: '0c86cbaa0a56415fa0116a6ee049b462'
+                    }
+                    ws_lost_found_desk_sys_ux_page_property_chrome_toolbar: {
+                        table: 'sys_ux_page_property'
+                        id: '311d06078bbe49c7962cbeaf0ec55441'
+                    }
+                    ws_lost_found_desk_sys_ux_page_property_listConfigId: {
+                        table: 'sys_ux_page_property'
+                        id: 'f443b973d4694cecb798500fd23708ee'
+                    }
+                    ws_lost_found_desk_sys_ux_page_property_view: {
+                        table: 'sys_ux_page_property'
+                        id: '57ff6cd2c4124ceb83b1826068c33b59'
+                    }
+                    ws_lost_found_desk_sys_ux_page_property_wbApplicabilityConfigId: {
+                        table: 'sys_ux_page_property'
+                        id: 'ab67b082c25b42f79381157e27097e42'
+                    }
+                    ws_lost_found_desk_sys_ux_registry_m2m_category_unifiedNav: {
+                        table: 'sys_ux_registry_m2m_category'
+                        id: 'e6f4459e41e042bdb3ae498115401673'
+                    }
+                    ws_lost_found_desk_sys_ux_screen_home: {
+                        table: 'sys_ux_screen'
+                        id: '9aa55acb22e64339a99b208d106afc59'
+                    }
+                    ws_lost_found_desk_sys_ux_screen_list: {
+                        table: 'sys_ux_screen'
+                        id: '50ce7443d4aa49b8bde18b0b7a5e22df'
+                    }
+                    ws_lost_found_desk_sys_ux_screen_record: {
+                        table: 'sys_ux_screen'
+                        id: 'b9492daed34844dabd20e294a76222f5'
+                    }
+                    'ws_lost_found_desk_sys_ux_screen_simple-list': {
+                        table: 'sys_ux_screen'
+                        id: 'e77ae467c9014f87aa17f65674c28ae3'
+                    }
+                    ws_lost_found_desk_sys_ux_screen_type_home: {
+                        table: 'sys_ux_screen_type'
+                        id: '8926fd0a546040e8b4bb616a77b593e8'
+                    }
+                    ws_lost_found_desk_sys_ux_screen_type_list: {
+                        table: 'sys_ux_screen_type'
+                        id: 'f1c1c383f8db452dbbbf31b4eab497cf'
+                    }
+                    ws_lost_found_desk_sys_ux_screen_type_record: {
+                        table: 'sys_ux_screen_type'
+                        id: '7f14609e0b8543bc98f7d9414dbee559'
+                    }
+                    'ws_lost_found_desk_sys_ux_screen_type_simple-list': {
+                        table: 'sys_ux_screen_type'
+                        id: '3621ee754b9f412eae96597701aaf7f1'
+                    }
                     xsp_kb_knowledge_read: {
                         table: 'sys_scope_privilege'
                         id: '7bb0053329154898865e41f227f27f1c'
@@ -1685,6 +1869,19 @@ declare global {
                                 id: '45e4189030404e1e9bf1015ebdb1eb57'
                                 key: {
                                     name: 'x_2334487_lost_and.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '0b2d24a83459497f8bf3f36f90f5351e'
+                        key: {
+                            sys_security_acl: '93b470ed0f564a63b119fc62982a866f'
+                            sys_user_role: {
+                                id: 'b00b9fac8dc74dae9214bc9d96ee6d32'
+                                key: {
+                                    name: 'x_2334487_lost_and.staff'
                                 }
                             }
                         }
@@ -2950,6 +3147,14 @@ declare global {
                         key: {
                             name: 'x_2334487_lost_and_match'
                             element: 'scoring_method'
+                        }
+                    },
+                    {
+                        table: 'par_dashboard_visibility'
+                        id: '34b525987be640f59779efeb9e203431'
+                        key: {
+                            dashboard: '02a7e935e4c84b1bb242e4e9318dcbca'
+                            experience: '4e63656ae7f6430495877cc28d5be626'
                         }
                     },
                     {
@@ -5222,6 +5427,7 @@ declare global {
                     {
                         table: 'par_dashboard_visibility'
                         id: '72460c2cea50465da86e49366089d261'
+                        deleted: true
                         key: {
                             dashboard: '02a7e935e4c84b1bb242e4e9318dcbca'
                             experience: '08c73d60537101100834ddeeff7b1287'
@@ -6284,6 +6490,19 @@ declare global {
                                 id: 'a27b5021a96f46eb8a17a28a5b79d528'
                                 key: {
                                     name: 'x_2334487_lost_and.student'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '9314bdcec5b64f0382df6f7007bcd8a7'
+                        key: {
+                            sys_security_acl: '93b470ed0f564a63b119fc62982a866f'
+                            sys_user_role: {
+                                id: '99f3114296944914992c6ba51250f687'
+                                key: {
+                                    name: 'x_2334487_lost_and.lost_found_admin'
                                 }
                             }
                         }
@@ -8977,6 +9196,19 @@ declare global {
                             value: 'completed'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: 'edfd47d28cdf4629b77f26af6311fcac'
+                        key: {
+                            sys_security_acl: '93b470ed0f564a63b119fc62982a866f'
+                            sys_user_role: {
+                                id: '45e4189030404e1e9bf1015ebdb1eb57'
+                                key: {
+                                    name: 'x_2334487_lost_and.admin'
+                                }
+                            }
                         }
                     },
                     {
