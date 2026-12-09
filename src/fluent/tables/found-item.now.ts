@@ -53,6 +53,10 @@ export const x_2334487_lost_and_found_item = Table({
             label: 'Colour',
             maxLength: 50,
         }),
+        other_details: StringColumn({
+            label: 'Other category details',
+            maxLength: 200,
+        }),
         description: MultiLineTextColumn({
             label: 'Description',
             maxLength: 4000,

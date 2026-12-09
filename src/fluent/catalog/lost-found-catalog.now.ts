@@ -3,6 +3,8 @@ import {
     Record,
     CatalogItemRecordProducer,
     CatalogClientScript,
+    CatalogUiPolicy,
+    AttachmentVariable,
     SingleLineTextVariable,
     MultiLineTextVariable,
     SelectBoxVariable,
@@ -86,6 +88,13 @@ export const producerReportLost = CatalogItemRecordProducer({
             field: 'category',
             order: 200,
         }),
+        lost_other: SingleLineTextVariable({
+            question: 'What kind of item is it?',
+            exampleText: 'Umbrella, water bottle, calculator',
+            mapToField: true,
+            field: 'other_details',
+            order: 250,
+        }),
         lost_brand: SingleLineTextVariable({
             question: 'Brand',
             exampleText: 'Samsung',
@@ -121,6 +130,12 @@ export const producerReportLost = CatalogItemRecordProducer({
             mapToField: true,
             field: 'description',
             order: 700,
+        }),
+        lost_photo: AttachmentVariable({
+            question: 'Photo of the item',
+            tooltip: 'A photo of the item, or of a similar one if you have no photo of your own',
+            mandatory: true,
+            order: 800,
         }),
     },
 })
@@ -163,6 +178,13 @@ export const producerHandInFound = CatalogItemRecordProducer({
             field: 'category',
             order: 200,
         }),
+        found_other: SingleLineTextVariable({
+            question: 'What kind of item is it?',
+            exampleText: 'Umbrella, water bottle, calculator',
+            mapToField: true,
+            field: 'other_details',
+            order: 250,
+        }),
         found_brand: SingleLineTextVariable({
             question: 'Brand',
             mapToField: true,
@@ -197,7 +219,68 @@ export const producerHandInFound = CatalogItemRecordProducer({
             field: 'description',
             order: 700,
         }),
+        found_photo: AttachmentVariable({
+            question: 'Photo of the item',
+            mandatory: true,
+            order: 800,
+        }),
     },
+})
+
+// Catalog UI Policies. Phone, Laptop and Bag: Brand and Colour appear and become mandatory.
+// Other: "What kind of item is it?" appears and becomes mandatory. Reverse if false hides them again.
+CatalogUiPolicy({
+    $id: Now.ID['cuip_lost_brand_colour'],
+    shortDescription: 'Lost item: Brand and Colour for Phone, Laptop or Bag',
+    catalogItem: producerReportLost,
+    appliesTo: 'item',
+    catalogCondition: `${producerReportLost.variables.lost_category}INphone,laptop,bag^EQ`,
+    onLoad: true,
+    reverseIfFalse: true,
+    appliesOnCatalogItemView: true,
+    actions: [
+        { variableName: producerReportLost.variables.lost_brand, visible: true, mandatory: true },
+        { variableName: producerReportLost.variables.lost_colour, visible: true, mandatory: true },
+    ],
+})
+
+CatalogUiPolicy({
+    $id: Now.ID['cuip_lost_other'],
+    shortDescription: 'Lost item: details for the Other category',
+    catalogItem: producerReportLost,
+    appliesTo: 'item',
+    catalogCondition: `${producerReportLost.variables.lost_category}=other^EQ`,
+    onLoad: true,
+    reverseIfFalse: true,
+    appliesOnCatalogItemView: true,
+    actions: [{ variableName: producerReportLost.variables.lost_other, visible: true, mandatory: true }],
+})
+
+CatalogUiPolicy({
+    $id: Now.ID['cuip_found_brand_colour'],
+    shortDescription: 'Found item: Brand and Colour for Phone, Laptop or Bag',
+    catalogItem: producerHandInFound,
+    appliesTo: 'item',
+    catalogCondition: `${producerHandInFound.variables.found_category}INphone,laptop,bag^EQ`,
+    onLoad: true,
+    reverseIfFalse: true,
+    appliesOnCatalogItemView: true,
+    actions: [
+        { variableName: producerHandInFound.variables.found_brand, visible: true, mandatory: true },
+        { variableName: producerHandInFound.variables.found_colour, visible: true, mandatory: true },
+    ],
+})
+
+CatalogUiPolicy({
+    $id: Now.ID['cuip_found_other'],
+    shortDescription: 'Found item: details for the Other category',
+    catalogItem: producerHandInFound,
+    appliesTo: 'item',
+    catalogCondition: `${producerHandInFound.variables.found_category}=other^EQ`,
+    onLoad: true,
+    reverseIfFalse: true,
+    appliesOnCatalogItemView: true,
+    actions: [{ variableName: producerHandInFound.variables.found_other, visible: true, mandatory: true }],
 })
 
 // Same rule as the portal: a report cannot be dated in the future (10 minutes of clock drift allowed)

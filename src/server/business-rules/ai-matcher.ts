@@ -152,7 +152,8 @@ export function photoDataUrl(gr: GlideRecord): string {
     try {
         if (NO_PHOTO_CATEGORIES.indexOf(String(gr.getValue('category') || '')) !== -1) return ''
         var att = new GlideRecord('sys_attachment')
-        att.addQuery('table_name', gr.getTableName())
+        // A photo from the catalog form's attachment variable is stored under the ZZ_YY prefix of the table
+        att.addQuery('table_name', 'IN', gr.getTableName() + ',ZZ_YY' + gr.getTableName())
         att.addQuery('table_sys_id', gr.getUniqueValue())
         att.addQuery('content_type', 'IN', 'image/jpeg,image/png,image/webp')
         att.orderByDesc('sys_created_on')
