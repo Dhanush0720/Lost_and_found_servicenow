@@ -53,6 +53,10 @@ function describe(gr: any, kind: 'lost' | 'found'): Record<string, string> {
         description: sanitizeForAi(gr.getValue('description') || ''),
         location: String(gr.getDisplayValue(locField) || ''),
         date: String(gr.getValue(dateField) || '').substring(0, 10),
+        // What AI Lens saw in the item photo; empty when there is no usable photo
+        photo_description: String(gr.getValue('ai_photo_status') || '') === 'done'
+            ? sanitizeForAi((gr.getValue('ai_photo_description') || '') + ' Tags: ' + (gr.getValue('ai_photo_tags') || ''))
+            : '',
     }
 }
 

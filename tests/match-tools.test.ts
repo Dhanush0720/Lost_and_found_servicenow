@@ -25,6 +25,14 @@ ok(!text.includes('9876543210') && !text.includes('a@b.com') && !text.includes('
 ok(findCandidateFoundItems({ lost_number: 'LOST9999' }).status === 'error', 'unknown lost report: error message')
 ok(findCandidateFoundItems({}).status === 'error', 'missing lost number: error message')
 
+// Photo descriptions reach the agent only when AI Lens produced one
+reset()
+Object.assign(DB[F][0], { ai_photo_status: 'done', ai_photo_description: 'White wireless earbuds case, scratched lid', ai_photo_tags: 'earbuds, white' })
+Object.assign(DB[L][0], { ai_photo_status: 'no_image', ai_photo_description: '' })
+r = findCandidateFoundItems({ lost_number: 'LOST0001' })
+ok(r.candidates[0].photo_description.startsWith('White wireless earbuds case') && r.candidates[0].photo_description.includes('Tags: earbuds, white'), 'the photo description and tags are given to the agent')
+ok(r.lost_item.photo_description === '', 'no photo description when the photo was not usable')
+
 // Save Match Verdict
 reset()
 r = saveMatchVerdict({ lost_number: 'LOST0001', found_number: 'FOUND0001', ai_score: '90', reason: 'Same earbuds' })

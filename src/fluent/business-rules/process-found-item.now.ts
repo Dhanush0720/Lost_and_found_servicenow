@@ -20,8 +20,8 @@ export const RescoreFoundItemOnUpdate = BusinessRule({
     when: 'after',
     action: ['update'],
     order: 210,
-    filterCondition: 'categoryVALCHANGES^ORbrandVALCHANGES^ORcolourVALCHANGES^ORfound_locationVALCHANGES^ORfound_dateVALCHANGES',
-    description: 'Re-score Stored Found Item against Open Lost Items when category, brand, colour, location, or date changes',
+    filterCondition: 'categoryVALCHANGES^ORbrandVALCHANGES^ORcolourVALCHANGES^ORfound_locationVALCHANGES^ORfound_dateVALCHANGES^ORai_photo_descriptionVALCHANGES',
+    description: 'Re-score Stored Found Item against Open Lost Items when category, brand, colour, location, date or the AI photo description changes',
     script: rescoreFoundItemOnUpdate,
 })
 

@@ -81,6 +81,27 @@ function normalizeBrand(raw: string): string {
 }
 
 var MIN_DENOMINATOR = 60
+export var PHOTO_POINTS = 15
+
+/** AI photo description + tags of an item, or '' when AI Lens has not described a usable photo. */
+function photoText(gr: GlideRecord): string {
+    if (String(gr.getValue('ai_photo_status') || '') !== 'done') return ''
+    return (gr.getValue('ai_photo_description') || '') + ' ' + (gr.getValue('ai_photo_tags') || '')
+}
+
+/** Photo points 0-15 (Dice overlap of the two AI photo descriptions), or -1 when either side has none. */
+export function photoPoints(lost: GlideRecord, found: GlideRecord): number {
+    var lostTokens = tokenizeCleanText(photoText(lost))
+    var foundTokens = tokenizeCleanText(photoText(found))
+    if (lostTokens.length === 0 || foundTokens.length === 0) return -1
+    var lookup: Record<string, boolean> = {}
+    for (var j = 0; j < foundTokens.length; j++) lookup[foundTokens[j]] = true
+    var overlap = 0
+    for (var i = 0; i < lostTokens.length; i++) if (lookup[lostTokens[i]]) overlap++
+    var dice = (2 * overlap) / (lostTokens.length + foundTokens.length)
+    // AI descriptions are long and worded differently each time; 50% overlap already earns full points
+    return Math.min(PHOTO_POINTS, Math.round((dice / 0.5) * PHOTO_POINTS))
+}
 
 /**
  * Scoring engine (LF-10): compares a lost item against a found item.
@@ -92,6 +113,9 @@ var MIN_DENOMINATOR = 60
  * - High also requires brand or colour to be compared on both sides.
  * - Date is directional: a found date more than 1 hour before the last-seen time scores 0 and is flagged.
  * - Description uses title + description with stop-words removed, light stemming and a synonym map (Dice overlap).
+ * - Photo (15) compares the AI Lens photo descriptions and tags when both sides have one (ai_photo_status = done).
+ *   AI can misread a photo, so it only ever adds: the score is the higher of the scores with and without it,
+ *   it never counts as a contradiction, and it does not satisfy the brand-or-colour rule for High.
  */
 export function computeMatchScore(lost: GlideRecord, found: GlideRecord): { score: number; breakdown: Record<string, number> } {
     var breakdown: Record<string, number> = {}
@@ -188,6 +212,17 @@ export function computeMatchScore(lost: GlideRecord, found: GlideRecord): { scor
 
     var denom = Math.max(available, MIN_DENOMINATOR)
     var score = Math.round((Math.max(0, earned) / denom) * 100)
+
+    // --- Photo (15), additive only ---
+    var photo = photoPoints(lost, found)
+    if (photo >= 0) {
+        breakdown['photo'] = photo
+        var photoScore = Math.round((Math.max(0, earned + photo) / Math.max(available + PHOTO_POINTS, MIN_DENOMINATOR)) * 100)
+        if (photoScore > score) {
+            score = photoScore
+            available += PHOTO_POINTS
+        }
+    }
     if (contradiction) score = Math.min(score, breakdown['brand'] < 0 ? 49 : 74)
     // High needs at least one distinguishing attribute (brand or colour) compared on both sides
     if (!(lostBrand && foundBrand) && !(lostColour.exact && foundColour.exact)) score = Math.min(score, 74)
