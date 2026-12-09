@@ -480,6 +480,14 @@ declare global {
                         table: 'sys_script'
                         id: 'ca66760a9b0a4e689e6fc752e3602132'
                     }
+                    br_describe_found_item_photo: {
+                        table: 'sys_script'
+                        id: 'f8e2311bee36459e8f90a3e17e3cd4ed'
+                    }
+                    br_describe_lost_item_photo: {
+                        table: 'sys_script'
+                        id: '4786b31c5d9248f29554a7e9f2c1f6fe'
+                    }
                     br_found_item_desk_intake: {
                         table: 'sys_script'
                         id: '3001c94d8c4d455cb207d7ab9b7ebc62'
@@ -1033,6 +1041,10 @@ declare global {
                         table: 'sysauto_script'
                         id: 'c7c503adce5d439cbd7378dd86b3d525'
                     }
+                    job_photo_describer: {
+                        table: 'sysauto_script'
+                        id: '130fae7264044958b547cc266d6d0616'
+                    }
                     kb_article_claim_item: {
                         table: 'kb_knowledge'
                         id: '40c4b7437c8f48db9f7d7f6643c97fde'
@@ -1425,6 +1437,10 @@ declare global {
                     si_claim_qualifier: {
                         table: 'sys_script_include'
                         id: '5307210df01a4eb0806136270f54420f'
+                    }
+                    'src_server_ai_photo-describer_ts': {
+                        table: 'sys_module'
+                        id: '8b4395cd1a8c4a6eba286d3d5ed6e4a3'
                     }
                     'src_server_ai-agent_match-tools_ts': {
                         table: 'sys_module'

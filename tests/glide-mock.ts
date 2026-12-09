@@ -12,6 +12,7 @@ export const gs = {
   getProperty(k: string, d?: string) { return k in PROPS ? PROPS[k] : (d ?? '') },
   warn(m: string) { LOG.push('WARN ' + m) }, error(m: string) { LOG.push('ERR ' + m) }, info(m: string) { LOG.push('INFO ' + m) },
   addErrorMessage(m: string) { LOG.push('MSG ' + m) }, addInfoMessage(m: string) { LOG.push('INFO_MSG ' + m) }, hasRole(r: string) { return ROLES.includes(r) }, getUserID() { return 'ME' }, getUserName() { return 'me' },
+  hoursAgoStart(n: number) { return new Date(Date.now() - n * 36e5).toISOString().slice(0, 19).replace('T', ' ') },
   daysAgoStart(n: number) { return new Date(Date.now() - n * 864e5).toISOString().slice(0, 10) + ' 00:00:00' },
   eventQueue(n: string, gr: any, p1: string, p2: string) { EVENTS.push({ n, p1 }) },
 }
@@ -22,6 +23,7 @@ const cmp = (r: any, [f, op, v]: any[]) => {
   if (op === '=') return x === String(v); if (op === '!=') return x !== String(v)
   if (op === '<') return x !== '' && x < String(v)
   if (op === 'IN') return String(v).split(',').includes(x); if (op === 'ENDSWITH') return x.endsWith(String(v))
+  if (op === 'STARTSWITH') return x.startsWith(String(v)); if (op === '>=') return x !== '' && x >= String(v)
   throw new Error('op ' + op)
 }
 export class GlideRecord {
@@ -32,9 +34,10 @@ export class GlideRecord {
   get(a: string, b?: string) { this.cur = (b === undefined ? DB[this.t].find(r => r.sys_id === a) : DB[this.t].find(r => r[a] === b)) || null; return !!this.cur }
   addQuery(f: string, a: any, b?: any) { const c = [b === undefined ? [f, '=', a] : [f, a, b]]; this.q.push(c); return { addOrCondition: (f2: string, a2: any, b2?: any) => c.push(b2 === undefined ? [f2, '=', a2] : [f2, a2, b2]) } }
   addActiveQuery() {}
-  orderBy() {} orderByDesc() {}
+  desc = ''
+  orderBy() {} orderByDesc(f: string) { this.desc = f }
   setLimit(n: number) { this.limit = n }
-  query() { this.rows = DB[this.t].filter(r => this.q.every(g => g.some(c => cmp(r, c)))).slice(0, this.limit); this.i = -1 }
+  query() { let rows = DB[this.t].filter(r => this.q.every(g => g.some(c => cmp(r, c)))); if (this.desc) rows = rows.slice().sort((a, b) => String(b[this.desc] ?? '').localeCompare(String(a[this.desc] ?? ''))); this.rows = rows.slice(0, this.limit); this.i = -1 }
   next() { this.i++; this.cur = this.rows[this.i] || null; return !!this.cur }
   getValue(f: string) { return this.cur ? (this.cur[f] ?? null) : null }
   getDisplayValue(f: string) { const v = this.getValue(f); return v ? String(v).toUpperCase() : '' }
