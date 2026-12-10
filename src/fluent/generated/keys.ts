@@ -4534,6 +4534,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'sn_aia_tool'
+                        id: '4237c5c8746b44da9a90103ae5485f28'
+                        key: {
+                            name: 'Find Candidate Lost Items'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '423a2b5c85b346609d88f191379f7fc6'
                         key: {
@@ -7082,6 +7089,14 @@ declare global {
                         key: {
                             document_key: '1005965d12174bff9be1fc9969b879c1'
                             variable: 'b86c0427531000109e02ddeeff7b1227'
+                        }
+                    },
+                    {
+                        table: 'sn_aia_trigger_configuration'
+                        id: '778697ebef25410899874bc98d17e4d1'
+                        key: {
+                            name: 'Lost and Found - new found item'
+                            usecase: 'NULL'
                         }
                     },
                     {
@@ -10282,6 +10297,20 @@ declare global {
                         }
                     },
                     {
+                        table: 'sn_aia_trigger_agent_usecase_m2m'
+                        id: 'c6ec5c81531143baaf06643a43d07e8c'
+                        key: {
+                            trigger_configuration: {
+                                id: '778697ebef25410899874bc98d17e4d1'
+                                key: {
+                                    name: 'Lost and Found - new found item'
+                                    usecase: 'NULL'
+                                }
+                            }
+                            related_resource_record: 'c375f91bc4b343dab92d231e7bda7846'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: 'c715aedf98204383916922efa3651a3a'
                         key: {
@@ -12210,6 +12239,15 @@ declare global {
                             name: 'x_2334487_lost_and_found_item'
                             element: 'disposal_flagged_on'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sn_aia_agent_tool_m2m'
+                        id: 'f8729da6ae3e4333af7e4a060b67d2df'
+                        key: {
+                            agent: 'c375f91bc4b343dab92d231e7bda7846'
+                            tool: '4237c5c8746b44da9a90103ae5485f28'
+                            name: 'Find Candidate Lost Items'
                         }
                     },
                     {
