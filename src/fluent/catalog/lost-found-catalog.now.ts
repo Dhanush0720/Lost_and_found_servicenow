@@ -13,8 +13,17 @@ import {
 } from '@servicenow/sdk/core'
 import { prepareLostReport, prepareFoundHandIn, prepareClaim, confirmClaim, confirmLostReport, confirmFoundHandIn } from '../../server/catalog/record-producers'
 
-// Out-of-box "Service Catalog" (sc_catalog), queried on the development instance
-const SERVICE_CATALOG = 'e0d08b13c3330100c8b837659bba8fb4'
+// The app's own catalog, so the Lost & Found portal shows only these forms and the shared Service
+// Catalog (and the /sp portal) no longer mixes them with the instance's demo items.
+export const catalogLostFound = Record({
+    $id: Now.ID['sc_catalog_lost_found'],
+    table: 'sc_catalog',
+    data: {
+        title: 'Lost & Found',
+        description: 'Report something you lost on campus, hand in something you found, or claim an item.',
+        active: true,
+    },
+})
 
 const CATEGORY_CHOICES = {
     id_card: { label: 'ID Card', sequence: 1 },
@@ -45,7 +54,7 @@ export const categoryLostFound = Record({
     data: {
         title: 'Lost & Found',
         description: 'Report something you lost on campus, or hand in something you found.',
-        sc_catalog: SERVICE_CATALOG,
+        sc_catalog: catalogLostFound,
         active: true,
     },
 })
@@ -57,7 +66,7 @@ export const producerReportLost = CatalogItemRecordProducer({
     description:
         '<p>We compare your report with every item handed in at the desk and email you when a likely match turns up. Add the brand, colour and anything distinctive: those details decide the match.</p>',
     table: 'x_2334487_lost_and_lost_item',
-    catalogs: [SERVICE_CATALOG],
+    catalogs: [catalogLostFound],
     categories: [categoryLostFound],
     availableFor: [criteriaLostFoundUsers],
     meta: ['lost', 'missing', 'lost property'],
@@ -150,7 +159,7 @@ export const producerClaimFound = CatalogItemRecordProducer({
     description:
         '<p>Choose your lost report that the desk has matched. Then describe something only the owner would know. The desk checks your answer, and at collection it checks your photo ID and asks you to confirm the item in person.</p>',
     table: 'x_2334487_lost_and_claim',
-    catalogs: [SERVICE_CATALOG],
+    catalogs: [catalogLostFound],
     categories: [categoryLostFound],
     availableFor: [criteriaLostFoundUsers],
     meta: ['claim', 'collect', 'lost property'],
@@ -197,7 +206,7 @@ export const producerHandInFound = CatalogItemRecordProducer({
     description:
         '<p>Bring the item to the Lost &amp; Found desk after you submit this. The desk confirms it has the item before anyone can claim it.</p>',
     table: 'x_2334487_lost_and_found_item',
-    catalogs: [SERVICE_CATALOG],
+    catalogs: [catalogLostFound],
     categories: [categoryLostFound],
     availableFor: [criteriaLostFoundUsers],
     meta: ['found', 'hand in', 'lost property'],
