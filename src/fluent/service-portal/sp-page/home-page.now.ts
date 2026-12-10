@@ -6,12 +6,14 @@ import { SPPage } from '@servicenow/sdk/core'
 //   cat-homepage-search : searches this portal's catalog and knowledge base (Lost & Found only)
 //   HTML (no widget id) : the three actions, as links to the catalog forms
 //   widget-simple-list  : the signed-in user's own lost reports and claims (row ACLs still apply)
+//   sn-va-sp-widget     : Virtual Agent chat; its Conversational Catalog topic runs the same forms in chat
 
 // Out-of-box widgets by sys_id: Now.ref('sp_widget', { id }) does not resolve on install and leaves the
 // instance with no widget (that is why this page was blank before)
 const HTML_WIDGET = '8679ef89cb21120000f8d856634c9c4f' // HTML (has no widget id)
 const CATALOG_SEARCH_WIDGET = 'e709a97287580300e0ef0cf888cb0bdd' // cat-homepage-search
 const SIMPLE_LIST_WIDGET = '5b255672cb03020000f8d856634c9c28' // widget-simple-list
+const VIRTUAL_AGENT_WIDGET = '20c6031e733013004ab2369f2ef6a7c7' // sn-va-sp-widget: floating chat button
 
 // Links use the sys_ids of the record producers in catalog/lost-found-catalog.now.ts (Report a lost item
 // 7c84..., Hand in a found item d70c..., Claim a found item 3826...) and of the Lost & Found Help KB
@@ -179,10 +181,15 @@ export const lostFoundHomePage = SPPage({
                             order: 100,
                             instances: [
                                 {
+                                    $id: Now.ID['inst_lost_found_virtual_agent'],
+                                    widget: VIRTUAL_AGENT_WIDGET,
+                                    order: 200,
+                                },
+                                {
                                     $id: Now.ID['inst_lost_found_help'],
                                     widget: HTML_WIDGET,
                                     widgetParameters: {
-                                        html: `<p class="text-center"><span class="fa fa-question-circle" aria-hidden="true"></span> <a href="?id=kb_view&amp;kb_knowledge_base=${HELP_KB}">How Lost &amp; Found works</a></p>`,
+                                        html: `<p class="text-center"><span class="fa fa-question-circle" aria-hidden="true"></span> <a href="?id=kb_view&amp;kb_knowledge_base=${HELP_KB}">How Lost &amp; Found works</a> &middot; <span class="fa fa-comments" aria-hidden="true"></span> Or use the chat button to report by chat</p>`,
                                     },
                                     order: 100,
                                 },
