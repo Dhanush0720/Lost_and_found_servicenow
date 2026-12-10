@@ -6,8 +6,9 @@ import { SPPage } from '@servicenow/sdk/core'
 // An admin approves each request under User Administration > Pending User Registrations; the flow in
 // flows/self-registration-flow.now.ts then adds the new account to the Lost & Found - Students group.
 
-// Out-of-box "HTML" widget; it has no widget id, so it is referenced by sys_id
-const HTML_WIDGET = '8679ef89cb21120000f8d856634c9c4f'
+// Out-of-box widgets by sys_id (Now.ref('sp_widget', { id }) does not resolve on install)
+const HTML_WIDGET = '8679ef89cb21120000f8d856634c9c4f' // HTML (has no widget id)
+const LOGIN_WIDGET = '6506d341cb33020000f8d856634c9cdc' // widget-login
 
 export const lostFoundLoginPage = SPPage({
     pageId: 'x_2334487_lost_and_portal_login',
@@ -36,7 +37,7 @@ export const lostFoundLoginPage = SPPage({
                             instances: [
                                 {
                                     $id: Now.ID['inst_lost_found_login'],
-                                    widget: Now.ref('sp_widget', { id: 'widget-login' }),
+                                    widget: LOGIN_WIDGET,
                                     order: 100,
                                 },
                                 {

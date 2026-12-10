@@ -7,8 +7,11 @@ import { SPPage } from '@servicenow/sdk/core'
 //   HTML (no widget id) : the three actions, as links to the catalog forms
 //   widget-simple-list  : the signed-in user's own lost reports and claims (row ACLs still apply)
 
-// Out-of-box "HTML" widget; it has no widget id, so it is referenced by sys_id
-const HTML_WIDGET = '8679ef89cb21120000f8d856634c9c4f'
+// Out-of-box widgets by sys_id: Now.ref('sp_widget', { id }) does not resolve on install and leaves the
+// instance with no widget (that is why this page was blank before)
+const HTML_WIDGET = '8679ef89cb21120000f8d856634c9c4f' // HTML (has no widget id)
+const CATALOG_SEARCH_WIDGET = 'e709a97287580300e0ef0cf888cb0bdd' // cat-homepage-search
+const SIMPLE_LIST_WIDGET = '5b255672cb03020000f8d856634c9c28' // widget-simple-list
 
 // Links use the sys_ids of the record producers in catalog/lost-found-catalog.now.ts (Report a lost item
 // 7c84..., Hand in a found item d70c..., Claim a found item 3826...) and of the Lost & Found Help KB
@@ -41,7 +44,7 @@ export const lostFoundHomePage = SPPage({
                             instances: [
                                 {
                                     $id: Now.ID['inst_lost_found_search'],
-                                    widget: Now.ref('sp_widget', { id: 'cat-homepage-search' }),
+                                    widget: CATALOG_SEARCH_WIDGET,
                                     widgetParameters: {
                                         typeahead_search: "{title: 'Lost something? Found something?', size: 'lg', color: 'default'}",
                                     },
@@ -121,7 +124,7 @@ export const lostFoundHomePage = SPPage({
                             instances: [
                                 {
                                     $id: Now.ID['inst_lost_found_my_reports'],
-                                    widget: Now.ref('sp_widget', { id: 'widget-simple-list' }),
+                                    widget: SIMPLE_LIST_WIDGET,
                                     title: 'My lost reports',
                                     glyph: 'search',
                                     widgetParameters: {
@@ -146,7 +149,7 @@ export const lostFoundHomePage = SPPage({
                             instances: [
                                 {
                                     $id: Now.ID['inst_lost_found_my_claims'],
-                                    widget: Now.ref('sp_widget', { id: 'widget-simple-list' }),
+                                    widget: SIMPLE_LIST_WIDGET,
                                     title: 'My claims',
                                     glyph: 'check-circle-o',
                                     widgetParameters: {
