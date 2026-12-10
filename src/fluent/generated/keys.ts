@@ -5248,7 +5248,7 @@ declare global {
                     {
                         table: 'sc_cat_item_catalog'
                         id: '50152695557a45ceb52269b49c2b374a'
-                        deleted: true
+                        deleted: false
                         key: {
                             sc_cat_item: '3826ca175a7849b28aa4c10fcf90eabb'
                             sc_catalog: 'e0d08b13c3330100c8b837659bba8fb4'
@@ -7843,7 +7843,7 @@ declare global {
                     {
                         table: 'sc_cat_item_catalog'
                         id: '879b74fb284b4bcc80f9cdaef6abd5bf'
-                        deleted: true
+                        deleted: false
                         key: {
                             sc_cat_item: '7c8417477da040b99cf66170914c9826'
                             sc_catalog: 'e0d08b13c3330100c8b837659bba8fb4'
@@ -12629,7 +12629,7 @@ declare global {
                     {
                         table: 'sc_cat_item_catalog'
                         id: 'feb2f5a8ab8546308c5b3acb33d0f41c'
-                        deleted: true
+                        deleted: false
                         key: {
                             sc_cat_item: 'd70c8d5f44864dfeb3f47545e762a33d'
                             sc_catalog: 'e0d08b13c3330100c8b837659bba8fb4'
