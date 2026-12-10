@@ -363,6 +363,10 @@ declare global {
                         table: 'sys_hub_action_instance_v2'
                         id: '278b258588224cfab81119a9681ddffd'
                     }
+                    act_self_registration_add_student: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: 'c39f9ca883dc4b11ababfb8c7d3c1165'
+                    }
                     atf_core_accept_match: {
                         table: 'sys_atf_step'
                         id: '779f00757bab4ecfab62eb38426ad530'
@@ -579,10 +583,38 @@ declare global {
                         id: '0ed220780ae241ff822b41cec6d9b34e'
                         deleted: true
                     }
+                    col_lost_found_claim: {
+                        table: 'sp_column'
+                        id: 'a6e122f4ca9845878605a05b019ef245'
+                    }
+                    col_lost_found_hand_in: {
+                        table: 'sp_column'
+                        id: '749ec6f68fa942ac93db9e05b1f31966'
+                    }
+                    col_lost_found_help: {
+                        table: 'sp_column'
+                        id: '3128d6a6a6044839965653db1d122548'
+                    }
+                    col_lost_found_login: {
+                        table: 'sp_column'
+                        id: 'ec2c8830eb754cd6a8958285c5d16e22'
+                    }
                     col_lost_found_main: {
                         table: 'sp_column'
                         id: '414ab781ff104e8a9c5814f0ccf55c9c'
                         deleted: true
+                    }
+                    col_lost_found_my_claims: {
+                        table: 'sp_column'
+                        id: '1302d99dbbe744f99ff066fd533523f2'
+                    }
+                    col_lost_found_my_reports: {
+                        table: 'sp_column'
+                        id: '051e68e190714c7ca357070fa74aa289'
+                    }
+                    col_lost_found_report: {
+                        table: 'sp_column'
+                        id: '1e1931d03f34490bbd19021ca0eef194'
                     }
                     col_lost_found_search: {
                         table: 'sp_column'
@@ -602,6 +634,10 @@ declare global {
                         table: 'sp_container'
                         id: 'dcf19586b05e41e0a526c144b6b4e5b3'
                         deleted: true
+                    }
+                    container_lost_found_login: {
+                        table: 'sp_container'
+                        id: '8cf2d48b4d9a443d8891897c402e972f'
                     }
                     container_lost_found_main: {
                         table: 'sp_container'
@@ -985,6 +1021,10 @@ declare global {
                         table: 'sys_hub_flow'
                         id: '46950154d592422d8e7ffc4db13566f7'
                     }
+                    flow_self_registration_student: {
+                        table: 'sys_hub_flow'
+                        id: 'aa3ab132b50447a295edda94ae2ced37'
+                    }
                     group_lf_desk: {
                         table: 'sys_user_group'
                         id: 'e5c1041f152444339454053eb5fefd34'
@@ -1028,10 +1068,42 @@ declare global {
                         id: 'bb2f398fae314c39b97f0162d6c3b674'
                         deleted: true
                     }
+                    inst_lost_found_claim: {
+                        table: 'sp_instance'
+                        id: '6adcf71d45f746a5931ae862611dfb29'
+                    }
+                    inst_lost_found_hand_in: {
+                        table: 'sp_instance'
+                        id: '0b3b9d84451043d9a7f437e7c936f169'
+                    }
+                    inst_lost_found_help: {
+                        table: 'sp_instance'
+                        id: '711569c04412499282112abcffea374b'
+                    }
+                    inst_lost_found_login: {
+                        table: 'sp_instance'
+                        id: 'c9c7ca36504540b0a83fe24f45c90164'
+                    }
                     inst_lost_found_main: {
                         table: 'sp_instance'
                         id: '49ceb520bcb04df78a66e0c0116d39b5'
                         deleted: true
+                    }
+                    inst_lost_found_my_claims: {
+                        table: 'sp_instance'
+                        id: '47de0343d79f4d229355e79551abf710'
+                    }
+                    inst_lost_found_my_reports: {
+                        table: 'sp_instance'
+                        id: '105124a8aa114647a11b26e88203d631'
+                    }
+                    inst_lost_found_register_link: {
+                        table: 'sp_instance'
+                        id: '064d79f17b584ed5b04583e8d93e2bf2'
+                    }
+                    inst_lost_found_report: {
+                        table: 'sp_instance'
+                        id: '60ed054cbbdc49c9a5e3f1c42fd85685'
                     }
                     inst_lost_found_search: {
                         table: 'sp_instance'
@@ -1409,10 +1481,26 @@ declare global {
                         id: 'ebfdec6c08b7460b96e709a7e5b58821'
                         deleted: true
                     }
+                    row_lost_found_actions: {
+                        table: 'sp_row'
+                        id: '0c48827c296a44119ad3c0516bfa72d4'
+                    }
+                    row_lost_found_help: {
+                        table: 'sp_row'
+                        id: '697677a9d5eb4d6aaedeef7fd20dd658'
+                    }
+                    row_lost_found_login: {
+                        table: 'sp_row'
+                        id: '87d8e158746744d7b49cc4146ae534c6'
+                    }
                     row_lost_found_main: {
                         table: 'sp_row'
                         id: '55ea36128f8640c4a8ad05a97b52c838'
                         deleted: true
+                    }
+                    row_lost_found_mine: {
+                        table: 'sp_row'
+                        id: '59528de428ed447fa7b92fd37318a0a0'
                     }
                     row_lost_found_search: {
                         table: 'sp_row'
@@ -1429,6 +1517,10 @@ declare global {
                     rp_report_lost_item: {
                         table: 'sc_cat_item_producer'
                         id: '7c8417477da040b99cf66170914c9826'
+                    }
+                    sc_catalog_lost_found: {
+                        table: 'sc_catalog'
+                        id: '9b382b11c780484faac9db1209479f17'
                     }
                     sc_category_lost_found: {
                         table: 'sc_category'
@@ -1570,6 +1662,10 @@ declare global {
                     trig_retention_daily: {
                         table: 'sys_hub_trigger_instance_v2'
                         id: 'eb634f121f4d41bbb32a584c26721bfc'
+                    }
+                    trig_self_registration_processed: {
+                        table: 'sys_hub_trigger_instance_v2'
+                        id: '1e5b7e7928cd4541846d7810161eb1ca'
                     }
                     uc_lost_found_users: {
                         table: 'user_criteria'
@@ -4963,6 +5059,7 @@ declare global {
                     {
                         table: 'sc_cat_item_catalog'
                         id: '50152695557a45ceb52269b49c2b374a'
+                        deleted: true
                         key: {
                             sc_cat_item: '3826ca175a7849b28aa4c10fcf90eabb'
                             sc_catalog: 'e0d08b13c3330100c8b837659bba8fb4'
@@ -5648,6 +5745,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sc_cat_item_catalog'
+                        id: '5cd197691fc84511b8e2462125803191'
+                        key: {
+                            sc_cat_item: '3826ca175a7849b28aa4c10fcf90eabb'
+                            sc_catalog: '9b382b11c780484faac9db1209479f17'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '5d2e42af7a15483e990d0e7f723d0616'
                         deleted: true
@@ -6294,6 +6399,13 @@ declare global {
                             value: 'wallet'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sp_page'
+                        id: '6b54bd9845384deaa3f2d5baf44173ec'
+                        key: {
+                            id: 'x_2334487_lost_and_portal_login'
                         }
                     },
                     {
@@ -7494,6 +7606,7 @@ declare global {
                     {
                         table: 'sc_cat_item_catalog'
                         id: '879b74fb284b4bcc80f9cdaef6abd5bf'
+                        deleted: true
                         key: {
                             sc_cat_item: '7c8417477da040b99cf66170914c9826'
                             sc_catalog: 'e0d08b13c3330100c8b837659bba8fb4'
@@ -8816,6 +8929,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sc_cat_item_catalog'
+                        id: 'ae36884a3883408cb98356a04e6d233e'
+                        key: {
+                            sc_cat_item: 'd70c8d5f44864dfeb3f47545e762a33d'
+                            sc_catalog: '9b382b11c780484faac9db1209479f17'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: 'ae6767ee784e4c49bdab462c7206a444'
                         key: {
@@ -9698,6 +9819,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sc_cat_item_catalog'
+                        id: 'c4d10a1aeef7494080a43e55690f9e88'
+                        key: {
+                            sc_cat_item: '7c8417477da040b99cf66170914c9826'
+                            sc_catalog: '9b382b11c780484faac9db1209479f17'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: 'c53f6eb85e84498da915925a05d18a2a'
                         key: {
@@ -9966,6 +10095,14 @@ declare global {
                         key: {
                             document_key: '9746086fadd34578977b8b501d4cba10'
                             variable: '02fb0027531000109e02ddeeff7b120b'
+                        }
+                    },
+                    {
+                        table: 'm2m_sp_portal_knowledge_base'
+                        id: 'cd09d7cbf7234026a46538e76df8cd83'
+                        key: {
+                            sp_portal: 'a0b279e90e6141cf96179710679ea450'
+                            kb_knowledge_base: 'c7fdbb9746954ab58eeb9b14270d7d80'
                         }
                     },
                     {
@@ -10931,6 +11068,14 @@ declare global {
                         key: {
                             document_key: 'b3f0ecdd43b040fcad1d7b465b972efc'
                             variable: 'ff06ab840f20101091d0f00c97767e6d'
+                        }
+                    },
+                    {
+                        table: 'm2m_sp_portal_catalog'
+                        id: 'e9ddfc80cf354809bf8606d10084db94'
+                        key: {
+                            sp_portal: 'a0b279e90e6141cf96179710679ea450'
+                            sc_catalog: '9b382b11c780484faac9db1209479f17'
                         }
                     },
                     {
@@ -12017,6 +12162,7 @@ declare global {
                     {
                         table: 'sc_cat_item_catalog'
                         id: 'feb2f5a8ab8546308c5b3acb33d0f41c'
+                        deleted: true
                         key: {
                             sc_cat_item: 'd70c8d5f44864dfeb3f47545e762a33d'
                             sc_catalog: 'e0d08b13c3330100c8b837659bba8fb4'
