@@ -2,7 +2,7 @@
 import { DB, LOG, GlideRecord, OneExtendUtil } from './glide-mock.ts'
 import {
     checkPhotoAttachment, parseLensResponse, describeItemPhoto, describePhotoOnInsert, describeNewPhotos,
-    AI_LENS_CAPABILITY, SWEEP_MAX_CALLS,
+    AI_LENS_CAPABILITY, SWEEP_MAX_CALLS, RETRY_MAX_CALLS,
 } from '../src/server/ai/photo-describer.ts'
 let pass = 0, fail = 0
 const ok = (c: boolean, n: string) => { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + n) }
@@ -102,6 +102,16 @@ ok(describeNewPhotos() === 0, 'a second run does nothing')
 reset(); lensReply = reply(BACKPACK)
 for (let i = 0; i < SWEEP_MAX_CALLS + 5; i++) { item(F, 'FX' + i); photo('PX' + i, F, 'FX' + i) }
 ok(describeNewPhotos() === SWEEP_MAX_CALLS, 'the job stops at ' + SWEEP_MAX_CALLS + ' AI calls per run')
+
+// ---- retrying photos in Error, whatever their age ----
+reset(); lensReply = reply(BACKPACK)
+item(L, 'E1', { ai_photo_status: 'error', ai_photo_source: 'OLD1', sys_updated_on: now(120) }); photo('OLD1', 'ZZ_YY' + L, 'E1', { sys_created_on: now(12 * 60) })
+item(F, 'E2', { ai_photo_status: 'error', ai_photo_source: 'OLD2', sys_updated_on: now(10) }); photo('OLD2', F, 'E2', { sys_created_on: now(12 * 60) })
+ok(describeNewPhotos() === 1 && calls.join() === 'OLD1' && row(L, 'E1').ai_photo_status === 'done', 'an old photo in Error is retried once its last try is over an hour old')
+ok(row(F, 'E2').ai_photo_status === 'error', 'a photo that failed less than an hour ago waits')
+reset(); lensReply = reply(BACKPACK)
+for (let i = 0; i < RETRY_MAX_CALLS + 3; i++) { item(F, 'EX' + i, { ai_photo_status: 'error', sys_updated_on: now(120) }); photo('PE' + i, F, 'EX' + i, { sys_created_on: now(600) }) }
+ok(describeNewPhotos() === RETRY_MAX_CALLS, 'at most ' + RETRY_MAX_CALLS + ' retries per run')
 
 console.log(`\n${pass} passed, ${fail} failed`)
 process.exit(fail ? 1 : 0)

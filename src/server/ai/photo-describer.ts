@@ -202,6 +202,32 @@ export function describeNewPhotos(): number {
         var result = describeItemPhoto(table, itemSysId, latest)
         if (result) calls++
     }
+    calls += retryErroredPhotos(seen, Math.min(RETRY_MAX_CALLS, SWEEP_MAX_CALLS - calls))
     if (calls > 0) gs.info('Lost & Found photo describer: ' + calls + ' photo(s) processed.')
+    return calls
+}
+
+export var RETRY_MAX_CALLS = 5
+
+/**
+ * Photos that hit an error are retried whatever their age (for example after the instance was down for
+ * longer than the 2-hour window), at most once an hour per item and RETRY_MAX_CALLS per run.
+ */
+function retryErroredPhotos(seen: Record<string, boolean>, maxCalls: number): number {
+    var calls = 0
+    for (var t = 0; t < PHOTO_TABLES.length && calls < maxCalls; t++) {
+        var table = PHOTO_TABLES[t]
+        var item = new GlideRecord(table)
+        item.addQuery('ai_photo_status', 'error')
+        item.addQuery('sys_updated_on', '<', gs.hoursAgoStart(1))
+        item.setLimit(maxCalls)
+        item.query()
+        while (item.next() && calls < maxCalls) {
+            var itemSysId = String(item.getUniqueValue())
+            if (seen[table + ':' + itemSysId]) continue
+            var latest = findLatestPhoto(table, itemSysId)
+            if (latest && describeItemPhoto(table, itemSysId, latest)) calls++
+        }
+    }
     return calls
 }
