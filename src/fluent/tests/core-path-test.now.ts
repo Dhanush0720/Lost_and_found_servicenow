@@ -6,9 +6,9 @@ import { roleStudent, lostFoundAdmin } from '../security/roles.now'
 export const testCorePath = Test(
     {
         $id: Now.ID['atf_core_path'],
-        name: 'Lost & Found: lost report to returned custody',
+        name: 'Lost & Found: lost report to returned item',
         description:
-            'A student reports a lost Samsung phone and the desk logs a matching found phone. Asserts the matching business rules create a suggestion scoring 50 or more, the desk accepts it, the student claims it, the Claim Validation guard refuses an approval naming the claimant as approver, a desk approval succeeds, the found item moves to Handover pending and a Released custody log entry is written.',
+            'A student reports a lost Samsung phone and the desk logs a matching found phone. Asserts the matching business rules create a suggestion scoring 50 or more, the desk accepts it, the student claims it, the Claim Validation guard refuses an approval naming the claimant as approver, a desk approval succeeds, the found item moves to Handover pending and a Released custody log entry is written. Completing without the photo ID check is refused; with it, both items become Returned and a Returned custody entry is written.',
         active: true,
         failOnServerError: true,
     },
@@ -125,6 +125,43 @@ export const testCorePath = Test(
             $id: Now.ID['atf_core_query_custody_released'],
             table: 'x_2334487_lost_and_custody_log',
             fieldValues: 'found_item.item_title=Black Samsung Galaxy S23 phone (ATF)^event=released',
+            assert: 'records_match_query',
+        })
+
+        // Collection: completing without the photo ID check is refused
+        atf.server.recordUpdate({
+            $id: Now.ID['atf_core_complete_without_id_blocked'],
+            table: 'x_2334487_lost_and_claim',
+            recordId: claim.record_id,
+            fieldValues: { verification_state: 'completed' },
+            assert: 'record_not_updated',
+        })
+
+        atf.server.recordUpdate({
+            $id: Now.ID['atf_core_complete_claim'],
+            table: 'x_2334487_lost_and_claim',
+            recordId: claim.record_id,
+            fieldValues: { verification_state: 'completed', id_checked: true, id_type: 'college_id', item_confirmed: true },
+        })
+
+        atf.server.recordValidation({
+            $id: Now.ID['atf_core_validate_found_returned'],
+            table: 'x_2334487_lost_and_found_item',
+            recordId: found.record_id,
+            fieldValues: 'state=returned',
+        })
+
+        atf.server.recordValidation({
+            $id: Now.ID['atf_core_validate_lost_returned'],
+            table: 'x_2334487_lost_and_lost_item',
+            recordId: lost.record_id,
+            fieldValues: 'state=returned',
+        })
+
+        atf.server.recordQuery({
+            $id: Now.ID['atf_core_query_custody_returned'],
+            table: 'x_2334487_lost_and_custody_log',
+            fieldValues: 'found_item.item_title=Black Samsung Galaxy S23 phone (ATF)^event=returned',
             assert: 'records_match_query',
         })
     }
