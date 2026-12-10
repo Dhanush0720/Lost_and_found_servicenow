@@ -8,8 +8,6 @@ import { Flow, wfa, trigger, action } from '@servicenow/sdk/automation'
  * Create User makes the account and emails a temporary password. This flow then adds the new account to
  * the Lost & Found - Students group, which gives it the student role. Staff accounts stay a manual decision.
  */
-// Lost & Found - Students (security/groups.now.ts), sys_id fixed by generated/keys.ts: group_lf_students
-const STUDENTS_GROUP = '7d78d8eaaa5143b384689f35c5c53c14'
 
 export const SelfRegistrationStudentFlow = Flow(
     {
@@ -29,13 +27,22 @@ export const SelfRegistrationStudentFlow = Flow(
         }
     ),
     (params) => {
+        // Lost & Found - Students (security/groups.now.ts). Written inline: the build drops ${constant} values from flow inputs.
+        const studentsGroup = wfa.action(
+            action.core.lookUpRecord,
+            { $id: Now.ID['act_self_registration_find_students_group'] },
+            {
+                table: 'sys_user_group',
+                conditions: 'name=Lost & Found - Students',
+            }
+        )
         wfa.action(
             action.core.createRecord,
             { $id: Now.ID['act_self_registration_add_student'] },
             {
                 table_name: 'sys_user_grmember',
                 // @ts-ignore Fluent populates table types into $$GENERATED$$_common_table.ts after initial parse
-                values: `user=${wfa.dataPill(params.trigger.current.user, 'reference')}^group=${STUDENTS_GROUP}`,
+                values: `user=${wfa.dataPill(params.trigger.current.user, 'reference')}^group=${wfa.dataPill(studentsGroup.Record, 'reference')}`,
             }
         )
     }

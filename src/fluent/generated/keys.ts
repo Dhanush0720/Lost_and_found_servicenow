@@ -367,6 +367,10 @@ declare global {
                         table: 'sys_hub_action_instance_v2'
                         id: 'c39f9ca883dc4b11ababfb8c7d3c1165'
                     }
+                    act_self_registration_find_students_group: {
+                        table: 'sys_hub_action_instance_v2'
+                        id: 'e24e9d1dcaeb40d1aa71d8687719594b'
+                    }
                     atf_bulk_matching: {
                         table: 'sys_atf_test'
                         id: 'dc5349b6c9574536946d5b0861f3fd96'
