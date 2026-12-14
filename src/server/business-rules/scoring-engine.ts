@@ -248,6 +248,37 @@ export interface AiMatchInfo {
     aiReason: string
 }
 
+/** final = round(rule * (100 - weight) / 100 + ai * weight / 100) */
+export function blendScore(ruleScore: number, aiScore: number, weight: number): number {
+    return Math.round((ruleScore * (100 - weight)) / 100 + (aiScore * weight) / 100)
+}
+
+/** Share of the AI Agent's score in the final score, 0-100 (default 40). */
+export function getAiWeight(): number {
+    var n = parseInt(String(gs.getProperty('x_2334487_lost_and.ai.weight', '40')), 10)
+    return isNaN(n) ? 40 : Math.max(0, Math.min(100, n))
+}
+
+/** The AI opinion already saved on a match, or undefined when there is none. */
+function savedAiOpinion(match: GlideRecord, ruleScore: number): AiMatchInfo | undefined {
+    if (String(match.getValue('scoring_method') || '') !== 'rules_ai') return undefined
+    var aiScore = parseInt(String(match.getValue('ai_score')), 10)
+    if (isNaN(aiScore)) return undefined
+    return { ruleScore: ruleScore, aiScore: aiScore, aiReason: String(match.getValue('ai_reason') || '') }
+}
+
+/**
+ * True when an update changed none of the given facts, so an AI opinion formed on them still holds.
+ * A photo description arriving after the AI Agent ran is the usual case.
+ */
+export function factsUnchanged(current: GlideRecord, previous: GlideRecord | null, fields: string[]): boolean {
+    if (!previous) return false
+    for (var i = 0; i < fields.length; i++) {
+        if (String(current.getValue(fields[i]) || '') !== String(previous.getValue(fields[i]) || '')) return false
+    }
+    return true
+}
+
 function applyScoringFields(gr: GlideRecord, score: number, ai?: AiMatchInfo): void {
     if (ai) {
         gr.setValue('scoring_method', 'rules_ai')
@@ -255,7 +286,7 @@ function applyScoringFields(gr: GlideRecord, score: number, ai?: AiMatchInfo): v
         gr.setValue('ai_score', ai.aiScore)
         gr.setValue('ai_reason', ai.aiReason)
     } else {
-        // Rule-only (re)score: clear any stale AI opinion; the async AI step re-runs afterwards if enabled
+        // Rule-only (re)score: the facts changed, so an earlier AI opinion no longer holds
         gr.setValue('scoring_method', 'rules')
         gr.setValue('rule_score', score)
         gr.setValue('ai_score', '')
@@ -265,6 +296,7 @@ function applyScoringFields(gr: GlideRecord, score: number, ai?: AiMatchInfo): v
 
 /**
  * Creates or updates a match suggestion. Never overwrites Accepted, Rejected or Superseded.
+ * keepAi: keep an AI opinion already saved on the match and blend it with the new rule score.
  * Outbound WhatsApp alerts are handled asynchronously via Async Business Rules.
  */
 export function upsertMatchSuggestion(
@@ -273,7 +305,8 @@ export function upsertMatchSuggestion(
     score: number,
     band: string,
     breakdown: Record<string, number>,
-    ai?: AiMatchInfo
+    ai?: AiMatchInfo,
+    keepAi?: boolean
 ): void {
     var existing = new GlideRecord('x_2334487_lost_and_match')
     existing.addQuery('lost_item', lostSysId)
@@ -285,6 +318,13 @@ export function upsertMatchSuggestion(
         var currentStatus = existing.getValue('status')
         if (currentStatus === 'accepted' || currentStatus === 'rejected' || currentStatus === 'superseded') {
             return // Never overwrite human decisions or suggestions closed because another match was accepted
+        }
+        if (!ai && keepAi) {
+            ai = savedAiOpinion(existing, score)
+            if (ai) {
+                score = blendScore(ai.ruleScore, ai.aiScore, getAiWeight())
+                band = getBand(score)
+            }
         }
         existing.setValue('confidence_score', score)
         existing.setValue('band', band)
@@ -309,7 +349,7 @@ export function upsertMatchSuggestion(
 /**
  * Score a Found Item against all Open Lost Items in the same category, isolating per-iteration errors.
  */
-export function scoreFoundAgainstOpenLost(foundRecord: GlideRecord): void {
+export function scoreFoundAgainstOpenLost(foundRecord: GlideRecord, keepAi?: boolean): void {
     var foundSysId = String(foundRecord.getUniqueValue() || '')
     var foundCategory = String(foundRecord.getValue('category') || '')
     if (!foundSysId || !foundCategory) return
@@ -323,7 +363,7 @@ export function scoreFoundAgainstOpenLost(foundRecord: GlideRecord): void {
         try {
             var result = computeMatchScore(lost, foundRecord)
             if (result.score >= MATCH_THRESHOLD) {
-                upsertMatchSuggestion(lost.getUniqueValue(), foundSysId, result.score, getBand(result.score), result.breakdown)
+                upsertMatchSuggestion(lost.getUniqueValue(), foundSysId, result.score, getBand(result.score), result.breakdown, undefined, keepAi)
             } else {
                 retractSuggestion(lost.getUniqueValue(), foundSysId)
             }
@@ -336,7 +376,7 @@ export function scoreFoundAgainstOpenLost(foundRecord: GlideRecord): void {
 /**
  * Score a Lost Item against all Stored Found Items in the same category, isolating per-iteration errors.
  */
-export function scoreLostAgainstStoredFound(lostRecord: GlideRecord): void {
+export function scoreLostAgainstStoredFound(lostRecord: GlideRecord, keepAi?: boolean): void {
     var lostSysId = String(lostRecord.getUniqueValue() || '')
     var lostCategory = String(lostRecord.getValue('category') || '')
     if (!lostSysId || !lostCategory) return
@@ -350,7 +390,7 @@ export function scoreLostAgainstStoredFound(lostRecord: GlideRecord): void {
         try {
             var result = computeMatchScore(lostRecord, found)
             if (result.score >= MATCH_THRESHOLD) {
-                upsertMatchSuggestion(lostSysId, found.getUniqueValue(), result.score, getBand(result.score), result.breakdown)
+                upsertMatchSuggestion(lostSysId, found.getUniqueValue(), result.score, getBand(result.score), result.breakdown, undefined, keepAi)
             } else {
                 retractSuggestion(lostSysId, found.getUniqueValue())
             }

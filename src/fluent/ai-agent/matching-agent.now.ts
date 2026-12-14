@@ -22,7 +22,7 @@ const RUN_AS_DESK_USER = `(function(current) {
 /**
  * Native ServiceNow AI Agent (AI Agent Studio, Now LLM) that matches lost reports to stored found items.
  * Replaces the external LLM call. Staff still Accept or Reject every suggestion.
- * Needs the AI Agents app (sn_aia) on the instance. The triggers deploy inactive: switch them on in AI Agent Studio after testing.
+ * Needs the AI Agents app (sn_aia) on the instance. Both triggers deploy active.
  */
 export const lostFoundMatchingAgent = AiAgent({
     $id: Now.ID['lf_matching_agent'],
@@ -122,6 +122,7 @@ Step 5: Reply with a short list: candidate number, your score, the saved band an
             triggerFlowDefinitionType: 'record_create',
             triggerCondition: 'state=open',
             runAsScript: RUN_AS_DESK_USER,
+            active: true,
         },
         {
             // A found item logged after the lost report is only rule-scored otherwise, so the agent also runs from the found side
@@ -133,6 +134,7 @@ Step 5: Reply with a short list: candidate number, your score, the saved band an
             triggerFlowDefinitionType: 'record_create',
             triggerCondition: 'stateINstored,pending_dropoff',
             runAsScript: RUN_AS_DESK_USER,
+            active: true,
         },
     ],
 })

@@ -1,5 +1,8 @@
-import { DB, PROPS } from './glide-mock.ts'
-import { findCandidateFoundItems, saveMatchVerdict, sanitizeForAi, blendScore } from '../src/server/ai-agent/match-tools.ts'
+import { DB, PROPS, GlideRecord } from './glide-mock.ts'
+import { findCandidateFoundItems, saveMatchVerdict, sanitizeForAi } from '../src/server/ai-agent/match-tools.ts'
+import { blendScore } from '../src/server/business-rules/scoring-engine.ts'
+import { rescoreFoundItemOnUpdate } from '../src/server/business-rules/process-found-item.ts'
+import { rescoreLostItemOnUpdate } from '../src/server/business-rules/score-lost-item.ts'
 let pass = 0, fail = 0
 function ok(c: boolean, name: string) { c ? pass++ : fail++; console.log((c ? 'PASS ' : 'FAIL ') + name) }
 const L = 'x_2334487_lost_and_lost_item', F = 'x_2334487_lost_and_found_item', M = 'x_2334487_lost_and_match'
@@ -50,6 +53,25 @@ reset(); DB[M].push({ sys_id: 'X', lost_item: 'L1', found_item: 'F1', confidence
 saveMatchVerdict({ lost_number: 'LOST0001', found_number: 'FOUND0001', ai_score: 10, reason: 'x' })
 ok(DB[M][0].confidence_score === 40 && DB[M][0].status === 'accepted', 'accepted match never overwritten')
 ok(saveMatchVerdict({ lost_number: 'LOST0001', found_number: 'FOUND0001', ai_score: 'abc' }).status === 'error', 'bad score: error message')
+
+// A photo description that arrives after the agent ran must not wipe the agent's opinion
+const PHOTO = { ai_photo_status: 'done', ai_photo_description: 'White wireless earbuds case, scratched lid', ai_photo_tags: 'earbuds, white' }
+function update(table: string, row: any, changes: any, rule: any) {
+  const before = { ...row }
+  Object.assign(row, changes)
+  rule(GlideRecord.wrap(table, row), GlideRecord.wrap(table, before))
+}
+reset()
+saveMatchVerdict({ lost_number: 'LOST0001', found_number: 'FOUND0001', ai_score: 90, reason: 'Same earbuds' })
+update(L, DB[L][0], PHOTO, rescoreLostItemOnUpdate)
+ok(DB[M][0].ai_score === 90 && DB[M][0].ai_reason === 'Same earbuds' && DB[M][0].scoring_method === 'rules_ai', 'lost photo described later: AI score and reason kept')
+update(F, DB[F][0], PHOTO, rescoreFoundItemOnUpdate)
+ok(DB[M][0].ai_score === 90 && DB[M][0].ai_reason === 'Same earbuds', 'found photo described later: AI score and reason kept')
+ok(JSON.parse(DB[M][0].score_breakdown).photo > 0 && DB[M][0].confidence_score === blendScore(DB[M][0].rule_score, 90, 40), 'the new rule score with photo points is blended with the kept AI score')
+update(F, DB[F][0], { brand: 'Sony' }, rescoreFoundItemOnUpdate)
+ok(DB[M][0].ai_score === '' && DB[M][0].ai_reason === '' && DB[M][0].scoring_method === 'rules' && DB[M][0].confidence_score === DB[M][0].rule_score, 'brand changed: the outdated AI opinion is cleared')
+update(L, DB[L][0], { ai_photo_description: 'White case' }, rescoreLostItemOnUpdate)
+ok(DB[M][0].scoring_method === 'rules' && DB[M][0].ai_score === '', 'photo change on a rule-only match stays rule-only')
 
 // Helpers
 ok(sanitizeForAi('[WA_PHONE:+919876543210] Reported via WhatsApp from Ravi (+91 98765 43210)\nblue bottle') === 'blue bottle', 'sanitizer strips WhatsApp header')

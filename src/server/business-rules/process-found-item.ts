@@ -1,5 +1,5 @@
 import { GlideRecord, GlideDateTime, gs } from '@servicenow/glide'
-import { scoreFoundAgainstOpenLost } from './scoring-engine.ts'
+import { factsUnchanged, scoreFoundAgainstOpenLost } from './scoring-engine.ts'
 
 /**
  * After insert on Found Item:
@@ -80,9 +80,10 @@ export function onFoundItemDeskIntake(current: any, previous: any): void {
 
 /**
  * After update on Found Item: re-score against Open Lost Items when matching attributes change.
+ * When only the photo description changed, the AI Agent's opinion is kept.
  */
-export function rescoreFoundItemOnUpdate(current: any, _previous: any): void {
+export function rescoreFoundItemOnUpdate(current: any, previous: any): void {
     var st = String(current.getValue('state') || '')
     if (st !== 'stored' && st !== 'pending_dropoff') return
-    scoreFoundAgainstOpenLost(current)
+    scoreFoundAgainstOpenLost(current, factsUnchanged(current, previous, ['category', 'brand', 'colour', 'found_location', 'found_date']))
 }

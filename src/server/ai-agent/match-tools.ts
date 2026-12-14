@@ -1,5 +1,5 @@
-import { GlideRecordSecure, gs } from '@servicenow/glide'
-import { computeMatchScore, getBand, upsertMatchSuggestion } from '../business-rules/scoring-engine.ts'
+import { GlideRecordSecure } from '@servicenow/glide'
+import { blendScore, computeMatchScore, getAiWeight, getBand, upsertMatchSuggestion } from '../business-rules/scoring-engine.ts'
 
 /**
  * Script tools for the native ServiceNow AI Agent "Lost and Found Matching Agent".
@@ -28,11 +28,6 @@ export function sanitizeForAi(text: string): string {
         .replace(/\s+/g, ' ')
         .trim()
         .substring(0, 400)
-}
-
-/** final = round(rule * (100 - weight) / 100 + ai * weight / 100) */
-export function blendScore(ruleScore: number, aiScore: number, weight: number): number {
-    return Math.round((ruleScore * (100 - weight)) / 100 + (aiScore * weight) / 100)
 }
 
 function clampInt(raw: any, min: number, max: number, fallback: number): number {
@@ -151,8 +146,7 @@ export function saveMatchVerdict(inputs: any): any {
     if (!lost || !found) return { status: 'error', message: 'Lost report or found item not found, or you cannot read it.' }
 
     var rule = computeMatchScore(lost as any, found as any)
-    var weight = clampInt(gs.getProperty('x_2334487_lost_and.ai.weight', '40'), 0, 100, 40)
-    var finalScore = blendScore(rule.score, aiScore, weight)
+    var finalScore = blendScore(rule.score, aiScore, getAiWeight())
 
     if (finalScore < MATCH_THRESHOLD && !hasMatch(lost.getUniqueValue(), found.getUniqueValue())) {
         return { status: 'skipped', message: 'Combined score ' + finalScore + ' is below ' + MATCH_THRESHOLD + '; no suggestion saved.', final_score: finalScore }
